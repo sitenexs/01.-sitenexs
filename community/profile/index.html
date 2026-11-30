@@ -69,6 +69,7 @@
 
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; font-size: 15px; }
+        [hidden] { display: none !important; }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -91,7 +92,7 @@
 
         /* BUTTONS */
         .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
             padding: 0.6rem 1.2rem; font-size: 0.85rem; font-weight: 700;
             border-radius: var(--radius-full); cursor: pointer; transition: var(--transition);
             white-space: nowrap; border: 1px solid transparent; text-align: center;
@@ -104,6 +105,32 @@
         .btn-icon-only {
             width: 38px; height: 38px; padding: 0; border-radius: 50%;
             display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;
+        }
+
+        /* TOMBOL KIRIM PESAN KHUSUS */
+        .btn-send-message {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.62rem 1.6rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: var(--radius-full);
+            box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+            min-width: 170px;
+        }
+        .btn-send-message:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px -5px rgba(37, 99, 235, 0.55);
+            filter: brightness(1.04);
+        }
+        .btn-send-message:active {
+            transform: translateY(0);
         }
 
         /* NAVBAR */
@@ -122,7 +149,7 @@
         
         .profile-header-card {
             background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl);
-            padding: 1.75rem 1.25rem; box-shadow: var(--shadow-md); display: flex; flex-direction: column; align-items: center;
+            padding: 1.85rem 1.25rem 1.5rem 1.25rem; box-shadow: var(--shadow-md); display: flex; flex-direction: column; align-items: center;
             text-align: center; margin-bottom: 1.25rem; position: relative; overflow: hidden;
             transition: var(--transition);
         }
@@ -133,32 +160,84 @@
             transition: var(--transition);
         }
 
+        /* GAYA KHUSUS PROFIL CENTANG BIRU */
+        .profile-header-card[data-tier="verified"] {
+            background: linear-gradient(160deg, #ffffff 0%, #eff6ff 100%);
+            border: 1.5px solid rgba(37, 99, 235, 0.35);
+            box-shadow: 0 14px 32px -10px rgba(37, 99, 235, 0.22);
+        }
+        .profile-header-card[data-tier="verified"]::before {
+            height: 6px;
+            background: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 50%, #0ea5e9 100%);
+        }
+        .profile-header-card[data-tier="verified"] .profile-avatar-wrapper {
+            border: 3px solid #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.16), var(--shadow-md);
+        }
+
+        /* GAYA KHUSUS PROFIL LENCANA KUNING */
+        .profile-header-card[data-tier="pro"] {
+            background: linear-gradient(160deg, #ffffff 0%, #fffbeb 100%);
+            border: 1.5px solid rgba(245, 158, 11, 0.45);
+            box-shadow: 0 14px 32px -10px rgba(245, 158, 11, 0.24);
+        }
+        .profile-header-card[data-tier="pro"]::before {
+            height: 6px;
+            background: linear-gradient(90deg, #d97706 0%, #f59e0b 50%, #fbbf24 100%);
+        }
+        .profile-header-card[data-tier="pro"] .profile-avatar-wrapper {
+            border: 3px solid #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), var(--shadow-md);
+        }
+        .profile-header-card[data-tier="pro"] .btn-send-message {
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+            box-shadow: 0 6px 18px -4px rgba(217, 119, 6, 0.45);
+        }
+
+        /* GAYA KHUSUS PROFIL CENTANG BIRU + LENCANA KUNING */
+        .profile-header-card[data-tier="verified-pro"] {
+            background: linear-gradient(145deg, #ffffff 0%, #f0f9ff 55%, #fffbeb 100%);
+            border: 1.5px solid rgba(245, 158, 11, 0.5);
+            box-shadow: 0 18px 38px -10px rgba(37, 99, 235, 0.22), 0 8px 20px -8px rgba(245, 158, 11, 0.25);
+        }
+        .profile-header-card[data-tier="verified-pro"]::before {
+            height: 6px;
+            background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 45%, #f59e0b 75%, #fbbf24 100%);
+        }
+        .profile-header-card[data-tier="verified-pro"] .profile-avatar-wrapper {
+            border: 3px solid #f59e0b;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18), 0 8px 20px -4px rgba(245, 158, 11, 0.3);
+        }
+
         .profile-avatar-container {
-            position: relative; width: 110px; height: 110px; margin-bottom: 0.85rem;
+            position: relative; width: 110px; height: 110px; margin-bottom: 0.9rem;
         }
         .profile-avatar-wrapper {
             width: 110px; height: 110px; border-radius: 50%; overflow: hidden; border: 3px solid var(--primary-light);
             box-shadow: var(--shadow-md); background: #e2e8f0; display: grid; place-items: center; position: relative;
+            transition: var(--transition);
         }
         .profile-avatar {
             width: 100%; height: 100%; object-fit: cover; display: block;
         }
         .avatar-initials {
-            font-size: 2rem; font-weight: 800; color: var(--text-muted); background: #cbd5e1;
-            width: 100%; height: 100%; display: grid; place-items: center;
+            font-size: 2.15rem; font-weight: 800; color: #ffffff;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            width: 100%; height: 100%; display: grid; place-items: center; letter-spacing: 0.03em;
         }
 
-        .profile-name-row { display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin-bottom: 0.15rem; flex-wrap: wrap; }
-        .profile-name { font-size: 1.2rem; font-weight: 800; color: var(--text-main); line-height: 1.3; }
-        .verified-badge { width: 16px; height: 16px; object-fit: contain; }
+        .profile-name-row { display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin-bottom: 0.2rem; flex-wrap: wrap; }
+        .profile-name { font-size: 1.25rem; font-weight: 800; color: var(--text-main); line-height: 1.3; }
+        .verified-badge { width: 17px; height: 17px; object-fit: contain; }
+        .profile-email { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.7rem; word-break: break-all; }
         
         .profile-badges-wrapper {
-            display: flex; flex-direction: column; align-items: center; gap: 0.6rem; margin-bottom: 1rem; width: 100%;
+            display: flex; flex-direction: column; align-items: center; gap: 0.75rem; margin-bottom: 1.15rem; width: 100%;
         }
         
         .profile-business-tag {
             font-size: 0.8rem; font-weight: 700; color: var(--text-main); background: var(--bg-body);
-            padding: 0.3rem 0.85rem; border-radius: var(--radius-full); display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.35rem 0.9rem; border-radius: var(--radius-full); display: inline-flex; align-items: center; gap: 0.5rem;
             border: 1px solid var(--border-subtle); box-shadow: var(--shadow-sm);
         }
         .profile-business-logo {
@@ -334,29 +413,31 @@
     <main class="container profile-wrapper">
 
         <!-- HEADER KARTU PROFIL -->
-        <div class="profile-header-card">
+        <div class="profile-header-card" id="profileHeaderCard">
             <div class="profile-avatar-container">
                 <div class="profile-avatar-wrapper" aria-hidden="true">
-                    <img id="profileAvatarImg" src="" alt="Avatar" class="profile-avatar" hidden>
-                    <div id="avatarInitials" class="avatar-initials"><i class="fas fa-user" style="color: #94a3b8;"></i></div>
+                    <img id="profileAvatarImg" src="" alt="" class="profile-avatar" hidden>
+                    <div id="avatarInitials" class="avatar-initials"></div>
                 </div>
             </div>
 
             <div class="profile-name-row">
-                <h1 id="profileHeaderName" class="profile-name">Memuat Nama...</h1>
+                <h1 id="profileHeaderName" class="profile-name">Memuat...</h1>
                 <span id="profileBadgesContainer" style="display:inline-flex; align-items:center; gap:0.25rem;"></span>
             </div>
+
+            <p id="profileHeaderEmail" class="profile-email" style="display: none;"></p>
             
             <div class="profile-badges-wrapper">
-                <span id="profileHeaderBusiness" class="profile-business-tag">
-                    <img id="profileBusinessLogoImg" src="" alt="Logo" class="profile-business-logo" onerror="this.style.display='none';">
-                    <span id="profileBusinessNameText">UMKM / Bisnis Mitra</span>
+                <span id="profileHeaderBusiness" class="profile-business-tag" style="display: none;">
+                    <img id="profileBusinessLogoImg" src="" alt="" class="profile-business-logo" style="display: none;">
+                    <span id="profileBusinessNameText"></span>
                 </span>
 
                 <!-- TOMBOL KIRIM PESAN LANGSUNG KE PENGGUNA INI -->
                 <div id="messageBtnContainer" style="display: none;">
-                    <a id="sendMessageBtn" href="#" class="btn btn-primary" style="font-size: 0.78rem; padding: 0.4rem 1.1rem; border-radius: var(--radius-full);">
-                        <i class="fas fa-comment-dots"></i> Kirim Pesan
+                    <a id="sendMessageBtn" href="#" class="btn-send-message">
+                        <i class="fas fa-paper-plane"></i> Kirim Pesan
                     </a>
                 </div>
             </div>
@@ -417,9 +498,12 @@
         let profileUserData = null;
         let allRegisteredUsers = [];
 
+        const profileHeaderCard = document.getElementById('profileHeaderCard');
         const avatarImg = document.getElementById('profileAvatarImg');
         const avatarInitials = document.getElementById('avatarInitials');
         const headerName = document.getElementById('profileHeaderName');
+        const headerEmail = document.getElementById('profileHeaderEmail');
+        const profileHeaderBusiness = document.getElementById('profileHeaderBusiness');
         const profileBusinessLogoImg = document.getElementById('profileBusinessLogoImg');
         const profileBusinessNameText = document.getElementById('profileBusinessNameText');
         const profileBadgesContainer = document.getElementById('profileBadgesContainer');
@@ -431,6 +515,14 @@
 
         const urlParams = new URLSearchParams(window.location.search);
         profileUid = urlParams.get('uid');
+
+        function getInitials(name) {
+            const clean = (name || '').trim();
+            if (!clean) return 'U';
+            const parts = clean.split(/\s+/).filter(Boolean);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
 
         window.showToast = function(message, type = 'success') {
             const container = document.getElementById('toastContainer');
@@ -480,7 +572,7 @@
                 allRegisteredUsers = [];
                 usersSnap.forEach(dSnap => {
                     const d = dSnap.data();
-                    const name = d.namaLengkap || (d.namaDepan + (d.namaBelakang ? ' ' + d.namaBelakang : '')) || "Mitra";
+                    const name = d.namaLengkap || (d.namaDepan ? (d.namaDepan + (d.namaBelakang ? ' ' + d.namaBelakang : '')) : '') || "Pengguna";
                     allRegisteredUsers.push({
                         uid: dSnap.id,
                         nama: name,
@@ -547,7 +639,7 @@
                         const fallbackAv = `https://ui-avatars.com/api/?name=${encodeURIComponent(u.nama)}&background=2563eb&color=fff`;
                         html += `
                             <div class="mention-item" onclick="selectMention('${postId}', '${u.nama.replace(/'/g, "\\'")}')">
-                                <img src="${u.avatar}" onerror="this.src='${fallbackAv}'">
+                                <img src="${u.avatar}" onerror="this.onerror=null; this.src='${fallbackAv}'">
                                 <span>${u.nama}</span>
                             </div>
                         `;
@@ -634,11 +726,10 @@
         async function loadPublicProfile() {
             if (!profileUid) {
                 myPostsContainer.innerHTML = `<div style="text-align:center; padding: 2rem; color: #ef4444;">UID Profil tidak ditemukan pada tautan.</div>`;
-                headerName.innerText = "Profil Tidak Valid";
+                headerName.innerText = "Profil Tidak Ditemukan";
                 return;
             }
 
-            // Cek apakah pengguna sedang melihat profilnya sendiri
             const myUid = localStorage.getItem('sitenexs_uid');
             if (myUid && myUid !== profileUid) {
                 messageBtnContainer.style.display = 'block';
@@ -649,22 +740,24 @@
                 const userDocRef = doc(db, "users", profileUid);
                 const userDocSnap = await getDoc(userDocRef);
 
-                let namaLengkap = "Mitra Sitenexs";
-                let bisnisNama = "UMKM / Bisnis Mitra";
+                let namaLengkap = "";
+                let emailUser = "";
+                let bisnisNama = "";
                 let paketLangganan = "Basic";
                 let isVerified = false;
                 let isPro = false;
-                let logoUrl = '';
+                let logoUrl = "";
 
                 if (userDocSnap.exists()) {
                     const data = userDocSnap.data();
-                    namaLengkap = data.namaLengkap || (data.namaDepan + (data.namaBelakang ? ' ' + data.namaBelakang : '')) || namaLengkap;
+                    namaLengkap = (data.namaLengkap || (data.namaDepan ? (data.namaDepan + (data.namaBelakang ? ' ' + data.namaBelakang : '')) : '') || "").trim();
+                    emailUser = (data.email || "").trim();
                     
                     if (data.bisnis && typeof data.bisnis === 'object') {
-                        bisnisNama = data.bisnis.nama || bisnisNama;
-                        logoUrl = data.bisnis.logoUrl || '';
+                        bisnisNama = (data.bisnis.nama || "").trim();
+                        logoUrl = (data.bisnis.logoUrl || "").trim();
                     } else {
-                        bisnisNama = data.bisnisNama || bisnisNama;
+                        bisnisNama = (data.bisnisNama || "").trim();
                     }
 
                     paketLangganan = data.paketLangganan || data.paket || 'Basic';
@@ -672,44 +765,83 @@
                     isPro = Boolean(data.isPro) || Boolean(data.lencanaKuning) || Boolean(data.isLencanaKuning);
                 }
 
+                // Hindari nama bisnis generik / placeholder
+                const ignoredBusinessNames = ['umkm / bisnis mitra', 'mitra bisnis', 'bisnis sitenexs', '-'];
+                if (ignoredBusinessNames.includes(bisnisNama.toLowerCase())) {
+                    bisnisNama = "";
+                }
+
                 applyUserPackageTheme(paketLangganan);
 
-                headerName.innerText = namaLengkap;
-                profileBusinessNameText.innerText = bisnisNama;
+                // Tentukan gaya khusus kartu profil berdasarkan centang biru & lencana kuning
+                if (isVerified && isPro) {
+                    profileHeaderCard.setAttribute('data-tier', 'verified-pro');
+                } else if (isPro) {
+                    profileHeaderCard.setAttribute('data-tier', 'pro');
+                } else if (isVerified) {
+                    profileHeaderCard.setAttribute('data-tier', 'verified');
+                } else {
+                    profileHeaderCard.removeAttribute('data-tier');
+                }
 
-                const finalLogoUrl = logoUrl || `${supabaseUrl}/storage/v1/object/public/${logoBucket}/${encodeURIComponent(profileUid)}/business-logo?t=${Date.now()}`;
-                profileBusinessLogoImg.src = finalLogoUrl;
-                profileBusinessLogoImg.onerror = () => { profileBusinessLogoImg.style.display = 'none'; };
+                headerName.innerText = namaLengkap || "Pengguna";
+
+                // Tampilkan email jika tersedia
+                if (emailUser) {
+                    headerEmail.innerText = emailUser;
+                    headerEmail.style.display = 'block';
+                } else {
+                    headerEmail.style.display = 'none';
+                }
+
+                // Tampilkan nama bisnis & logo bisnis hanya jika tersedia
+                if (bisnisNama) {
+                    profileBusinessNameText.innerText = bisnisNama;
+                    profileHeaderBusiness.style.display = 'inline-flex';
+
+                    const finalLogoUrl = logoUrl || `${supabaseUrl}/storage/v1/object/public/${logoBucket}/${encodeURIComponent(profileUid)}/business-logo?t=${Date.now()}`;
+                    profileBusinessLogoImg.onload = () => {
+                        profileBusinessLogoImg.style.display = 'block';
+                    };
+                    profileBusinessLogoImg.onerror = () => {
+                        profileBusinessLogoImg.style.display = 'none';
+                    };
+                    profileBusinessLogoImg.src = finalLogoUrl;
+                } else {
+                    profileHeaderBusiness.style.display = 'none';
+                    profileBusinessLogoImg.style.display = 'none';
+                }
 
                 let badgesHtml = '';
                 if (isVerified) {
-                    badgesHtml += `<img src="https://sitenexs.com/assets/logo/verified.png" class="verified-badge" alt="Verified" title="Verified">`;
+                    badgesHtml += `<img src="https://sitenexs.com/assets/logo/verified.png" class="verified-badge" alt="Verified" title="Terverifikasi">`;
                 }
                 if (isPro) {
-                    badgesHtml += `<img src="https://sitenexs.com/assets/logo/lencana.png" class="verified-badge" alt="Pro Badge" title="Lencana Pro" style="margin-left: 2px;">`;
+                    badgesHtml += `<img src="https://sitenexs.com/assets/logo/lencana.png" class="verified-badge" alt="Lencana Pro" title="Lencana Pro" style="margin-left: 2px;">`;
                 }
                 profileBadgesContainer.innerHTML = badgesHtml;
 
-                const profilePhotoUrl = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(profileUid)}/profile-photo?t=${Date.now()}`;
-                const initials = namaLengkap.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'S';
+                const initials = getInitials(namaLengkap);
+                avatarInitials.textContent = initials;
 
+                const profilePhotoUrl = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(profileUid)}/profile-photo?t=${Date.now()}`;
                 avatarImg.onload = () => {
                     avatarImg.hidden = false;
                     avatarInitials.hidden = true;
                 };
                 avatarImg.onerror = () => {
                     avatarImg.hidden = true;
-                    avatarInitials.innerHTML = `<span style="font-size: 2rem; font-weight:800; color:#475569;">${initials}</span>`;
+                    avatarInitials.textContent = initials;
                     avatarInitials.hidden = false;
                 };
                 avatarImg.src = profilePhotoUrl;
 
                 profileUserData = {
                     uid: profileUid,
-                    nama: namaLengkap,
+                    nama: namaLengkap || "Pengguna",
                     isVerified: isVerified,
                     avatar: profilePhotoUrl,
-                    fallbackAvatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(namaLengkap)}&background=2563eb&color=fff`
+                    fallbackAvatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(namaLengkap || 'U')}&background=2563eb&color=fff`
                 };
 
                 loadPublicUserPosts(profileUid);
@@ -724,8 +856,6 @@
             const qPosts = query(collection(db, "forum_posts"), where("authorUid", "==", uid));
             
             getDocs(qPosts).then((snapshot) => {
-                statPostCount.innerText = snapshot.size;
-
                 let totalLikes = 0;
                 const docsList = [];
                 snapshot.forEach(docSnap => {
@@ -737,10 +867,11 @@
                         }
                     }
                 });
+                statPostCount.innerText = docsList.length;
                 statLikeCount.innerText = totalLikes;
 
                 if (docsList.length === 0) {
-                    myPostsContainer.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--text-muted); font-size: 0.85rem;">Pengguna ini belum memiliki postingan publik.</div>';
+                    myPostsContainer.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--text-muted); font-size: 0.85rem;">Belum ada postingan.</div>';
                     return;
                 }
 
@@ -764,7 +895,7 @@
 
         function renderPostCardHtml(postId, data) {
             if (!data) return '';
-            const penulis = data.penulis || 'Mitra Sitenexs';
+            const penulis = data.penulis || (profileUserData ? profileUserData.nama : 'Pengguna');
             const authorUid = data.authorUid || profileUid;
             const judul = data.judul || '';
             const isi = data.isi || '';
@@ -798,21 +929,21 @@
                     const cDate = c.createdAt ? timeAgo(new Date(c.createdAt)) : 'Baru saja';
                     const cAuthorUid = c.authorUid || 'unknown';
                     const cAvatar = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(cAuthorUid)}/profile-photo`;
-                    const cFallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(c.penulis || 'Mitra')}&background=random&color=fff`;
+                    const cFallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(c.penulis || 'U')}&background=2563eb&color=fff`;
                     const cVerified = `<span class="async-verif-badge" data-uid="${cAuthorUid}"></span>`;
                     const formattedText = formatCommentText(c.isi || '');
 
                     commentsHtml += `
                         <div class="comment-item">
                             <a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(cAuthorUid)}" style="flex-shrink: 0;">
-                                <img src="${cAvatar}" alt="${c.penulis || 'Mitra'}" class="comment-avatar" onerror="this.onerror=null; this.src='${cFallback}';">
+                                <img src="${cAvatar}" alt="${c.penulis || 'Pengguna'}" class="comment-avatar" onerror="this.onerror=null; this.src='${cFallback}';">
                             </a>
                             <div class="comment-content-wrapper">
                                 <div class="comment-bubble">
                                     <div class="comment-header-row">
                                         <div class="comment-author-left">
                                             <a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(cAuthorUid)}" class="comment-author-link">
-                                                <span class="comment-author">${c.penulis || 'Mitra'}</span>
+                                                <span class="comment-author">${c.penulis || 'Pengguna'}</span>
                                             </a>
                                             ${cVerified}
                                         </div>
@@ -821,7 +952,7 @@
                                 </div>
                                 <div class="comment-footer-row">
                                     <div class="comment-time">${cDate}</div>
-                                    <button type="button" class="reply-trigger-btn" onclick="replyComment('${postId}', '${(c.penulis || 'Mitra').replace(/'/g, "\\'")}')">Balas</button>
+                                    <button type="button" class="reply-trigger-btn" onclick="replyComment('${postId}', '${(c.penulis || 'Pengguna').replace(/'/g, "\\'")}')">Balas</button>
                                 </div>
                             </div>
                         </div>
@@ -834,7 +965,7 @@
                 commentsHtml = '<div style="font-size: 0.75rem; color: var(--text-muted); text-align: center; padding: 0.5rem 0;">Komentar dinonaktifkan untuk postingan ini.</div>';
             }
 
-            const activeAvatarUrl = profileUserData ? profileUserData.avatar : 'https://ui-avatars.com/api/?name=User&background=cbd5e1&color=fff';
+            const activeAvatarUrl = profileUserData ? profileUserData.avatar : 'https://ui-avatars.com/api/?name=U&background=2563eb&color=fff';
             const activeFallback = profileUserData ? profileUserData.fallbackAvatar : activeAvatarUrl;
 
             return `
@@ -965,7 +1096,7 @@
             const commentText = inputEl.value.trim();
             if (!commentText) return;
 
-            const nameVal = profileUserData ? profileUserData.nama : "Mitra Sitenexs";
+            const nameVal = profileUserData ? profileUserData.nama : "Pengguna";
             const verifiedVal = profileUserData ? Boolean(profileUserData.isVerified) : false;
 
             const postRef = doc(db, "forum_posts", postId);
@@ -1005,10 +1136,10 @@
                             
                             let badgesHtml = '';
                             if (isVerified) {
-                                badgesHtml += `<img src="https://sitenexs.com/assets/logo/verified.png" class="member-verification-icon" alt="Verified" title="Verified">`;
+                                badgesHtml += `<img src="https://sitenexs.com/assets/logo/verified.png" class="member-verification-icon" alt="Verified" title="Terverifikasi">`;
                             }
                             if (isPro) {
-                                badgesHtml += `<img src="https://sitenexs.com/assets/logo/lencana.png" class="member-verification-icon" alt="Pro Badge" title="Lencana Pro" style="margin-left: 2px;">`;
+                                badgesHtml += `<img src="https://sitenexs.com/assets/logo/lencana.png" class="member-verification-icon" alt="Lencana Pro" title="Lencana Pro" style="margin-left: 2px;">`;
                             }
                             el.innerHTML = badgesHtml;
                         } else {
