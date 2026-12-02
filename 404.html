@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Halaman Tidak Ditemukan | Sitenexs</title>
+
+    <!-- Meta SEO (Best Practice 404: noindex, follow) -->
+    <meta name="description" content="Halaman yang Anda cari tidak ditemukan di Sitenexs.">
+    <meta name="author" content="Sitenexs">
+    <meta name="robots" content="noindex, follow">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://sitenexs.com/assets/logo/logo.png">
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --accent: #10b981;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-subtle: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+            --shadow-card: 0 24px 50px -14px rgba(37, 99, 235, 0.16);
+            --radius-md: 0.625rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.5rem;
+            --radius-full: 9999px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 15px;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font-family: inherit;
+            outline: none;
+        }
+
+        .bg-grid-pattern {
+            background-image:
+                linear-gradient(to right, rgba(37, 99, 235, 0.055) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(37, 99, 235, 0.055) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        .text-primary { color: var(--primary); }
+        .text-accent { color: var(--accent); }
+
+        /* MAIN WRAPPER */
+        .error-section {
+            flex: 1;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* AMBIENT GLOW */
+        .ambient-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.45;
+        }
+
+        .ambient-blob-1 {
+            width: 340px;
+            height: 340px;
+            background: rgba(37, 99, 235, 0.22);
+            top: -60px;
+            left: -80px;
+            animation: driftBlob 12s ease-in-out infinite alternate;
+        }
+
+        .ambient-blob-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(16, 185, 129, 0.18);
+            bottom: -60px;
+            right: -70px;
+            animation: driftBlob 15s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes driftBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(28px, 20px) scale(1.08); }
+        }
+
+        /* CARD UTAMA */
+        .error-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 640px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.96) 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 3rem 2.5rem;
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: cardEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes cardEntrance {
+            from { opacity: 0; transform: translateY(20px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .error-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--accent), #38bdf8, var(--primary));
+            background-size: 250% 100%;
+            animation: gradientFlow 5s linear infinite;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 250% 50%; }
+        }
+
+        /* BRAND MINI */
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+            font-size: 1.15rem;
+        }
+
+        .brand-mark img {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-mark span {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        /* STATUS BADGE */
+        .error-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1.1rem;
+            border-radius: var(--radius-full);
+            font-size: 0.78rem;
+            font-weight: 700;
+            background-color: rgba(37, 99, 235, 0.08);
+            color: var(--primary);
+            border: 1px solid rgba(37, 99, 235, 0.18);
+            margin-bottom: 1.6rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
+            animation: statusPulse 1.8s infinite;
+        }
+
+        @keyframes statusPulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+            70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* ANIMATED 4-0-4 RADAR */
+        .error-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(0.65rem, 2.2vw, 1.35rem);
+            margin-bottom: 1.5rem;
+            user-select: none;
+        }
+
+        .error-digit {
+            font-size: clamp(4.4rem, 11vw, 6.8rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 8px 18px rgba(37, 99, 235, 0.18));
+            animation: digitFloat 4.2s ease-in-out infinite;
+        }
+
+        .error-digit.digit-right {
+            animation-delay: -2.1s;
+        }
+
+        @keyframes digitFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .radar-orb {
+            position: relative;
+            width: clamp(76px, 15vw, 112px);
+            height: clamp(76px, 15vw, 112px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #eff6ff 65%, #dbeafe 100%);
+            border: 3px solid rgba(37, 99, 235, 0.28);
+            box-shadow:
+                0 12px 28px -6px rgba(37, 99, 235, 0.28),
+                inset 0 0 18px rgba(37, 99, 235, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .radar-ring {
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 2px solid rgba(37, 99, 235, 0.35);
+            animation: radarWave 2.8s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+            pointer-events: none;
+        }
+
+        .radar-ring.ring-2 {
+            animation-delay: 1.4s;
+            border-color: rgba(16, 185, 129, 0.32);
+        }
+
+        @keyframes radarWave {
+            0% { transform: scale(0.92); opacity: 0.75; }
+            100% { transform: scale(1.48); opacity: 0; }
+        }
+
+        .radar-sweep {
+            position: absolute;
+            inset: 5px;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                rgba(37, 99, 235, 0) 0deg,
+                rgba(37, 99, 235, 0) 250deg,
+                rgba(37, 99, 235, 0.28) 330deg,
+                rgba(16, 185, 129, 0.55) 360deg
+            );
+            animation: radarSpin 3s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes radarSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .radar-crosshair {
+            position: absolute;
+            inset: 14px;
+            border-radius: 50%;
+            border: 1px dashed rgba(37, 99, 235, 0.25);
+            pointer-events: none;
+        }
+
+        .radar-center-icon {
+            position: relative;
+            z-index: 2;
+            width: 46%;
+            height: 46%;
+            border-radius: 50%;
+            background: #ffffff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.1rem, 2.6vw, 1.55rem);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            animation: iconWobble 4s ease-in-out infinite;
+        }
+
+        @keyframes iconWobble {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-10deg) scale(1.05); }
+            75% { transform: rotate(10deg) scale(1.05); }
+        }
+
+        /* TEXT */
+        .error-title {
+            font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+            font-weight: 800;
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            margin-bottom: 0.7rem;
+        }
+
+        .error-desc {
+            font-size: 0.96rem;
+            color: var(--text-muted);
+            max-width: 480px;
+            margin-bottom: 1.5rem;
+            line-height: 1.65;
+        }
+
+        /* URL BOX */
+        .error-path-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            max-width: 100%;
+            background: #f1f5f9;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.55rem 1rem;
+            margin-bottom: 1.9rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .error-path-text {
+            color: var(--text-main);
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .path-cursor {
+            display: inline-block;
+            width: 7px;
+            height: 14px;
+            background: var(--primary);
+            border-radius: 1px;
+            flex-shrink: 0;
+            animation: blinkCursor 1s steps(2, start) infinite;
+        }
+
+        @keyframes blinkCursor {
+            to { visibility: hidden; }
+        }
+
+        /* BUTTONS */
+        .error-buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.78rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border-radius: var(--radius-full);
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid transparent;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.36);
+        }
+
+        .btn-outline-primary {
+            background-color: transparent;
+            color: var(--primary);
+            border: 1.5px solid var(--primary);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-3px);
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-medium);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* COPYRIGHT RINGKAS */
+        .error-copyright {
+            position: relative;
+            z-index: 2;
+            margin-top: 1.5rem;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* REDUCED MOTION */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 640px) {
+            .error-card {
+                padding: 2.25rem 1.4rem;
+                border-radius: var(--radius-lg);
+            }
+
+            .error-buttons {
+                flex-direction: column;
+            }
+
+            .error-buttons .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="error-section bg-grid-pattern">
+        <div class="ambient-blob ambient-blob-1" aria-hidden="true"></div>
+        <div class="ambient-blob ambient-blob-2" aria-hidden="true"></div>
+
+        <div class="error-card">
+            <a href="https://www.sitenexs.com" class="brand-mark">
+                <img src="https://sitenexs.com/assets/logo/logo.png" alt="Logo Sitenexs" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Sitenexs&background=2563eb&color=fff&size=64&rounded=true';">
+                <span>SiteNexs</span>
+            </a>
+
+            <div class="error-badge">
+                <span class="status-dot" aria-hidden="true"></span>
+                Error | 404 Halaman Tidak Ditemukan
+            </div>
+
+            <div class="error-visual" aria-label="Error 404">
+                <span class="error-digit">4</span>
+                <div class="radar-orb" aria-hidden="true">
+                    <span class="radar-ring"></span>
+                    <span class="radar-ring ring-2"></span>
+                    <span class="radar-sweep"></span>
+                    <span class="radar-crosshair"></span>
+                    <div class="radar-center-icon">
+                        <i class="fas fa-compass"></i>
+                    </div>
+                </div>
+                <span class="error-digit digit-right">4</span>
+            </div>
+
+            <h1 class="error-title">
+                Maaf, halaman yang Anda tuju tidak tersedia
+            </h1>
+
+            <p class="error-desc">
+                Tautan mungkin sudah dipindahkan, dihapus, atau terdapat kesalahan penulisan alamat URL.
+            </p>
+
+            <div class="error-path-box" title="Alamat tujuan">
+                <i class="fas fa-globe text-primary"></i>
+                <span id="requestedPath" class="error-path-text">www.sitenexs.com</span>
+                <span class="path-cursor" aria-hidden="true"></span>
+            </div>
+
+            <div class="error-buttons">
+                <a href="https://www.sitenexs.com" class="btn btn-primary">
+                    <i class="fas fa-home"></i> Kembali ke Beranda
+                </a>
+                <button type="button" id="btnGoBack" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left"></i> Sebelumnya
+                </button>
+                <a href="https://wa.me/6285177137899?text=Halo%20Sitenexs,%20saya%20menemukan%20halaman%20404%20dan%20membutuhkan%20bantuan." target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                    <i class="fab fa-whatsapp text-accent"></i> Bantuan
+                </a>
+            </div>
+        </div>
+
+        <p class="error-copyright">&copy; 2026 Sitenexs | www.sitenexs.com</p>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const requestedPathEl = document.getElementById('requestedPath');
+            if (requestedPathEl) {
+                const rawPath = window.location.pathname || '';
+                const cleanPath = rawPath.replace(/\/index\.html$/i, '').replace(/\/404\.html$/i, '');
+                requestedPathEl.textContent = (cleanPath && cleanPath !== '/')
+                    ? `www.sitenexs.com${cleanPath}`
+                    : 'www.sitenexs.com';
+            }
+
+            const btnGoBack = document.getElementById('btnGoBack');
+            if (btnGoBack) {
+                btnGoBack.addEventListener('click', () => {
+                    if (window.history.length > 1 && document.referrer) {
+                        window.history.back();
+                    } else {
+                        window.location.href = 'https://www.sitenexs.com';
+                    }
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
