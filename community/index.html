@@ -109,11 +109,41 @@
         .text-primary { color: var(--primary); }
         .text-muted { color: var(--text-muted); }
 
+        /* UKURAN NAVBAR RESPONSIF (MOBILE & DESKTOP) */
+        #navbar {
+            position: sticky;
+            top: 0;
+            z-index: 250;
+            width: 100%;
+            min-height: 56px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            transition: min-height 0.2s ease, font-size 0.2s ease;
+        }
+        @media (min-width: 900px) {
+            #navbar {
+                min-height: 64px;
+                font-size: 1rem;
+            }
+            #navbar > * {
+                max-width: 1200px;
+                margin-left: auto;
+                margin-right: auto;
+                padding-left: 1.25rem;
+                padding-right: 1.25rem;
+            }
+            #navbar i,
+            #navbar svg {
+                font-size: 1.05em;
+            }
+        }
+
         /* BANNER DALAM PANGGILAN */
         .active-call-banner {
             display: none;
             width: 100%;
-            max-width: 660px;
+            max-width: 680px;
             margin: 0.55rem auto 0;
             align-items: center;
             justify-content: space-between;
@@ -127,6 +157,9 @@
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
             transition: var(--transition);
+        }
+        @media (min-width: 900px) {
+            .active-call-banner { max-width: 1200px; }
         }
         .active-call-banner:hover { filter: brightness(1.04); }
         .active-call-banner.active { display: flex; }
@@ -200,12 +233,18 @@
             background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border-subtle);
-            padding: 0.75rem 0;
+            padding: 0.65rem 0;
             margin-bottom: 0.9rem;
             width: 100%;
             position: sticky;
-            top: 0;
+            top: 56px;
             z-index: 200;
+        }
+        @media (min-width: 900px) {
+            .forum-header {
+                top: 64px;
+                padding: 0.75rem 0;
+            }
         }
         .forum-header-content {
             display: flex;
@@ -213,9 +252,12 @@
             justify-content: space-between;
             gap: 0.6rem;
             width: 100%;
-            max-width: 660px;
+            max-width: 680px;
             margin: 0 auto;
             padding: 0 1rem;
+        }
+        @media (min-width: 900px) {
+            .forum-header-content { max-width: 1200px; }
         }
         .search-bar {
             display: flex;
@@ -223,9 +265,16 @@
             background: var(--bg-alt);
             border: 1px solid transparent;
             border-radius: var(--radius-full);
-            padding: 0.5rem 0.95rem;
+            padding: 0.5rem 1rem;
             width: 100%;
             transition: var(--transition);
+        }
+        @media (min-width: 900px) {
+            .search-bar {
+                max-width: 720px;
+                margin: 0 auto;
+                padding: 0.55rem 1.15rem;
+            }
         }
         .search-bar i { color: var(--text-muted); font-size: 0.85rem; }
         .search-bar:focus-within {
@@ -236,7 +285,7 @@
         .search-bar input {
             background: transparent;
             width: 100%;
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             color: var(--text-main);
             margin-left: 0.55rem;
             min-width: 0;
@@ -246,12 +295,38 @@
         .forum-layout {
             display: block;
             width: 100%;
-            max-width: 660px;
+            max-width: 680px;
             margin: 0 auto;
             padding: 0 1rem 4.5rem 1rem;
         }
+        @media (min-width: 900px) {
+            .forum-layout {
+                max-width: 1200px;
+                padding: 0 1.5rem 5rem 1.5rem;
+            }
+        }
         .main-feed { width: 100%; min-width: 0; }
-        .post-list { display: flex; flex-direction: column; gap: 0.9rem; width: 100%; }
+
+        /* FEED MENYEBAR RAPI DI DESKTOP (MASONRY COLUMNS TANPA LUBANG BESAR) */
+        .post-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            width: 100%;
+        }
+        @media (min-width: 900px) {
+            .post-list {
+                display: block;
+                column-count: 2;
+                column-gap: 1.2rem;
+            }
+        }
+        @media (min-width: 1200px) {
+            .post-list {
+                column-count: 3;
+                column-gap: 1.25rem;
+            }
+        }
 
         /* COMPOSER / KOTAK BUAT POSTINGAN ASLI SOSIAL MEDIA (TINGGI TETAP STABIL SAAT LOADING) */
         .create-post-box {
@@ -265,11 +340,19 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            margin-bottom: 0.9rem;
+            margin-bottom: 1rem;
             cursor: pointer;
             box-shadow: var(--shadow-sm);
             width: 100%;
             transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        @media (min-width: 900px) {
+            .create-post-box {
+                max-width: 720px;
+                margin-left: auto;
+                margin-right: auto;
+                margin-bottom: 1.3rem;
+            }
         }
         .create-post-box:hover {
             box-shadow: var(--shadow-md);
@@ -343,7 +426,16 @@
             box-shadow: var(--shadow-sm);
             transition: box-shadow 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
             width: 100%;
+            min-width: 0;
             overflow: hidden;
+        }
+        @media (min-width: 900px) {
+            .post-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 1.2rem;
+                display: inline-block;
+            }
         }
         .post-card.prioritized-card {
             border: 1.5px solid var(--border-accent);
@@ -380,7 +472,7 @@
         }
         body.forum-focus-mode .focus-backdrop { display: block; }
 
-        .post-card-inner { padding: 0.95rem 1rem 0.65rem; }
+        .post-card-inner { padding: 0.95rem 1rem 0.65rem; width: 100%; min-width: 0; }
         .post-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.7rem; gap: 0.5rem; }
         .post-author { display: flex; align-items: center; gap: 0.6rem; min-width: 0; flex: 1; }
         .post-author-img {
@@ -420,66 +512,35 @@
             font-size: 0.84rem; color: #1e293b; margin-bottom: 0.75rem;
             line-height: 1.52; white-space: pre-wrap; word-break: break-word;
         }
+        /* UKURAN FOTO SESUAI FOTO ASLI (TIDAK TERPOTONG), LEBAR KARTU TETAP STABIL SAAT LOADING */
         .post-image {
-            width: 100%; max-height: 400px; object-fit: cover;
-            border-radius: var(--radius-md); margin-bottom: 0.4rem;
-            border: 1px solid var(--border-subtle); display: block;
+            width: 100%;
+            min-width: 100%;
+            min-height: 190px;
+            height: auto;
+            object-fit: contain;
+            background: var(--bg-alt);
+            border-radius: var(--radius-md);
+            margin-bottom: 0.4rem;
+            border: 1px solid var(--border-subtle);
+            display: block;
+        }
+        @media (min-width: 900px) {
+            .post-image {
+                max-height: 250px;
+                object-fit: cover;
+            }
         }
 
-        /* RINGKASAN STATISTIK (JUMLAH SUKA & KOMENTAR) */
-        .post-stats-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.45rem 1rem;
-            font-size: 0.74rem;
-            color: var(--text-muted);
-            font-weight: 600;
-            border-top: 1px solid #f1f5f9;
-        }
-        .post-stats-left {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-        .like-pill-icon {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: var(--primary);
-            color: #ffffff;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.6rem;
-        }
-        .post-stats-right {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.65rem;
-        }
-        .stat-link-btn {
-            background: transparent;
-            color: var(--text-muted);
-            font-size: 0.74rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .stat-link-btn:hover {
-            text-decoration: underline;
-            color: var(--text-main);
-        }
-
-        /* BAR IKLAN AKTIF (PESAN, KUNJUNGI, HUBUNGI) LEBIH RAPI & MODERN */
+        /* BAR IKLAN AKTIF (SATU TOMBOL UTAMA SESUAI KATEGORI PILIHAN USER) */
         .ad-cta-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.6rem;
-            padding: 0.6rem 0.95rem;
+            padding: 0.62rem 0.95rem;
             background: linear-gradient(90deg, #fffbeb 0%, #fef9c3 100%);
             border-top: 1px solid #fde68a;
-            flex-wrap: wrap;
         }
         .ad-cta-label {
             display: inline-flex;
@@ -488,46 +549,41 @@
             font-size: 0.72rem;
             font-weight: 800;
             color: #92400e;
-        }
-        .ad-cta-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.42rem;
-            flex-wrap: wrap;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .ad-action-pill {
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
-            padding: 0.38rem 0.82rem;
+            padding: 0.4rem 0.88rem;
             border-radius: var(--radius-full);
             font-size: 0.73rem;
             font-weight: 800;
             transition: all 0.2s ease;
             cursor: pointer;
+            flex-shrink: 0;
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
         }
         .ad-action-pill:hover {
             transform: translateY(-1px);
-        }
-        .ad-action-pill.cta-message {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: #ffffff;
-            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24);
         }
         .ad-action-pill.cta-visit {
             background: linear-gradient(135deg, #059669 0%, #10b981 100%);
             color: #ffffff;
             box-shadow: 0 3px 10px rgba(16, 185, 129, 0.24);
         }
-        .ad-action-pill.cta-call {
-            background: #ffffff;
-            color: #0f172a;
-            border: 1px solid #cbd5e1;
+        .ad-action-pill.cta-like {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24);
         }
-        .ad-action-pill.cta-call:hover {
-            border-color: var(--primary);
-            color: var(--primary);
+        .ad-action-pill.cta-contact {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.24);
         }
 
         .promote-post-bar {
@@ -551,7 +607,7 @@
         }
         .promote-post-btn:hover { background: var(--primary-dark); }
 
-        /* TOMBOL AKSI (SUKA, KOMENTAR, BAGIKAN) */
+        /* TOMBOL AKSI (IKON + JUMLAH | IKON + JUMLAH | BAGIKAN) */
         .post-actions {
             display: flex; align-items: center; justify-content: space-between;
             border-top: 1px solid var(--border-subtle); padding: 0.25rem 0.6rem; gap: 0.25rem;
@@ -560,11 +616,12 @@
             flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.4rem;
             color: var(--text-muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
             transition: background-color 0.15s ease, color 0.15s ease; background: transparent;
-            padding: 0.5rem 0; border-radius: var(--radius-sm);
+            padding: 0.5rem 0.35rem; border-radius: var(--radius-sm); white-space: nowrap;
         }
         .action-btn:hover { background: var(--bg-alt); color: var(--text-main); }
         .action-btn.liked { color: var(--primary); }
         .action-btn.liked i { color: var(--primary); font-weight: 900; }
+        .action-count { font-weight: 800; font-size: 0.78rem; }
 
         /* KOMENTAR SECTION */
         .comments-section {
@@ -652,6 +709,9 @@
             text-align: center; padding: 2.25rem 1rem; color: var(--text-muted);
             font-size: 0.85rem; background: var(--bg-card); border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
+        }
+        @media (min-width: 900px) {
+            .loader-container { column-span: all; }
         }
     </style>
 </head>
@@ -862,6 +922,41 @@
             return buildPostPermalinkUrl(fallbackPostId || '');
         }
 
+        function resolveAdCategory(data) {
+            const rawCategory = String(
+                data.adCategory ||
+                data.adObjective ||
+                data.adGoal ||
+                data.adObjectiveLabel ||
+                ''
+            ).toLowerCase().trim();
+
+            if (
+                rawCategory.includes('like') ||
+                rawCategory.includes('suka') ||
+                rawCategory.includes('interaksi') ||
+                rawCategory.includes('engagement')
+            ) {
+                return 'likes';
+            }
+
+            if (
+                rawCategory.includes('call') ||
+                rawCategory.includes('hubungi') ||
+                rawCategory.includes('telepon') ||
+                rawCategory.includes('phone') ||
+                rawCategory.includes('pesan') ||
+                rawCategory.includes('message') ||
+                rawCategory.includes('chat') ||
+                rawCategory.includes('kontak') ||
+                rawCategory.includes('contact')
+            ) {
+                return 'contact';
+            }
+
+            return 'visits';
+        }
+
         /* =====================================================
            SINKRONISASI PROFIL ASLI REAL-TIME (FOTO, NAMA, LENCANA)
         ===================================================== */
@@ -952,32 +1047,62 @@
 
         function buildActiveAdActionBarHtml(postId, data) {
             const authorUid = data.authorUid || '';
-            const rawTarget = String(data.adObjectiveTarget || '').trim();
-            const messageUrl = `${CHAT_BASE_URL}?to=${encodeURIComponent(authorUid)}`;
-            const callUrl = `${DEFAULT_CALL_PAGE_URL}?to=${encodeURIComponent(authorUid)}`;
-            const targetUrl = normalizeExternalUrl(rawTarget, postId);
+            const rawTarget = String(data.adObjectiveTarget || data.adTargetUrl || '').trim();
+            const category = resolveAdCategory(data);
+            const labelText = data.adObjectiveLabel || (
+                category === 'likes'
+                    ? 'Lebih Banyak Suka'
+                    : category === 'contact'
+                        ? 'Lebih Banyak Hubungi'
+                        : 'Lebih Banyak Kunjungan'
+            );
 
-            const visitHref = rawTarget ? targetUrl : buildPostPermalinkUrl(postId);
-            const visitExternal = Boolean(rawTarget);
+            let ctaHtml = '';
+            if (category === 'likes') {
+                ctaHtml = `
+                    <button type="button" class="ad-action-pill cta-like" onclick="event.stopPropagation(); toggleLike('${postId}', event);">
+                        <i class="fas fa-thumbs-up"></i>
+                        <span>Suka</span>
+                    </button>
+                `;
+            } else if (category === 'contact') {
+                const isPhoneOrCall = Boolean(data.adPhone || String(data.adObjective || '').toLowerCase().includes('call') || String(data.adObjectiveLabel || '').toLowerCase().includes('hubungi'));
+                if (isPhoneOrCall && rawTarget && /^(tel:|\+?\d[\d\s-]{5,})$/i.test(rawTarget)) {
+                    const cleanTel = rawTarget.replace(/^tel:/i, '').trim();
+                    ctaHtml = `
+                        <a href="tel:${encodeURIComponent(cleanTel)}" class="ad-action-pill cta-contact" onclick="event.stopPropagation()">
+                            <i class="fas fa-phone-alt"></i>
+                            <span>Hubungi</span>
+                        </a>
+                    `;
+                } else {
+                    const contactHref = isPhoneOrCall
+                        ? `${DEFAULT_CALL_PAGE_URL}?to=${encodeURIComponent(authorUid)}`
+                        : `${CHAT_BASE_URL}?to=${encodeURIComponent(authorUid)}`;
+                    const contactLabel = isPhoneOrCall ? 'Hubungi' : 'Pesan';
+                    const contactIcon = isPhoneOrCall ? 'fa-phone-alt' : 'fa-comment-dots';
+                    ctaHtml = `
+                        <a href="${contactHref}" class="ad-action-pill cta-contact" onclick="event.stopPropagation()">
+                            <i class="fas ${contactIcon}"></i>
+                            <span>${contactLabel}</span>
+                        </a>
+                    `;
+                }
+            } else {
+                const visitHref = rawTarget ? normalizeExternalUrl(rawTarget, postId) : buildPostPermalinkUrl(postId);
+                const visitExternal = Boolean(rawTarget);
+                ctaHtml = `
+                    <a href="${visitHref}" ${visitExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} class="ad-action-pill cta-visit" onclick="event.stopPropagation()">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>Kunjungi</span>
+                    </a>
+                `;
+            }
 
             return `
                 <div class="ad-cta-bar">
-                    <span class="ad-cta-label"><i class="fas fa-bullhorn"></i> Bersponsor • ${data.adObjectiveLabel || 'Promo'}</span>
-                    <div class="ad-cta-actions">
-                        <a href="${messageUrl}" class="ad-action-pill cta-message" onclick="event.stopPropagation()">
-                            <i class="fas fa-comment-dots"></i>
-                            <span>Pesan</span>
-                        </a>
-                        <a href="${visitHref}" ${visitExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} class="ad-action-pill cta-visit" onclick="event.stopPropagation()">
-                            <i class="fas fa-external-link-alt"></i>
-                            <span>Kunjungi</span>
-                        </a>
-                        ${authorUid ? `
-                        <a href="${callUrl}" class="ad-action-pill cta-call" onclick="event.stopPropagation()">
-                            <i class="fas fa-phone-alt"></i>
-                            <span>Hubungi</span>
-                        </a>` : ''}
-                    </div>
+                    <span class="ad-cta-label"><i class="fas fa-bullhorn"></i> Bersponsor • ${labelText}</span>
+                    ${ctaHtml}
                 </div>
             `;
         }
@@ -1340,8 +1465,8 @@
             const card = document.getElementById(`post-${postId}`);
             if (!card) return;
             const likeBtn = card.querySelector('.like-action-btn');
-            const likeStatEl = card.querySelector('.stat-like-count');
-            const commentStatEl = card.querySelector('.stat-comment-count');
+            const likeCountEl = card.querySelector('.like-count-value');
+            const commentCountEl = card.querySelector('.comment-count-value');
 
             const likes = data.likes || [];
             const isLiked = Boolean(activeUid && likes.includes(activeUid));
@@ -1354,11 +1479,11 @@
                 const iconEl = likeBtn.querySelector('i');
                 if (iconEl) iconEl.className = `${isLiked ? 'fas' : 'far'} fa-thumbs-up`;
             }
-            if (likeStatEl) {
-                likeStatEl.innerText = hideStats ? 'Suka' : `${totalLikes} suka`;
+            if (likeCountEl) {
+                likeCountEl.innerText = hideStats ? '' : String(totalLikes);
             }
-            if (commentStatEl) {
-                commentStatEl.innerText = hideStats ? 'Komentar' : `${commentsCount} komentar`;
+            if (commentCountEl) {
+                commentCountEl.innerText = hideStats ? '' : String(commentsCount);
             }
         }
 
@@ -1383,9 +1508,9 @@
                 const iconEl = btn.querySelector('i');
                 if (iconEl) iconEl.className = `${nextLiked ? 'fas' : 'far'} fa-thumbs-up`;
             }
-            const likeStatEl = card?.querySelector('.stat-like-count');
-            if (likeStatEl && cached && !cached.hideStats) {
-                likeStatEl.innerText = `${optimisticTotal} suka`;
+            const likeCountEl = card?.querySelector('.like-count-value');
+            if (likeCountEl && cached && !cached.hideStats) {
+                likeCountEl.innerText = String(optimisticTotal);
             }
             playLikeSound(nextLiked);
 
@@ -1807,8 +1932,8 @@
             const totalLikes = computeTotalLikes(data);
             const comments = data.comments || [];
 
-            const likeStatLabel = hideStats ? 'Suka' : `${totalLikes} suka`;
-            const commentStatLabel = hideStats ? 'Komentar' : `${comments.length} komentar`;
+            const likeCountText = hideStats ? '' : String(totalLikes);
+            const commentCountText = hideStats ? '' : String(comments.length);
 
             const activeAvatarUrl = currentUserData ? currentUserData.avatar : 'https://ui-avatars.com/api/?name=User&background=cbd5e1&color=fff';
             const activeFallback = currentUserData ? currentUserData.fallbackAvatar : activeAvatarUrl;
@@ -1857,23 +1982,13 @@
                     ${postImageHtml}
                 </div>
 
-                <div class="post-stats-bar">
-                    <div class="post-stats-left">
-                        <span class="like-pill-icon"><i class="fas fa-thumbs-up"></i></span>
-                        <span class="stat-like-count">${likeStatLabel}</span>
-                    </div>
-                    <div class="post-stats-right">
-                        ${!commentsDisabled ? `<button type="button" class="stat-link-btn stat-comment-count" onclick="toggleComments('${postId}')">${commentStatLabel}</button>` : ''}
-                    </div>
-                </div>
-
                 <div class="post-actions">
                     <button type="button" class="action-btn like-action-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${postId}', event)">
-                        <i class="${isLiked ? 'fas' : 'far'} fa-thumbs-up"></i> <span>Suka</span>
+                        <i class="${isLiked ? 'fas' : 'far'} fa-thumbs-up"></i> <span class="action-count like-count-value">${likeCountText}</span>
                     </button>
                     ${!commentsDisabled ? `
                     <button type="button" class="action-btn comment-toggle-btn" onclick="toggleComments('${postId}')">
-                        <i class="far fa-comment-alt"></i> <span>Komentar</span>
+                        <i class="far fa-comment-alt"></i> <span class="action-count comment-count-value">${commentCountText}</span>
                     </button>` : ''}
                     <button type="button" class="action-btn" onclick="copyPermalink('${postId}', event)" title="Salin Tautan Postingan">
                         <i class="fas fa-share-alt"></i> <span>Bagikan</span>
@@ -2226,7 +2341,7 @@
                 const titleEl = card.querySelector('.post-title');
                 const title = titleEl ? titleEl.innerText.toLowerCase() : '';
                 const content = card.querySelector('.post-content').innerText.toLowerCase();
-                card.style.display = (title.includes(input) || content.includes(input)) ? 'block' : 'none';
+                card.style.display = (title.includes(input) || content.includes(input)) ? '' : 'none';
             });
         };
     </script>
