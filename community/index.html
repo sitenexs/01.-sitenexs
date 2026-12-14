@@ -12,7 +12,7 @@
     <meta id="ogTitle" property="og:title" content="Forum Diskusi Komunitas — Sitenexs">
     <meta id="ogDesc" property="og:description" content="Tempat berdiskusi, bertanya, dan berbagi pengalaman bagi seluruh mitra dan pengguna terdaftar Sitenexs.">
     <meta id="ogImage" property="og:image" content="https://sitenexs.com/assets/logo/logo.png">
-    <meta id="ogUrl" property="og:url" content="https://sitenexs.com/community">
+    <meta id="ogUrl" property="og:url" content="https://sitenexs.com/community/">
     <meta property="og:type" content="website">
 
     <!-- Schema Structured Data untuk Google Search -->
@@ -31,7 +31,7 @@
     </script>
 
     <link rel="icon" type="image/png" href="https://sitenexs.com/assets/logo/logo.png">
-    <link rel="canonical" id="canonicalLink" href="https://sitenexs.com/community">
+    <link rel="canonical" id="canonicalLink" href="https://sitenexs.com/community/">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -778,8 +778,24 @@
         const CREATE_POST_PAGE_URL = 'https://sitenexs.com/community/create/';
         const AD_PAYMENT_BASE_URL = 'https://sitenexs.com/community/ads/';
         const CHAT_BASE_URL = 'https://sitenexs.com/community/messages/chat/';
+        const POST_SEO_BASE_URL = 'https://sitenexs.com/community/p/';
         const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
         const NOTIF_PROMPT_SHOWN_KEY = 'sitenexs_notif_prompt_shown';
+
+        function buildPostPermalinkUrl(postId) {
+            return `${POST_SEO_BASE_URL}${encodeURIComponent(postId)}/`;
+        }
+
+        function getPostIdFromLocation() {
+            const params = new URLSearchParams(window.location.search);
+            const queryPost = params.get('post');
+            if (queryPost) return queryPost;
+
+            const pathMatch = window.location.pathname.match(/^\/community\/p\/([^/]+)\/?$/);
+            if (pathMatch) return decodeURIComponent(pathMatch[1]);
+
+            return null;
+        }
 
         const forumCollection = collection(db, "forum_posts");
         const postsMap = new Map();
@@ -835,7 +851,7 @@
         function normalizeExternalUrl(rawTarget, fallbackPostId) {
             const trimmed = String(rawTarget || '').trim();
             if (!trimmed) {
-                return `https://sitenexs.com/community/?post=${encodeURIComponent(fallbackPostId || '')}`;
+                return buildPostPermalinkUrl(fallbackPostId || '');
             }
             if (/^https?:\/\//i.test(trimmed)) {
                 return trimmed;
@@ -843,7 +859,7 @@
             if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(trimmed)) {
                 return `https://${trimmed}`;
             }
-            return `https://sitenexs.com/community/?post=${encodeURIComponent(fallbackPostId || '')}`;
+            return buildPostPermalinkUrl(fallbackPostId || '');
         }
 
         /* =====================================================
@@ -936,13 +952,12 @@
 
         function buildActiveAdActionBarHtml(postId, data) {
             const authorUid = data.authorUid || '';
-            const objective = data.adObjective || 'like';
             const rawTarget = String(data.adObjectiveTarget || '').trim();
             const messageUrl = `${CHAT_BASE_URL}?to=${encodeURIComponent(authorUid)}`;
             const callUrl = `${DEFAULT_CALL_PAGE_URL}?to=${encodeURIComponent(authorUid)}`;
             const targetUrl = normalizeExternalUrl(rawTarget, postId);
 
-            const visitHref = rawTarget ? targetUrl : `https://sitenexs.com/community/?post=${encodeURIComponent(postId)}`;
+            const visitHref = rawTarget ? targetUrl : buildPostPermalinkUrl(postId);
             const visitExternal = Boolean(rawTarget);
 
             return `
@@ -1071,7 +1086,7 @@
                     targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     activateFocusMode(targetCard);
                 } else {
-                    window.location.href = `https://sitenexs.com/community/?post=${encodeURIComponent(postId)}`;
+                    window.location.href = buildPostPermalinkUrl(postId);
                 }
             }
         });
@@ -1210,7 +1225,7 @@
 
         window.copyPermalink = function(postId, event) {
             event.stopPropagation();
-            const link = `https://sitenexs.com/community/?post=${postId}`;
+            const link = buildPostPermalinkUrl(postId);
             navigator.clipboard.writeText(link).then(() => {
                 showToast("Tautan postingan berhasil disalin!");
             }).catch(() => {
@@ -1226,10 +1241,13 @@
                 const snap = await getDoc(docRef);
                 if (snap.exists()) {
                     const data = snap.data();
-                    const title = data.judul ? `${data.judul} — Sitenexs Community` : `Diskusi oleh ${data.penulis || 'Mitra'} — Sitenexs Community`;
-                    const description = data.isi ? data.isi.substring(0, 160) : "Bergabunglah dalam diskusi komunitas Sitenexs.";
+                    if (data.isPrivate) return;
+
+                    const headline = (data.judul && data.judul.trim()) || `Diskusi oleh ${data.penulis || 'Mitra Sitenexs'}`;
+                    const title = `${headline} — Forum Komunitas Sitenexs`;
+                    const description = data.isi ? data.isi.replace(/\s+/g, ' ').trim().substring(0, 160) : "Bergabunglah dalam diskusi komunitas Sitenexs.";
                     const image = data.imageUrl || "https://sitenexs.com/assets/logo/logo.png";
-                    const permalinkUrl = `https://sitenexs.com/community/?post=${postId}`;
+                    const permalinkUrl = buildPostPermalinkUrl(postId);
 
                     document.getElementById('metaTitle').innerText = title;
                     document.getElementById('metaDesc').setAttribute('content', description);
@@ -1242,8 +1260,11 @@
                     const schemaData = {
                         "@context": "https://schema.org",
                         "@type": "DiscussionForumPosting",
-                        "headline": data.judul || "Diskusi Komunitas Sitenexs",
+                        "headline": headline,
+                        "articleBody": data.isi || "",
                         "text": data.isi || "",
+                        "image": image,
+                        "url": permalinkUrl,
                         "author": { "@type": "Person", "name": data.penulis || "Mitra Sitenexs" },
                         "datePublished": data.createdAt ? data.createdAt.toDate().toISOString() : new Date().toISOString()
                     };
@@ -1255,7 +1276,7 @@
         }
 
         const urlParams = new URLSearchParams(window.location.search);
-        const permalinkPostId = urlParams.get('post');
+        const permalinkPostId = getPostIdFromLocation();
         if (permalinkPostId) loadPermalinkPostMeta(permalinkPostId);
 
         async function fetchAllUsersForMention() {
@@ -1398,7 +1419,7 @@
                                 title: 'Suka Baru di Komunitas',
                                 body: likeBody,
                                 tag: `like-${postId}-${uid}`,
-                                url: `https://sitenexs.com/community/?post=${encodeURIComponent(postId)}`,
+                                url: buildPostPermalinkUrl(postId),
                                 icon: getUserAvatarUrl(uid),
                                 workerUrl: PUSH_WORKER_URL
                             });
@@ -1564,7 +1585,7 @@
                         title: 'Komentar Baru di Komunitas',
                         body: `${commentNotifText}: "${commentText.slice(0, 90)}"`,
                         tag: `comment-${postId}-${createdIso}`,
-                        url: `https://sitenexs.com/community/?post=${encodeURIComponent(postId)}`,
+                        url: buildPostPermalinkUrl(postId),
                         icon: getUserAvatarUrl(uidVal),
                         workerUrl: PUSH_WORKER_URL
                     });
@@ -1587,7 +1608,7 @@
                         title: 'Anda Disebut di Komentar',
                         body: `${mentionTitle}: "${commentText.slice(0, 90)}"`,
                         tag: `mention-c-${postId}-${mUser.uid}-${createdIso}`,
-                        url: `https://sitenexs.com/community/?post=${encodeURIComponent(postId)}`,
+                        url: buildPostPermalinkUrl(postId),
                         icon: getUserAvatarUrl(uidVal),
                         workerUrl: PUSH_WORKER_URL
                     });
@@ -2005,7 +2026,7 @@
                             {
                                 tag: `post-${postId}`,
                                 icon: getUserAvatarUrl(data.authorUid),
-                                url: `https://sitenexs.com/community/?post=${encodeURIComponent(postId)}`
+                                url: buildPostPermalinkUrl(postId)
                             }
                         );
                     }
@@ -2058,7 +2079,7 @@
                                         {
                                             tag: `like-${likeKey}`,
                                             icon: likerProfile.avatarUrl,
-                                            url: `https://sitenexs.com/community/?post=${encodeURIComponent(postId)}`
+                                            url: buildPostPermalinkUrl(postId)
                                         }
                                     );
                                 }
@@ -2100,7 +2121,7 @@
                                     {
                                         tag: `comment-${postId}-${c.createdAt || Date.now()}`,
                                         icon: getUserAvatarUrl(c.authorUid),
-                                        url: `https://sitenexs.com/community/?post=${encodeURIComponent(postId)}`
+                                        url: buildPostPermalinkUrl(postId)
                                     }
                                 );
                             }
@@ -2129,7 +2150,7 @@
                                         {
                                             tag: `mention-${postId}-${c.createdAt || Date.now()}`,
                                             icon: getUserAvatarUrl(c.authorUid),
-                                            url: `https://sitenexs.com/community/?post=${encodeURIComponent(postId)}`
+                                            url: buildPostPermalinkUrl(postId)
                                         }
                                     );
                                 }
