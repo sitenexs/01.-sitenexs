@@ -43,9 +43,7 @@
         html, body {
             font-size: 14px;
             width: 100%;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
+            min-height: 100%;
         }
 
         body {
@@ -53,9 +51,17 @@
             background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
             color: var(--text-main);
             line-height: 1.5;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body.is-404-view {
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            -webkit-font-smoothing: antialiased;
         }
 
         a { text-decoration: none; color: inherit; }
@@ -512,7 +518,7 @@
         <p class="error-copyright">&copy; 2026 Sitenexs | www.sitenexs.com</p>
     </main>
 
-    <div id="articleRouteView" style="display:none; width:100%; min-height:100dvh; overflow-y:auto; background:#f8fafc; padding:1.5rem 1rem 3rem;">
+    <div id="articleRouteView" style="display:none; width:100%; min-height:100vh; background:#f8fafc; padding:1.5rem 1rem 3.5rem;">
         <div style="max-width:780px; margin:0 auto;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; padding-bottom:0.85rem; border-bottom:1px solid #e2e8f0;">
                 <a href="https://blog.sitenexs.com/" style="font-weight:700; color:#2563eb;"><i class="fas fa-arrow-left"></i> Kembali ke Blog</a>
@@ -571,10 +577,20 @@
         }
 
         async function tryRenderArticlePage(route) {
+            document.documentElement.style.height = 'auto';
+            document.documentElement.style.minHeight = '100%';
+            document.documentElement.style.overflowX = 'hidden';
+            document.documentElement.style.overflowY = 'auto';
+
+            document.body.classList.remove('is-404-view');
+            document.body.style.height = 'auto';
+            document.body.style.minHeight = '100%';
+            document.body.style.display = 'block';
+            document.body.style.overflowX = 'hidden';
+            document.body.style.overflowY = 'auto';
+
             document.querySelector('.error-section').style.display = 'none';
             document.querySelector('.error-copyright').style.display = 'none';
-            document.body.style.overflow = 'auto';
-            document.body.style.height = 'auto';
 
             const view = document.getElementById('articleRouteView');
             const bodyEl = document.getElementById('articleRouteBody');
@@ -618,6 +634,8 @@
                 tryRenderArticlePage(articleRoute);
                 return;
             }
+
+            document.body.classList.add('is-404-view');
 
             const requestedPathEl = document.getElementById('requestedPath');
             if (requestedPathEl) {
