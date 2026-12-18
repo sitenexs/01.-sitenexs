@@ -214,7 +214,7 @@
         }
 
         .profile-stats {
-            display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;
             background: #f9fafb; border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg); padding: 0.7rem 0.5rem; text-align: center;
         }
@@ -234,6 +234,32 @@
         }
         .my-posts-list { display: flex; flex-direction: column; gap: 0.8rem; width: 100%; }
 
+        .article-item-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+            padding: 0.95rem 1rem; box-shadow: var(--shadow-sm); transition: var(--transition);
+        }
+        .article-item-card:hover { border-color: var(--border-medium); }
+        .article-tags-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.45rem; }
+        .article-item-cat {
+            font-size: 0.68rem; font-weight: 600; color: var(--primary-dark);
+            background: var(--primary-light); border: 1px solid var(--border-accent);
+            padding: 0.12rem 0.52rem; border-radius: var(--radius-full); display: inline-block;
+        }
+        .article-item-title { font-size: 0.96rem; font-weight: 700; color: var(--text-main); line-height: 1.38; margin-bottom: 0.4rem; }
+        .article-title-link { color: var(--text-main); transition: color 0.18s ease; }
+        .article-title-link:hover { color: var(--primary); text-decoration: underline; }
+        .article-item-excerpt {
+            font-size: 0.79rem; font-weight: 400; color: var(--text-muted);
+            margin: 0 0 0.65rem; line-height: 1.52;
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .article-item-meta {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 0.5rem; padding-top: 0.55rem; border-top: 1px solid var(--border-subtle);
+            font-size: 0.73rem; color: var(--text-soft);
+        }
+        .article-item-stats { display: inline-flex; align-items: center; gap: 0.65rem; font-weight: 500; }
+
         .post-card {
             background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
             padding: 0; box-shadow: var(--shadow-sm); transition: var(--transition); width: 100%; overflow: hidden;
@@ -244,7 +270,7 @@
 
         body.forum-focus-mode header,
         body.forum-focus-mode .profile-header-card,
-        body.forum-focus-mode .card-title,
+        body.forum-focus-mode .profile-card:not(.focused-card) .card-title,
         body.forum-focus-mode .post-card:not(.focused-card) {
             filter: blur(5px);
             opacity: 0.35;
@@ -393,9 +419,24 @@
                         <div class="stat-label">Postingan</div>
                     </div>
                     <div class="stat-item">
-                        <div id="statLikeCount" class="stat-value text-primary">0</div>
+                        <div id="statArticleCount" class="stat-value text-primary">0</div>
+                        <div class="stat-label">Artikel</div>
+                    </div>
+                    <div class="stat-item">
+                        <div id="statLikeCount" class="stat-value" style="color: #dc2626;">0</div>
                         <div class="stat-label">Total Suka</div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <div class="card-title">
+                <span><i class="fas fa-newspaper text-primary"></i> Artikel Dipublikasikan</span>
+            </div>
+            <div class="my-posts-list" id="myArticlesContainer">
+                <div style="text-align: center; padding: 1.2rem; color: var(--text-muted); font-size: 0.8rem;">
+                    Memuat artikel...
                 </div>
             </div>
         </div>
@@ -416,6 +457,9 @@
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
         import { getAuth, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
         import { getFirestore, doc, getDoc, updateDoc, arrayUnion, arrayRemove, collection, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
+
+        const BLOG_API_BASE = 'https://blog-sitenexs.sitenexs.workers.dev/api';
+        const BLOG_ORIGIN = 'https://blog.sitenexs.com';
 
         const firebaseConfig = {
             apiKey: 'AIzaSyDuN4zlRaSnmcUSuXE_E84IE7d3Mz8E-N4',
@@ -440,6 +484,8 @@
 
         let profileUserData = null;
         let allRegisteredUsers = [];
+        let postLikesTotal = 0;
+        let articleLikesTotal = 0;
 
         const profileHeaderCard = document.getElementById('profileHeaderCard');
         const avatarImg = document.getElementById('profileAvatarImg');
@@ -451,7 +497,9 @@
         const profileBusinessNameText = document.getElementById('profileBusinessNameText');
         const profileBadgesContainer = document.getElementById('profileBadgesContainer');
         const statPostCount = document.getElementById('statPostCount');
+        const statArticleCount = document.getElementById('statArticleCount');
         const statLikeCount = document.getElementById('statLikeCount');
+        const myArticlesContainer = document.getElementById('myArticlesContainer');
         const myPostsContainer = document.getElementById('myPostsContainer');
         const messageBtnContainer = document.getElementById('messageBtnContainer');
         const sendMessageBtn = document.getElementById('sendMessageBtn');
@@ -477,6 +525,108 @@
                 html += `<img src="https://sitenexs.com/assets/logo/lencana.png" class="${cls}" alt="Lencana Pro" title="Lencana Pro" style="margin-left: 2px;">`;
             }
             return html;
+        }
+
+        function updateTotalLikesUI() {
+            statLikeCount.innerText = String(postLikesTotal + articleLikesTotal);
+        }
+
+        function slugifyTitle(text) {
+            return String(text || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '') || 'artikel';
+        }
+
+        function getArticleUrl(art) {
+            return `${BLOG_ORIGIN}/article/${encodeURIComponent(art.slug || slugifyTitle(art.title))}/${encodeURIComponent(String(art.id))}`;
+        }
+
+        function cleanArticleExcerpt(art) {
+            const title = String(art.title || '').trim();
+            let raw = String(art.excerpt || art.content || '')
+                .replace(/\[\[FOTO:\d+\]\]/gi, ' ')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if (title && raw.toLowerCase().startsWith(title.toLowerCase())) {
+                raw = raw.slice(title.length).replace(/^[\s\-–—:|.]+/, '').trim();
+            }
+            return raw.length > 145 ? `${raw.slice(0, 145).trim()}...` : raw;
+        }
+
+        function parseArticleTags(categoryRaw) {
+            const matches = String(categoryRaw || '').match(/#[A-Za-z0-9_]+/g);
+            if (matches && matches.length) return matches;
+            const cleaned = String(categoryRaw || 'Berita').replace(/^#+/, '').trim();
+            return [`#${cleaned || 'Berita'}`];
+        }
+
+        async function loadPublicUserArticles(uid, authorNameFallback = '') {
+            if (!uid || !myArticlesContainer) return;
+            try {
+                const res = await fetch(`${BLOG_API_BASE}/posts`, { headers: { Accept: 'application/json' } });
+                if (!res.ok) throw new Error('Gagal mengambil daftar artikel');
+                const data = await res.json();
+                const allPosts = Array.isArray(data) ? data : (Array.isArray(data.posts) ? data.posts : []);
+
+                const normalizedName = String(profileUserData?.nama || authorNameFallback || '').trim().toLowerCase();
+                const userArticles = allPosts
+                    .filter(p => {
+                        const pUid = p.authorUid || p.author_uid || '';
+                        if (pUid && pUid === uid) return true;
+                        return normalizedName && String(p.author || '').trim().toLowerCase() === normalizedName;
+                    })
+                    .sort((a, b) => Number(b.id) - Number(a.id));
+
+                statArticleCount.innerText = String(userArticles.length);
+                articleLikesTotal = userArticles.reduce((sum, item) => sum + (Number(item.likes) || 0), 0);
+                updateTotalLikesUI();
+
+                if (!userArticles.length) {
+                    myArticlesContainer.innerHTML = '<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size: 0.8rem;">Belum ada artikel yang dipublikasikan.</div>';
+                    return;
+                }
+
+                myArticlesContainer.innerHTML = userArticles.map(art => {
+                    const tagsHtml = parseArticleTags(art.category)
+                        .map(tag => `<span class="article-item-cat">${escapeHtml(tag)}</span>`)
+                        .join('');
+                    const likesNum = Number(art.likes) || 0;
+                    const commentsNum = Array.isArray(art.comments) ? art.comments.length : 0;
+                    const excerptText = cleanArticleExcerpt(art);
+
+                    return `
+                        <article class="article-item-card">
+                            <div class="article-tags-row">${tagsHtml}</div>
+                            <h3 class="article-item-title">
+                                <a href="${getArticleUrl(art)}" target="_blank" rel="noopener noreferrer" class="article-title-link">
+                                    ${escapeHtml(art.title || 'Tanpa Judul')}
+                                </a>
+                            </h3>
+                            <p class="article-item-excerpt">${escapeHtml(excerptText)}</p>
+                            <div class="article-item-meta">
+                                <div class="article-item-stats">
+                                    <span><i class="far fa-heart" style="color:#dc2626;"></i> ${likesNum} Suka</span>
+                                    <span><i class="far fa-comment"></i> ${commentsNum} Komentar</span>
+                                </div>
+                                <a href="${getArticleUrl(art)}" target="_blank" rel="noopener noreferrer" class="text-primary" style="font-weight:600;">
+                                    Baca Artikel <i class="fas fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i>
+                                </a>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error('Gagal memuat artikel publik:', err);
+                statArticleCount.innerText = '0';
+                articleLikesTotal = 0;
+                updateTotalLikesUI();
+                myArticlesContainer.innerHTML = '<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size: 0.8rem;">Artikel tidak dapat dimuat saat ini.</div>';
+            }
         }
 
         window.showToast = function(message, type = 'success') {
@@ -622,6 +772,7 @@
         async function loadPublicProfile() {
             if (!profileUid) {
                 myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size:0.8rem;">UID Profil tidak ditemukan pada tautan.</div>';
+                myArticlesContainer.innerHTML = '<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size:0.8rem;">-</div>';
                 headerName.innerText = 'Profil Tidak Ditemukan';
                 return;
             }
@@ -711,6 +862,7 @@
                     fallbackAvatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(namaLengkap || 'U')}&background=2563eb&color=fff`
                 };
 
+                await loadPublicUserArticles(profileUid, namaLengkap);
                 loadPublicUserPosts(profileUid);
             } catch (err) {
                 console.error('Gagal memuat profil publik:', err);
@@ -732,7 +884,8 @@
                 });
 
                 statPostCount.innerText = String(docsList.length);
-                statLikeCount.innerText = String(totalLikes);
+                postLikesTotal = totalLikes;
+                updateTotalLikesUI();
 
                 if (docsList.length === 0) {
                     myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: var(--text-muted); font-size: 0.8rem;">Belum ada postingan publik.</div>';
