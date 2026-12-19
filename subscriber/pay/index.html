@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran QRIS — Sitenexs</title>
-    
+    <title>Pembayaran QRIS — SiteNexs</title>
+
     <link rel="icon" type="image/png" href="https://sitenexs.com/assets/logo/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,354 +16,574 @@
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
             --primary-light: #eff6ff;
-            --accent: #10b981;
-            --bg-body: #f8fafc;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            --success-border: #a7f3d0;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+            --bg-page: #f1f5f9;
             --bg-card: #ffffff;
             --text-main: #0f172a;
             --text-muted: #64748b;
             --border-subtle: #e2e8f0;
-            --border-medium: #cbd5e1;
-            --radius-md: 0.35rem;
-            --radius-lg: 0.5rem;
-            --radius-xl: 0.75rem;
+            --border-strong: #cbd5e1;
+            --radius-sm: 0.45rem;
+            --radius-md: 0.7rem;
+            --radius-lg: 1rem;
             --radius-full: 9999px;
-            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07);
-            --transition: all 0.25s ease;
+            --shadow-card: 0 12px 28px -8px rgba(15, 23, 42, 0.1), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --transition: all 0.2s ease;
         }
 
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            background-color: var(--bg-body); 
-            color: var(--text-main); 
-            line-height: 1.3; 
-            height: 100vh; 
-            overflow: hidden; 
-            display: flex; 
-            flex-direction: column; 
-            font-size: 12px; 
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top, #e0ecff 0%, var(--bg-page) 48%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-size: 13px;
+            line-height: 1.45;
             -webkit-font-smoothing: antialiased;
         }
 
-        .container { width: 100%; max-width: 400px; margin: 0 auto; padding: 0 0.5rem; }
-        
-        header { 
-            background: rgba(255, 255, 255, 0.95); 
-            backdrop-filter: blur(10px); 
-            border-bottom: 1px solid var(--border-subtle); 
-            padding: 0.4rem 0; 
-            flex-shrink: 0;
+        .container {
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            padding: 0 0.85rem;
         }
 
-        .nav-container { display: flex; align-items: center; justify-content: space-between; }
-        
-        .logo { display: flex; align-items: center; gap: 0.3rem; font-weight: 800; font-size: 0.95rem; color: var(--text-main); text-decoration: none; }
-        .logo-img { height: 22px; width: 22px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--border-subtle); }
-        .logo-text { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        
-        .main-content { padding: 0.4rem 0; flex-grow: 1; display: flex; align-items: center; justify-content: center; }
-        
-        .qris-card { 
-            background: var(--bg-card); 
-            border: 1px solid var(--border-subtle); 
-            border-radius: var(--radius-xl); 
-            padding: 0.75rem 0.9rem; 
-            box-shadow: var(--shadow-md); 
-            text-align: center; 
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.65rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-weight: 800;
+            font-size: 1rem;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .logo-img {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .logo-text {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0.35rem 0.65rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: #fff;
+            transition: var(--transition);
+        }
+
+        .header-link:hover {
+            color: var(--text-main);
+            border-color: var(--border-strong);
+        }
+
+        /* Main */
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            padding: 1rem 0 1.5rem;
+        }
+
+        .invoice-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
             width: 100%;
         }
 
-        .qris-header-badge {
+        /* Top Status Bar */
+        .invoice-topbar {
+            background: var(--warning-bg);
+            border-bottom: 1px solid #fde68a;
+            padding: 0.55rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #92400e;
+            transition: var(--transition);
+        }
+
+        .invoice-topbar.paid {
+            background: var(--success-bg);
+            border-bottom-color: var(--success-border);
+            color: var(--success);
+        }
+
+        .status-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.25rem;
-            background: var(--primary-light);
-            color: var(--primary-dark);
+            gap: 0.35rem;
+        }
+
+        .timer-pill {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(217, 119, 6, 0.25);
             padding: 0.15rem 0.5rem;
             border-radius: var(--radius-full);
-            font-size: 0.65rem;
-            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            font-size: 0.72rem;
+            color: var(--warning);
+        }
+
+        .invoice-topbar.paid .timer-pill {
+            border-color: rgba(5, 150, 105, 0.25);
+            color: var(--success);
+        }
+
+        .invoice-body {
+            padding: 1rem 1.1rem 1.15rem;
+        }
+
+        .invoice-head {
+            text-align: center;
+            margin-bottom: 0.85rem;
+        }
+
+        .invoice-head h1 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-main);
             margin-bottom: 0.2rem;
         }
 
-        .qris-card h2 { font-size: 1rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.05rem; }
-        .qris-card p.subtitle { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.35rem; }
-
-        /* Rincian Pembayaran Box */
-        .payment-details-box { 
-            background: #f8fafc; 
-            border: 1px solid var(--border-subtle); 
-            border-radius: var(--radius-lg); 
-            padding: 0.4rem 0.6rem; 
-            margin-bottom: 0.4rem; 
-            text-align: left; 
-        }
-        
-        .payment-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.18rem; font-size: 0.73rem; }
-        .payment-row:last-child { margin-bottom: 0; }
-        .payment-row span.label { color: var(--text-muted); font-weight: 500; }
-        .payment-row span.value { color: var(--text-main); font-weight: 700; text-align: right; }
-        
-        .payment-total-row {
-            margin-top: 0.25rem; 
-            border-top: 1px dashed var(--border-medium); 
-            padding-top: 0.25rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .invoice-head p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
         }
 
-        .payment-total-row span.label { font-size: 0.75rem; font-weight: 700; color: var(--text-main); }
-        
-        .amount-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-
-        .payment-details-box span.amount { color: var(--primary-dark); font-size: 0.9rem; font-weight: 800; }
-        
-        .btn-copy {
+        /* Total Banner */
+        .amount-banner {
             background: var(--primary-light);
-            border: 1px solid rgba(37,99,235,0.2);
-            color: var(--primary);
-            width: 19px;
-            height: 19px;
+            border: 1px solid #bfdbfe;
             border-radius: var(--radius-md);
+            padding: 0.7rem 0.85rem;
             display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+        }
+
+        .amount-banner .label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary-dark);
+            display: block;
+        }
+
+        .amount-banner .sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .amount-right {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .amount-value {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .btn-copy {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            border: 1px solid #93c5fd;
+            background: #fff;
+            color: var(--primary-dark);
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            font-size: 0.75rem;
             transition: var(--transition);
-            font-size: 0.6rem;
         }
-        .btn-copy:hover { background: var(--primary); color: #fff; }
 
-        /* QR Code Container (QR Diperbesar) */
-        .qris-image-container { 
-            background: #ffffff; 
-            border: 1px solid var(--border-subtle); 
-            border-radius: var(--radius-lg); 
-            padding: 0.35rem; 
-            margin-bottom: 0.4rem; 
+        .btn-copy:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
         }
-        
-        .qris-image-wrapper {
-            position: relative;
-            display: inline-block;
-            padding: 0.2rem;
-            background: #fff;
-            border-radius: var(--radius-md);
+
+        /* QR Box */
+        .qr-panel {
             border: 1px solid var(--border-subtle);
-            margin-bottom: 0.1rem;
+            border-radius: var(--radius-md);
+            padding: 0.85rem;
+            text-align: center;
+            background: #fafcff;
+            margin-bottom: 0.8rem;
         }
 
-        .qris-image-container img.qris-qr { 
-            width: 120px;
-            height: 120px;
-            object-fit: contain; 
-            display: block; 
-        }
-        
-        .btn-download {
-            background: var(--primary-light);
-            border: 1px solid rgba(37,99,235,0.3);
-            color: var(--primary-dark);
-            padding: 0.2rem 0.5rem;
-            border-radius: var(--radius-md);
-            font-size: 0.65rem;
-            font-weight: 700;
+        .qr-label {
             display: inline-flex;
             align-items: center;
             gap: 0.3rem;
-            cursor: pointer;
-            transition: var(--transition);
-            margin-top: 0.1rem;
-            text-decoration: none;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 0.55rem;
         }
-        .btn-download:hover { background: var(--primary); color: #fff; }
 
-        /* Box Status Pembayaran Berhasil */
-        .payment-success-box {
-            display: none;
-            background: #ecfdf5;
-            border: 1px solid #10b981;
-            border-radius: var(--radius-lg);
-            padding: 0.7rem;
-            margin-bottom: 0.45rem;
-            text-align: center;
+        .qr-frame {
+            display: inline-flex;
+            padding: 0.55rem;
+            background: #fff;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
         }
-        .payment-success-box.active {
+
+        .qr-frame img {
+            width: 156px;
+            height: 156px;
+            object-fit: contain;
             display: block;
         }
-        .payment-success-title {
-            font-size: 0.85rem;
+
+        .qr-actions {
+            margin-top: 0.6rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.38rem 0.75rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            background: var(--primary-light);
+            border: 1px solid #bfdbfe;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-download:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        /* Order Details */
+        .details-card {
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.65rem 0.8rem;
+            background: #fff;
+            margin-bottom: 0.8rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.28rem 0;
+            font-size: 0.77rem;
+            border-bottom: 1px dashed var(--border-subtle);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row .k {
+            color: var(--text-muted);
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .detail-row .v {
+            color: var(--text-main);
+            font-weight: 700;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        /* Terms Bar */
+        .terms-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.75rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            background: #f8fafc;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 0.65rem;
+        }
+
+        .terms-bar:hover {
+            border-color: #93c5fd;
+            background: var(--primary-light);
+        }
+
+        .terms-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-align: left;
+        }
+
+        .terms-bar-title {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .terms-bar-sub {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        /* Paid Box */
+        .paid-box {
+            display: none;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            border-radius: var(--radius-md);
+            padding: 0.9rem;
+            text-align: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .paid-box.active {
+            display: block;
+        }
+
+        .paid-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #d1fae5;
+            color: var(--success);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .paid-title {
+            font-size: 0.95rem;
             font-weight: 800;
             color: #065f46;
             margin-bottom: 0.2rem;
         }
-        .payment-success-desc {
-            font-size: 0.7rem;
+
+        .paid-desc {
+            font-size: 0.76rem;
             color: #047857;
-            line-height: 1.4;
         }
 
-        /* Terms Status Trigger Box */
-        .terms-status-box {
-            background: #f8fafc;
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 0.3rem 0.55rem;
-            margin-bottom: 0.4rem;
-            display: flex;
+        /* Footer Actions */
+        .btn-back {
+            display: inline-flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
+            gap: 0.35rem;
+            width: 100%;
+            padding: 0.5rem 0.8rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            text-decoration: none;
             cursor: pointer;
             transition: var(--transition);
         }
-        .terms-status-box:hover {
-            border-color: var(--primary);
-            background: var(--primary-light);
+
+        .btn-back:hover {
+            color: var(--text-main);
+            background: #f8fafc;
         }
 
-        /* Modal Pop-up Syarat & Ketentuan */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(15, 23, 42, 0.7);
-            backdrop-filter: blur(5px);
+        .auto-note {
+            margin-top: 0.65rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-muted);
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 1000;
+            gap: 0.35rem;
+        }
+
+        /* Modal S&K */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.9rem;
+            z-index: 100;
             opacity: 0;
             visibility: hidden;
-            transition: all 0.3s ease;
-            padding: 0.75rem;
+            transition: var(--transition);
         }
+
         .modal-overlay.active {
             opacity: 1;
             visibility: visible;
         }
+
         .modal-card {
-            background: var(--bg-card);
+            background: #fff;
+            border-radius: var(--radius-lg);
+            max-width: 500px;
             width: 100%;
-            max-width: 520px;
-            border-radius: var(--radius-xl);
-            padding: 1.5rem;
-            box-shadow: 0 25px 35px -5px rgb(0 0 0 / 0.2);
-            transform: translateY(15px);
-            transition: transform 0.3s ease;
-            text-align: left;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-card);
         }
-        .modal-overlay.active .modal-card {
-            transform: translateY(0);
-        }
+
         .modal-title {
-            font-size: 1.15rem;
+            font-size: 1rem;
             font-weight: 800;
-            color: var(--text-main);
             margin-bottom: 0.65rem;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.45rem;
         }
-        .modal-body {
-            max-height: 320px;
-            overflow-y: auto;
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            line-height: 1.55;
-            border: 1px solid var(--border-subtle);
-            padding: 0.85rem;
-            border-radius: var(--radius-lg);
-            background: #f8fafc;
-            margin-bottom: 1rem;
-        }
-        .modal-body p { margin-bottom: 0.7rem; }
-        .modal-body p:last-child { margin-bottom: 0; }
 
-        .terms-container {
+        .modal-body {
+            max-height: 270px;
+            overflow-y: auto;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .modal-body p {
+            margin-bottom: 0.55rem;
+        }
+
+        .modal-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .terms-check-row {
             display: flex;
             align-items: flex-start;
             gap: 0.5rem;
-            text-align: left;
-            margin-bottom: 0.85rem;
-            font-size: 0.78rem;
-            color: var(--text-main);
-            cursor: pointer;
-            line-height: 1.4;
+            font-size: 0.76rem;
             font-weight: 600;
-        }
-        .terms-container input[type="checkbox"] {
-            margin-top: 0.1rem;
+            color: var(--text-main);
+            margin-bottom: 0.85rem;
             cursor: pointer;
+        }
+
+        .terms-check-row input {
+            margin-top: 0.15rem;
             accent-color: var(--primary);
-            width: 16px;
-            height: 16px;
-            flex-shrink: 0;
         }
 
-        /* Buttons */
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.45rem 0.8rem; font-size: 0.75rem; font-weight: 700; border-radius: var(--radius-full); transition: var(--transition); cursor: pointer; border: none; text-align: center; width: 100%; text-decoration: none; }
-        
-        .btn-primary { 
-            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); 
-            color: #ffffff; 
-            box-shadow: 0 3px 10px rgba(34, 197, 94, 0.25); 
+        .btn-agree {
+            width: 100%;
+            padding: 0.65rem 1rem;
+            border: none;
+            border-radius: var(--radius-full);
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
         }
-        .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35); }
-        .btn-primary:disabled {
-            opacity: 0.5;
+
+        .btn-agree:disabled {
+            background: var(--border-strong);
             cursor: not-allowed;
-            transform: none !important;
-            box-shadow: none !important;
-            background: #cbd5e1;
-        }
-        
-        .btn-secondary { 
-            background-color: transparent; 
-            color: var(--text-muted); 
-            border: 1px solid var(--border-medium); 
-            margin-top: 0.25rem; 
-            font-size: 0.7rem; 
-            padding: 0.3rem 0.6rem; 
-            border-radius: var(--radius-md); 
-        }
-        .btn-secondary:hover { border-color: var(--text-main); color: var(--text-main); background-color: #f1f5f9; }
-
-        .secure-badge {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.25rem;
-            font-size: 0.62rem;
-            color: var(--text-muted);
-            margin-top: 0.3rem;
         }
 
-        /* Toast Notification */
+        /* Toast */
         .toast {
             position: fixed;
-            bottom: 10px;
+            bottom: 14px;
             left: 50%;
-            transform: translateX(-50%) translateY(60px);
+            transform: translateX(-50%) translateY(70px);
             background: var(--text-main);
             color: #fff;
-            padding: 0.3rem 0.6rem;
+            padding: 0.4rem 0.85rem;
             border-radius: var(--radius-full);
-            font-size: 0.7rem;
+            font-size: 0.74rem;
             font-weight: 600;
-            box-shadow: var(--shadow-md);
-            transition: transform 0.3s ease;
-            z-index: 1000;
+            transition: transform 0.25s ease;
+            z-index: 200;
         }
-        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
     </style>
 </head>
 <body>
@@ -371,133 +591,142 @@
     <header>
         <div class="container nav-container">
             <a href="index.html" class="logo">
-                <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs Logo" class="logo-img" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Sitenexs&background=2563eb&color=fff&size=64&rounded=true';">
+                <img src="https://sitenexs.com/assets/logo/logo.png" alt="SiteNexs Logo" class="logo-img" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Sitenexs&background=2563eb&color=fff&size=64&rounded=true';">
                 <span class="logo-text">SiteNexs</span>
             </a>
-            <a href="index.html" class="btn btn-secondary" style="width: auto; margin-top: 0; padding: 0.2rem 0.45rem; font-size: 0.68rem;">
+            <a href="index.html" class="header-link">
                 <i class="fas fa-home"></i> Beranda
             </a>
         </div>
     </header>
 
-    <main class="main-content">
+    <main>
         <div class="container">
-            <div class="qris-card">
-                <span class="qris-header-badge"><i class="fas fa-qrcode"></i> QRIS Instant</span>
+            <div class="invoice-card">
+                <div class="invoice-topbar" id="statusTopbar">
+                    <span class="status-pill" id="topbarStatusText">
+                        <i class="fas fa-circle-notch fa-spin"></i> Menunggu Pembayaran
+                    </span>
+                    <span class="timer-pill" id="countdown">15:00</span>
+                </div>
 
-                <h2 id="mainHeading">Selesaikan Pembayaran</h2>
-                <p class="subtitle" id="mainSubtitle">Scan QR di bawah dengan m-banking / e-wallet.</p>
+                <div class="invoice-body">
+                    <div class="invoice-head">
+                        <h1 id="mainHeading">Pembayaran QRIS</h1>
+                        <p id="mainSubtitle">Scan kode QR menggunakan aplikasi m-banking atau e-wallet pendukung QRIS.</p>
+                    </div>
 
-                <div class="payment-details-box">
-                    <div class="payment-row">
-                        <span class="label">ID Pesanan</span>
-                        <span class="value" id="displayOrderId">-</span>
-                    </div>
-                    <div class="payment-row">
-                        <span class="label">Paket</span>
-                        <span class="value" id="displayPaket">-</span>
-                    </div>
-                    <div class="payment-row">
-                        <span class="label">Nama Pemilik</span>
-                        <span class="value" id="displayName">-</span>
-                    </div>
-                    <div class="payment-row">
-                        <span class="label">Nama Usaha</span>
-                        <span class="value" id="displayBusiness">-</span>
-                    </div>
-                    <div class="payment-row" style="margin-top: 0.15rem; border-top: 1px solid var(--border-subtle); padding-top: 0.15rem;">
-                        <span class="label"><i class="fas fa-clock" style="color: #d97706;"></i> Batas Waktu Bayar</span>
-                        <span class="value" id="countdown" style="color: #d97706; font-weight: 800;">15:00</span>
-                    </div>
-                    
-                    <div class="payment-total-row">
-                        <span class="label">Total</span>
-                        <div class="amount-wrapper">
-                            <span class="amount" id="displayHarga">Rp 0</span>
-                            <button class="btn-copy" id="copyBtn" title="Salin Nominal">
+                    <div class="amount-banner">
+                        <div>
+                            <span class="label">Total Tagihan</span>
+                            <span class="sub">Verifikasi status otomatis</span>
+                        </div>
+                        <div class="amount-right">
+                            <span class="amount-value" id="displayHarga">Rp 0</span>
+                            <button type="button" class="btn-copy" id="copyBtn" title="Salin Nominal">
                                 <i class="fas fa-copy"></i>
                             </button>
                         </div>
                     </div>
-                </div>
 
-                <!-- Tampilan Otomatis Saat Pembayaran Berhasil -->
-                <div class="payment-success-box" id="paymentSuccessBox">
-                    <div class="payment-success-title">
-                        <i class="fas fa-check-circle"></i> Pembayaran Berhasil!
-                    </div>
-                    <div class="payment-success-desc">
-                        Pembayaran untuk pesanan <strong id="paidOrderIdText">-</strong> telah terkonfirmasi lunas.
-                    </div>
-                </div>
-
-                <div class="qris-image-container" id="qrisImageContainer">
-                    <div class="qris-image-wrapper">
-                        <img src="https://sitenexs.com/assets/logo/qris-dummy.png" class="qris-qr" alt="QRIS Sitenexs" id="qrisImg" crossorigin="anonymous" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=SITENEXS-QRIS-PAYMENT';">
-                    </div>
-                    <div>
-                        <button class="btn-download" id="downloadQrBtn">
-                            <i class="fas fa-download"></i> Unduh QR Code
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Tombol Pemicu Modal Syarat & Ketentuan -->
-                <div class="terms-status-box" id="openModalBtn">
-                    <div style="display: flex; align-items: center; gap: 0.35rem; text-align: left;">
-                        <i class="fas fa-file-contract" style="color: var(--primary); font-size: 0.85rem;"></i>
-                        <div>
-                            <div style="font-weight: 700; font-size: 0.7rem; color: var(--text-main);">Syarat & Ketentuan Layanan</div>
-                            <div style="font-size: 0.62rem; color: var(--text-muted);" id="termsStatusText">Belum disetujui (Klik untuk baca)</div>
+                    <!-- Tampilan Saat Sudah Lunas -->
+                    <div class="paid-box" id="paymentSuccessBox">
+                        <div class="paid-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="paid-title">Pembayaran Berhasil</div>
+                        <div class="paid-desc">
+                            Tagihan <strong id="paidOrderIdText">-</strong> telah terkonfirmasi lunas.
                         </div>
                     </div>
-                    <i class="fas fa-chevron-right" style="font-size: 0.6rem; color: var(--text-muted);"></i>
-                </div>
 
-                <button id="confirmWhatsAppBtn" class="btn btn-primary" disabled>
-                    <i class="fab fa-whatsapp"></i> Konfirmasi via WhatsApp
-                </button>
-                
-                <a href="javascript:history.back()" class="btn btn-secondary" style="width:100%;">
-                    <i class="fas fa-arrow-left"></i> Kembali ke Ringkasan
-                </a>
+                    <!-- Panel QRIS -->
+                    <div class="qr-panel" id="qrisImageContainer">
+                        <div class="qr-label">
+                            <i class="fas fa-qrcode"></i> QRIS Nasional • Pembayaran Instan
+                        </div>
+                        <div>
+                            <div class="qr-frame">
+                                <img src="https://sitenexs.com/assets/logo/qris-dummy.png" alt="QRIS SiteNexs" id="qrisImg" crossorigin="anonymous" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=156x156&data=SITENEXS-QRIS-PAYMENT';">
+                            </div>
+                        </div>
+                        <div class="qr-actions">
+                            <button type="button" class="btn-download" id="downloadQrBtn">
+                                <i class="fas fa-download"></i> Simpan Gambar QR
+                            </button>
+                        </div>
+                    </div>
 
-                <div class="secure-badge" id="secureBadgeText">
-                    <i class="fas fa-lock" style="color: var(--accent);"></i> Menunggu status pembayaran otomatis...
+                    <!-- Rincian Pesanan -->
+                    <div class="details-card">
+                        <div class="detail-row">
+                            <span class="k">ID Pesanan</span>
+                            <span class="v" id="displayOrderId">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="k">Paket</span>
+                            <span class="v" id="displayPaket">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="k">Nama Pemilik</span>
+                            <span class="v" id="displayName">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="k">Nama Usaha</span>
+                            <span class="v" id="displayBusiness">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Syarat & Ketentuan -->
+                    <div class="terms-bar" id="openModalBtn">
+                        <div class="terms-bar-left">
+                            <i class="fas fa-file-contract" style="color: var(--primary); font-size: 0.9rem;"></i>
+                            <div>
+                                <div class="terms-bar-title">Syarat & Ketentuan Layanan</div>
+                                <div class="terms-bar-sub" id="termsStatusText">Belum disetujui • Klik untuk membaca</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right" style="font-size: 0.7rem; color: var(--text-muted);"></i>
+                    </div>
+
+                    <a href="javascript:history.back()" class="btn-back">
+                        <i class="fas fa-arrow-left"></i> Kembali ke Ringkasan Pesanan
+                    </a>
+
+                    <div class="auto-note" id="secureBadgeText">
+                        <i class="fas fa-sync-alt"></i> Status diperiksa otomatis dari sistem pembayaran.
+                    </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Modal Pop-up Syarat & Ketentuan -->
+    <!-- Modal Syarat & Ketentuan -->
     <div class="modal-overlay active" id="termsModal">
         <div class="modal-card">
             <div class="modal-title">
-                <i class="fas fa-shield-alt" style="color: var(--primary);"></i> Syarat & Ketentuan Sitenexs
+                <i class="fas fa-shield-alt" style="color: var(--primary);"></i> Syarat & Ketentuan SiteNexs
             </div>
             <div class="modal-body">
-                <p><strong>1. Ketentuan Umum:</strong> Dengan mengakses, mendaftar, dan melakukan pembayaran pada platform Sitenexs, Anda menyatakan telah membaca, memahami, serta setuju untuk mematuhi seluruh aturan dan kebijakan layanan yang berlaku.</p>
-                <p><strong>2. Masa Berlaku Langganan:</strong> Setiap paket langganan sistem Sitenexs memiliki durasi aktif selama 1 (satu) bulan (30 hari) terhitung sejak akun dikonfirmasi dan diaktifkan secara resmi oleh tim administrator Sitenexs.</p>
+                <p><strong>1. Ketentuan Umum:</strong> Dengan mengakses, mendaftar, dan melakukan pembayaran pada platform SiteNexs, Anda menyatakan telah membaca, memahami, serta setuju untuk mematuhi seluruh aturan dan kebijakan layanan yang berlaku.</p>
+                <p><strong>2. Masa Berlaku Langganan:</strong> Setiap paket langganan sistem SiteNexs memiliki durasi aktif selama 1 (satu) bulan (30 hari) terhitung sejak akun dikonfirmasi dan diaktifkan secara resmi oleh tim administrator SiteNexs.</p>
                 <p><strong>3. Validasi Pembayaran QRIS:</strong> Pengguna wajib melakukan transfer pembayaran sesuai dengan nominal persis hingga digit terakhir yang tertera pada tagihan. Pembayaran yang tidak sesuai dapat memperlambat proses verifikasi otomatis.</p>
                 <p><strong>4. Kebijakan Pengembalian Dana:</strong> Seluruh biaya langganan paket sistem yang telah dibayarkan bersifat final dan tidak dapat dikembalikan (non-refundable) dengan alasan apapun setelah sistem berhasil diaktifkan.</p>
                 <p><strong>5. Keamanan & Kerahasiaan Akun:</strong> Pengguna bertanggung jawab penuh atas keamanan kredensial login akun, kerahasiaan data toko/UMKM, serta seluruh aktivitas transaksi yang terjadi di dalam sistem masing-masing.</p>
-                <p><strong>6. Pembatasan Tanggung Jawab:</strong> Sitenexs tidak bertanggung jawab atas segala bentuk kerugian yang timbul akibat kelalaian pengguna dalam menjaga kerahasiaan akses akun atau gangguan pada jaringan telekomunikasi pihak ketiga.</p>
-                <p><strong>7. Pemeliharaan & Pembaruan Sistem:</strong> Sitenexs berhak sewaktu-waktu melakukan pemeliharaan (maintenance), perbaikan, atau pembaruan sistem guna meningkatkan performa, fitur, dan keamanan layanan.</p>
-                <p><strong>8. Bantuan & Dukungan Pelanggan:</strong> Segala kendala teknis, pertanyaan, maupun konfirmasi pembayaran setelah transfer dapat diajukan melalui layanan pelanggan resmi Sitenexs via WhatsApp.</p>
+                <p><strong>6. Pembatasan Tanggung Jawab:</strong> SiteNexs tidak bertanggung jawab atas segala bentuk kerugian yang timbul akibat kelalaian pengguna dalam menjaga kerahasiaan akses akun atau gangguan pada jaringan telekomunikasi pihak ketiga.</p>
+                <p><strong>7. Pemeliharaan & Pembaruan Sistem:</strong> SiteNexs berhak sewaktu-waktu melakukan pemeliharaan (maintenance), perbaikan, atau pembaruan sistem guna meningkatkan performa, fitur, dan keamanan layanan.</p>
+                <p><strong>8. Bantuan & Dukungan Pelanggan:</strong> Segala kendala teknis maupun pertanyaan setelah transfer dapat diajukan melalui kanal bantuan resmi SiteNexs.</p>
             </div>
-            <div class="modal-footer">
-                <label class="terms-container">
-                    <input type="checkbox" id="modalTermsCheck">
-                    <span>Saya telah membaca, memahami, dan menyetujui seluruh syarat dan ketentuan yang berlaku di Sitenexs.</span>
-                </label>
-                <button type="button" id="closeModalBtn" class="btn btn-primary" disabled style="padding: 0.6rem; font-size: 0.82rem;">
-                    Setuju & Lanjutkan
-                </button>
-            </div>
+            <label class="terms-check-row">
+                <input type="checkbox" id="modalTermsCheck">
+                <span>Saya telah membaca, memahami, dan menyetujui seluruh syarat dan ketentuan yang berlaku di SiteNexs.</span>
+            </label>
+            <button type="button" id="closeModalBtn" class="btn-agree" disabled>
+                Setuju & Lanjutkan
+            </button>
         </div>
     </div>
 
-    <!-- Toast Notifikasi -->
     <div id="toast" class="toast">Nominal berhasil disalin!</div>
 
     <script>
@@ -507,11 +736,10 @@
         const harga = urlParams.get('harga') || '0';
         const name = urlParams.get('name') || '-';
         const business = urlParams.get('business') || '-';
-        const email = urlParams.get('email') || '-';
 
         function formatRupiah(angka) {
-            if(angka === 0) return 'Gratis';
-            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            if (angka === 0) return 'Gratis';
+            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
         }
 
         function getQrisUrlByHarga(angka) {
@@ -530,7 +758,7 @@
             return 'https://sitenexs.com/assets/logo/qris-dummy.png';
         }
 
-        const numericHarga = parseInt(harga) || 0;
+        const numericHarga = parseInt(harga, 10) || 0;
         document.getElementById('displayOrderId').innerText = orderId || '-';
         document.getElementById('displayPaket').innerText = paket;
         document.getElementById('displayName').innerText = name;
@@ -540,10 +768,9 @@
         const qrisImgEl = document.getElementById('qrisImg');
         qrisImgEl.src = getQrisUrlByHarga(numericHarga);
 
-        // 1. Fitur Hitung Mundur Waktu (Countdown Timer - 15 Menit)
-        let timeLeft = 15 * 60; 
+        // Countdown 15 Menit
+        let timeLeft = 15 * 60;
         const countdownEl = document.getElementById('countdown');
-        const confirmBtn = document.getElementById('confirmWhatsAppBtn');
         let isPaid = false;
 
         const timerInterval = setInterval(() => {
@@ -551,69 +778,59 @@
                 clearInterval(timerInterval);
                 return;
             }
-            let minutes = Math.floor(timeLeft / 60);
-            let seconds = timeLeft % 60;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
             countdownEl.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-            
+
             if (timeLeft <= 0) {
                 clearInterval(timerInterval);
-                countdownEl.innerText = "Waktu Habis";
-                countdownEl.style.color = "#dc2626";
-                confirmBtn.disabled = true;
-                confirmBtn.style.opacity = '0.5';
-                confirmBtn.style.pointerEvents = 'none';
+                countdownEl.innerText = 'Kedaluwarsa';
+                countdownEl.style.color = '#dc2626';
             }
             timeLeft--;
         }, 1000);
 
-        // 2. Modal Pop-up Syarat & Ketentuan Logic
+        // Modal Syarat & Ketentuan
         const termsModal = document.getElementById('termsModal');
         const openModalBtn = document.getElementById('openModalBtn');
         const closeModalBtn = document.getElementById('closeModalBtn');
         const modalTermsCheck = document.getElementById('modalTermsCheck');
         const termsStatusText = document.getElementById('termsStatusText');
 
-        let isTermsAgreed = false;
-
-        openModalBtn.addEventListener('click', function() {
+        openModalBtn.addEventListener('click', () => {
             if (!isPaid && timeLeft > 0) {
                 termsModal.classList.add('active');
             }
         });
 
-        modalTermsCheck.addEventListener('change', function() {
-            closeModalBtn.disabled = !this.checked;
+        modalTermsCheck.addEventListener('change', () => {
+            closeModalBtn.disabled = !modalTermsCheck.checked;
         });
 
-        closeModalBtn.addEventListener('click', function() {
+        closeModalBtn.addEventListener('click', () => {
             if (modalTermsCheck.checked) {
-                isTermsAgreed = true;
                 termsModal.classList.remove('active');
-                termsStatusText.innerHTML = `<span style="color: var(--accent); font-weight: 700;">Telah disetujui ✓</span>`;
-                if (!isPaid && timeLeft > 0) {
-                    confirmBtn.disabled = false;
-                }
+                termsStatusText.innerHTML = `<span style="color: var(--success); font-weight: 700;">Disetujui ✓</span>`;
             }
         });
 
-        // 3. Fitur Salin Nominal Harga
-        document.getElementById('copyBtn').addEventListener('click', function() {
+        // Salin Nominal
+        document.getElementById('copyBtn').addEventListener('click', () => {
             navigator.clipboard.writeText(numericHarga.toString()).then(() => {
-                showToast("Nominal berhasil disalin!");
+                showToast('Nominal berhasil disalin!');
             });
         });
 
-        // 4. Fitur Unduh QR Code
-        document.getElementById('downloadQrBtn').addEventListener('click', async function() {
-            const qrImg = document.getElementById('qrisImg');
-            const imgSrc = qrImg.src;
+        // Unduh QR Code
+        document.getElementById('downloadQrBtn').addEventListener('click', async () => {
+            const imgSrc = qrisImgEl.src;
             try {
                 const response = await fetch(imgSrc, { mode: 'cors' });
                 const blob = await response.blob();
                 const blobUrl = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = blobUrl;
-                a.download = `QRIS-Sitenexs-${paket.replace(/\s+/g, '-')}.png`;
+                a.download = `QRIS-SiteNexs-${paket.replace(/\s+/g, '-')}.png`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -632,18 +849,7 @@
             }, 2000);
         }
 
-        // 5. Konfirmasi ke WhatsApp
-        confirmBtn.addEventListener('click', function() {
-            if (!isTermsAgreed) {
-                termsModal.classList.add('active');
-                return;
-            }
-            const message = `Halo Sitenexs, saya telah menyelesaikan pembayaran via QRIS.\n\n*Detail Pesanan:*\n- ID Pesanan: ${orderId || '-'}\n- Paket: ${paket}\n- Nominal: ${formatRupiah(numericHarga)}\n\n*Detail Akun:*\n- Nama: ${name}\n- Usaha: ${business}\n- Email: ${email}\n\nMohon verifikasi dan aktivasi akun saya. Terima kasih!`;
-
-            window.open(`https://wa.me/6285177137899?text=${encodeURIComponent(message)}`, '_blank');
-        });
-
-        // 6. Polling Status Pembayaran dari Cloudflare Worker
+        // Polling Status Pembayaran dari Cloudflare Worker
         let pollInterval = null;
 
         function applyPaidUI() {
@@ -654,17 +860,18 @@
 
             termsModal.classList.remove('active');
             document.getElementById('qrisImageContainer').style.display = 'none';
-            document.getElementById('openModalBtn').style.display = 'none';
-            confirmBtn.style.display = 'none';
+            openModalBtn.style.display = 'none';
 
-            countdownEl.innerText = 'Lunas';
-            countdownEl.style.color = '#059669';
+            const topbar = document.getElementById('statusTopbar');
+            topbar.classList.add('paid');
+            document.getElementById('topbarStatusText').innerHTML = `<i class="fas fa-check-circle"></i> Pembayaran Lunas`;
+            countdownEl.innerText = 'Selesai';
 
             document.getElementById('mainHeading').innerText = 'Pembayaran Diterima';
-            document.getElementById('mainSubtitle').innerText = 'Transaksi QRIS Anda sudah lunas.';
+            document.getElementById('mainSubtitle').innerText = 'Transaksi QRIS Anda telah terverifikasi.';
             document.getElementById('paidOrderIdText').innerText = orderId || '-';
             document.getElementById('paymentSuccessBox').classList.add('active');
-            document.getElementById('secureBadgeText').innerHTML = `<i class="fas fa-check-circle" style="color: var(--accent);"></i> Status terverifikasi otomatis.`;
+            document.getElementById('secureBadgeText').innerHTML = `<i class="fas fa-check-circle" style="color: var(--success);"></i> Status terverifikasi otomatis.`;
             showToast('Pembayaran berhasil dikonfirmasi!');
         }
 
