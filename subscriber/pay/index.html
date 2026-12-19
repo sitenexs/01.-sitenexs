@@ -161,8 +161,8 @@
         }
 
         .qris-image-container img.qris-qr { 
-            width: 120px; /* Diperbesar dari 105px */
-            height: 120px; /* Diperbesar dari 105px */
+            width: 120px;
+            height: 120px;
             object-fit: contain; 
             display: block; 
         }
@@ -185,6 +185,31 @@
         }
         .btn-download:hover { background: var(--primary); color: #fff; }
 
+        /* Box Status Pembayaran Berhasil */
+        .payment-success-box {
+            display: none;
+            background: #ecfdf5;
+            border: 1px solid #10b981;
+            border-radius: var(--radius-lg);
+            padding: 0.7rem;
+            margin-bottom: 0.45rem;
+            text-align: center;
+        }
+        .payment-success-box.active {
+            display: block;
+        }
+        .payment-success-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #065f46;
+            margin-bottom: 0.2rem;
+        }
+        .payment-success-desc {
+            font-size: 0.7rem;
+            color: #047857;
+            line-height: 1.4;
+        }
+
         /* Terms Status Trigger Box */
         .terms-status-box {
             background: #f8fafc;
@@ -203,7 +228,7 @@
             background: var(--primary-light);
         }
 
-        /* Modal Pop-up Syarat & Ketentuan (Jauh Lebih Besar & Luas) */
+        /* Modal Pop-up Syarat & Ketentuan */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -228,9 +253,9 @@
         .modal-card {
             background: var(--bg-card);
             width: 100%;
-            max-width: 520px; /* Diperbesar agar jauh lebih lebar */
+            max-width: 520px;
             border-radius: var(--radius-xl);
-            padding: 1.5rem; /* Padding diperbesar */
+            padding: 1.5rem;
             box-shadow: 0 25px 35px -5px rgb(0 0 0 / 0.2);
             transform: translateY(15px);
             transition: transform 0.3s ease;
@@ -240,7 +265,7 @@
             transform: translateY(0);
         }
         .modal-title {
-            font-size: 1.15rem; /* Font judul diperbesar */
+            font-size: 1.15rem;
             font-weight: 800;
             color: var(--text-main);
             margin-bottom: 0.65rem;
@@ -249,9 +274,9 @@
             gap: 0.5rem;
         }
         .modal-body {
-            max-height: 320px; /* Area baca dipertinggi */
+            max-height: 320px;
             overflow-y: auto;
-            font-size: 0.82rem; /* Font isi diperbesar agar sangat nyaman dibaca */
+            font-size: 0.82rem;
             color: var(--text-muted);
             line-height: 1.55;
             border: 1px solid var(--border-subtle);
@@ -360,10 +385,14 @@
             <div class="qris-card">
                 <span class="qris-header-badge"><i class="fas fa-qrcode"></i> QRIS Instant</span>
 
-                <h2>Selesaikan Pembayaran</h2>
-                <p class="subtitle">Scan QR di bawah dengan m-banking / e-wallet.</p>
+                <h2 id="mainHeading">Selesaikan Pembayaran</h2>
+                <p class="subtitle" id="mainSubtitle">Scan QR di bawah dengan m-banking / e-wallet.</p>
 
                 <div class="payment-details-box">
+                    <div class="payment-row">
+                        <span class="label">ID Pesanan</span>
+                        <span class="value" id="displayOrderId">-</span>
+                    </div>
                     <div class="payment-row">
                         <span class="label">Paket</span>
                         <span class="value" id="displayPaket">-</span>
@@ -392,9 +421,18 @@
                     </div>
                 </div>
 
-                <div class="qris-image-container">
+                <!-- Tampilan Otomatis Saat Pembayaran Berhasil -->
+                <div class="payment-success-box" id="paymentSuccessBox">
+                    <div class="payment-success-title">
+                        <i class="fas fa-check-circle"></i> Pembayaran Berhasil!
+                    </div>
+                    <div class="payment-success-desc">
+                        Pembayaran untuk pesanan <strong id="paidOrderIdText">-</strong> telah terkonfirmasi lunas.
+                    </div>
+                </div>
+
+                <div class="qris-image-container" id="qrisImageContainer">
                     <div class="qris-image-wrapper">
-                        <!-- URL QRIS diperbarui otomatis sesuai nominal di script -->
                         <img src="https://sitenexs.com/assets/logo/qris-dummy.png" class="qris-qr" alt="QRIS Sitenexs" id="qrisImg" crossorigin="anonymous" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=SITENEXS-QRIS-PAYMENT';">
                     </div>
                     <div>
@@ -424,14 +462,14 @@
                     <i class="fas fa-arrow-left"></i> Kembali ke Ringkasan
                 </a>
 
-                <div class="secure-badge">
-                    <i class="fas fa-lock text-emerald-500" style="color: var(--accent);"></i> Otomatis terverifikasi setelah konfirmasi.
+                <div class="secure-badge" id="secureBadgeText">
+                    <i class="fas fa-lock" style="color: var(--accent);"></i> Menunggu status pembayaran otomatis...
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Modal Pop-up Syarat & Ketentuan (Diperbesar Jauh Lebih Luas) -->
+    <!-- Modal Pop-up Syarat & Ketentuan -->
     <div class="modal-overlay active" id="termsModal">
         <div class="modal-card">
             <div class="modal-title">
@@ -464,6 +502,7 @@
 
     <script>
         const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('order_id') || '';
         const paket = urlParams.get('paket') || 'Paket Sitenexs';
         const harga = urlParams.get('harga') || '0';
         const name = urlParams.get('name') || '-';
@@ -492,6 +531,7 @@
         }
 
         const numericHarga = parseInt(harga) || 0;
+        document.getElementById('displayOrderId').innerText = orderId || '-';
         document.getElementById('displayPaket').innerText = paket;
         document.getElementById('displayName').innerText = name;
         document.getElementById('displayBusiness').innerText = business;
@@ -504,8 +544,13 @@
         let timeLeft = 15 * 60; 
         const countdownEl = document.getElementById('countdown');
         const confirmBtn = document.getElementById('confirmWhatsAppBtn');
+        let isPaid = false;
 
         const timerInterval = setInterval(() => {
+            if (isPaid) {
+                clearInterval(timerInterval);
+                return;
+            }
             let minutes = Math.floor(timeLeft / 60);
             let seconds = timeLeft % 60;
             countdownEl.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
@@ -521,7 +566,7 @@
             timeLeft--;
         }, 1000);
 
-        // 2. Modal Pop-up Syarat & Ketentuan Logic (Otomatis muncul saat load)
+        // 2. Modal Pop-up Syarat & Ketentuan Logic
         const termsModal = document.getElementById('termsModal');
         const openModalBtn = document.getElementById('openModalBtn');
         const closeModalBtn = document.getElementById('closeModalBtn');
@@ -531,17 +576,13 @@
         let isTermsAgreed = false;
 
         openModalBtn.addEventListener('click', function() {
-            if (timeLeft > 0) {
+            if (!isPaid && timeLeft > 0) {
                 termsModal.classList.add('active');
             }
         });
 
         modalTermsCheck.addEventListener('change', function() {
-            if (this.checked) {
-                closeModalBtn.disabled = false;
-            } else {
-                closeModalBtn.disabled = true;
-            }
+            closeModalBtn.disabled = !this.checked;
         });
 
         closeModalBtn.addEventListener('click', function() {
@@ -549,7 +590,7 @@
                 isTermsAgreed = true;
                 termsModal.classList.remove('active');
                 termsStatusText.innerHTML = `<span style="color: var(--accent); font-weight: 700;">Telah disetujui ✓</span>`;
-                if (timeLeft > 0) {
+                if (!isPaid && timeLeft > 0) {
                     confirmBtn.disabled = false;
                 }
             }
@@ -597,10 +638,56 @@
                 termsModal.classList.add('active');
                 return;
             }
-            const message = `Halo Sitenexs, saya telah menyelesaikan pembayaran via QRIS.\n\n*Detail Pesanan:*\n- Paket: ${paket}\n- Nominal: ${formatRupiah(numericHarga)}\n\n*Detail Akun:*\n- Nama: ${name}\n- Usaha: ${business}\n- Email: ${email}\n\nMohon verifikasi dan aktivasi akun saya. Terima kasih!`;
+            const message = `Halo Sitenexs, saya telah menyelesaikan pembayaran via QRIS.\n\n*Detail Pesanan:*\n- ID Pesanan: ${orderId || '-'}\n- Paket: ${paket}\n- Nominal: ${formatRupiah(numericHarga)}\n\n*Detail Akun:*\n- Nama: ${name}\n- Usaha: ${business}\n- Email: ${email}\n\nMohon verifikasi dan aktivasi akun saya. Terima kasih!`;
 
             window.open(`https://wa.me/6285177137899?text=${encodeURIComponent(message)}`, '_blank');
         });
+
+        // 6. Polling Status Pembayaran dari Cloudflare Worker
+        let pollInterval = null;
+
+        function applyPaidUI() {
+            if (isPaid) return;
+            isPaid = true;
+            if (pollInterval) clearInterval(pollInterval);
+            clearInterval(timerInterval);
+
+            termsModal.classList.remove('active');
+            document.getElementById('qrisImageContainer').style.display = 'none';
+            document.getElementById('openModalBtn').style.display = 'none';
+            confirmBtn.style.display = 'none';
+
+            countdownEl.innerText = 'Lunas';
+            countdownEl.style.color = '#059669';
+
+            document.getElementById('mainHeading').innerText = 'Pembayaran Diterima';
+            document.getElementById('mainSubtitle').innerText = 'Transaksi QRIS Anda sudah lunas.';
+            document.getElementById('paidOrderIdText').innerText = orderId || '-';
+            document.getElementById('paymentSuccessBox').classList.add('active');
+            document.getElementById('secureBadgeText').innerHTML = `<i class="fas fa-check-circle" style="color: var(--accent);"></i> Status terverifikasi otomatis.`;
+            showToast('Pembayaran berhasil dikonfirmasi!');
+        }
+
+        async function pollPaymentStatus() {
+            if (!orderId || isPaid) return;
+            try {
+                const response = await fetch(`https://sitenexs.com/api/order-status/${encodeURIComponent(orderId)}`, {
+                    cache: 'no-store'
+                });
+                if (!response.ok) return;
+                const result = await response.json();
+                if (String(result.status || '').toLowerCase() === 'paid') {
+                    applyPaidUI();
+                }
+            } catch (err) {
+                console.error('Gagal memeriksa status pembayaran:', err);
+            }
+        }
+
+        if (orderId) {
+            pollPaymentStatus();
+            pollInterval = setInterval(pollPaymentStatus, 4000);
+        }
     </script>
 </body>
 </html>
