@@ -61,7 +61,6 @@
             padding: 0 0.85rem;
         }
 
-        /* Header */
         header {
             background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(10px);
@@ -122,7 +121,6 @@
             border-color: var(--border-strong);
         }
 
-        /* Main */
         main {
             flex: 1;
             display: flex;
@@ -139,7 +137,6 @@
             width: 100%;
         }
 
-        /* Top Status Bar */
         .invoice-topbar {
             background: var(--warning-bg);
             border-bottom: 1px solid #fde68a;
@@ -202,7 +199,6 @@
             color: var(--text-muted);
         }
 
-        /* Total Banner */
         .amount-banner {
             background: var(--primary-light);
             border: 1px solid #bfdbfe;
@@ -261,7 +257,6 @@
             border-color: var(--primary);
         }
 
-        /* QR Box */
         .qr-panel {
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
@@ -283,6 +278,10 @@
 
         .qr-frame {
             display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 168px;
+            min-height: 168px;
             padding: 0.55rem;
             background: #fff;
             border: 1px solid var(--border-subtle);
@@ -294,7 +293,18 @@
             width: 156px;
             height: 156px;
             object-fit: contain;
+            display: none;
+        }
+
+        .qr-frame img.ready {
             display: block;
+        }
+
+        .qr-placeholder {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            max-width: 160px;
+            line-height: 1.4;
         }
 
         .qr-actions {
@@ -318,13 +328,17 @@
             transition: var(--transition);
         }
 
-        .btn-download:hover {
+        .btn-download:hover:not(:disabled) {
             background: var(--primary);
             color: #fff;
             border-color: var(--primary);
         }
 
-        /* Order Details */
+        .btn-download:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
         .details-card {
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
@@ -360,7 +374,6 @@
             word-break: break-word;
         }
 
-        /* Terms Bar */
         .terms-bar {
             display: flex;
             align-items: center;
@@ -397,7 +410,6 @@
             color: var(--text-muted);
         }
 
-        /* Paid Box */
         .paid-box {
             display: none;
             background: var(--success-bg);
@@ -437,7 +449,6 @@
             color: #047857;
         }
 
-        /* Footer Actions */
         .btn-back {
             display: inline-flex;
             align-items: center;
@@ -472,7 +483,6 @@
             gap: 0.35rem;
         }
 
-        /* Modal S&K */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -565,7 +575,6 @@
             cursor: not-allowed;
         }
 
-        /* Toast */
         .toast {
             position: fixed;
             bottom: 14px;
@@ -629,7 +638,6 @@
                         </div>
                     </div>
 
-                    <!-- Tampilan Saat Sudah Lunas -->
                     <div class="paid-box" id="paymentSuccessBox">
                         <div class="paid-icon">
                             <i class="fas fa-check"></i>
@@ -640,24 +648,25 @@
                         </div>
                     </div>
 
-                    <!-- Panel QRIS -->
                     <div class="qr-panel" id="qrisImageContainer">
                         <div class="qr-label">
-                            <i class="fas fa-qrcode"></i> QRIS Nasional • Pembayaran Instan
+                            <i class="fas fa-qrcode"></i> QRIS Gateway • Pembayaran Instan
                         </div>
                         <div>
                             <div class="qr-frame">
-                                <img src="https://sitenexs.com/assets/logo/qris-dummy.png" alt="QRIS SiteNexs" id="qrisImg" crossorigin="anonymous" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=156x156&data=SITENEXS-QRIS-PAYMENT';">
+                                <div class="qr-placeholder" id="qrPlaceholder">
+                                    Memuat kode QR dari gateway...
+                                </div>
+                                <img alt="QRIS SiteNexs" id="qrisImg" crossorigin="anonymous">
                             </div>
                         </div>
                         <div class="qr-actions">
-                            <button type="button" class="btn-download" id="downloadQrBtn">
+                            <button type="button" class="btn-download" id="downloadQrBtn" disabled>
                                 <i class="fas fa-download"></i> Simpan Gambar QR
                             </button>
                         </div>
                     </div>
 
-                    <!-- Rincian Pesanan -->
                     <div class="details-card">
                         <div class="detail-row">
                             <span class="k">ID Pesanan</span>
@@ -677,7 +686,6 @@
                         </div>
                     </div>
 
-                    <!-- Syarat & Ketentuan -->
                     <div class="terms-bar" id="openModalBtn">
                         <div class="terms-bar-left">
                             <i class="fas fa-file-contract" style="color: var(--primary); font-size: 0.9rem;"></i>
@@ -701,7 +709,6 @@
         </div>
     </main>
 
-    <!-- Modal Syarat & Ketentuan -->
     <div class="modal-overlay active" id="termsModal">
         <div class="modal-card">
             <div class="modal-title">
@@ -736,26 +743,14 @@
         const harga = urlParams.get('harga') || '0';
         const name = urlParams.get('name') || '-';
         const business = urlParams.get('business') || '-';
+        const email = urlParams.get('email') || '';
+
+        // Ganti ke endpoint backend/Worker Anda yang membuat tagihan ke gateway
+        const CREATE_INVOICE_ENDPOINT = 'https://sitenexs.com/api/create-qris';
 
         function formatRupiah(angka) {
             if (angka === 0) return 'Gratis';
             return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-        }
-
-        function getQrisUrlByHarga(angka) {
-            const qrisHargaMap = {
-                99999: 100000,
-                149999: 150000,
-                30000: 30000
-            };
-
-            const targetAngka = qrisHargaMap[angka] || angka;
-
-            if (targetAngka > 0) {
-                const formattedNoSpace = formatRupiah(targetAngka).replace(/\s+/g, '');
-                return `https://sitenexs.com/assets/bayardenganqris/${formattedNoSpace}.jpeg`;
-            }
-            return 'https://sitenexs.com/assets/logo/qris-dummy.png';
         }
 
         const numericHarga = parseInt(harga, 10) || 0;
@@ -766,9 +761,79 @@
         document.getElementById('displayHarga').innerText = formatRupiah(numericHarga);
 
         const qrisImgEl = document.getElementById('qrisImg');
-        qrisImgEl.src = getQrisUrlByHarga(numericHarga);
+        const qrPlaceholderEl = document.getElementById('qrPlaceholder');
+        const downloadQrBtn = document.getElementById('downloadQrBtn');
 
-        // Countdown 15 Menit
+        function renderGatewayQr(qrPayload) {
+            if (!qrPayload) {
+                qrPlaceholderEl.innerText = 'QR dari gateway belum tersedia untuk pesanan ini.';
+                qrisImgEl.classList.remove('ready');
+                downloadQrBtn.disabled = true;
+                return;
+            }
+
+            // Jika gateway mengembalikan URL gambar / data URL, pakai langsung; jika string QRIS, render lewat QR generator
+            const isImageUrl = /^(https?:\/\/|data:image\/)/i.test(qrPayload);
+            qrisImgEl.src = isImageUrl
+                ? qrPayload
+                : `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrPayload)}`;
+
+            qrisImgEl.onload = () => {
+                qrPlaceholderEl.style.display = 'none';
+                qrisImgEl.classList.add('ready');
+                downloadQrBtn.disabled = false;
+            };
+
+            qrisImgEl.onerror = () => {
+                qrisImgEl.classList.remove('ready');
+                qrPlaceholderEl.style.display = 'block';
+                qrPlaceholderEl.innerText = 'Gagal memuat gambar QR dari gateway.';
+                downloadQrBtn.disabled = true;
+            };
+        }
+
+        async function loadGatewayQr() {
+            // Opsional: jika URL membawa qr_url atau qr_string dari halaman sebelumnya
+            const directQr = urlParams.get('qr_url') || urlParams.get('qr_string') || '';
+            if (directQr) {
+                renderGatewayQr(directQr);
+                return;
+            }
+
+            if (!orderId || numericHarga <= 0) {
+                renderGatewayQr('');
+                return;
+            }
+
+            try {
+                const res = await fetch(CREATE_INVOICE_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        order_id: orderId,
+                        amount: numericHarga,
+                        paket,
+                        customer_name: name,
+                        business_name: business,
+                        email
+                    })
+                });
+
+                if (!res.ok) {
+                    renderGatewayQr('');
+                    return;
+                }
+
+                const data = await res.json();
+                // Sesuaikan nama field di bawah dengan respons API / Worker Anda
+                const qrData = data.qr_url || data.qr_image_url || data.qr_string || data.qris_string || '';
+                renderGatewayQr(qrData);
+            } catch (err) {
+                console.error('Gagal mengambil QR dari gateway:', err);
+                renderGatewayQr('');
+            }
+        }
+
         let timeLeft = 15 * 60;
         const countdownEl = document.getElementById('countdown');
         let isPaid = false;
@@ -790,7 +855,6 @@
             timeLeft--;
         }, 1000);
 
-        // Modal Syarat & Ketentuan
         const termsModal = document.getElementById('termsModal');
         const openModalBtn = document.getElementById('openModalBtn');
         const closeModalBtn = document.getElementById('closeModalBtn');
@@ -814,23 +878,22 @@
             }
         });
 
-        // Salin Nominal
         document.getElementById('copyBtn').addEventListener('click', () => {
             navigator.clipboard.writeText(numericHarga.toString()).then(() => {
                 showToast('Nominal berhasil disalin!');
             });
         });
 
-        // Unduh QR Code
-        document.getElementById('downloadQrBtn').addEventListener('click', async () => {
+        downloadQrBtn.addEventListener('click', async () => {
             const imgSrc = qrisImgEl.src;
+            if (!imgSrc || !qrisImgEl.classList.contains('ready')) return;
             try {
                 const response = await fetch(imgSrc, { mode: 'cors' });
                 const blob = await response.blob();
                 const blobUrl = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = blobUrl;
-                a.download = `QRIS-SiteNexs-${paket.replace(/\s+/g, '-')}.png`;
+                a.download = `QRIS-SiteNexs-${orderId || paket.replace(/\s+/g, '-')}.png`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -849,7 +912,6 @@
             }, 2000);
         }
 
-        // Polling Status Pembayaran dari Cloudflare Worker
         let pollInterval = null;
 
         function applyPaidUI() {
@@ -891,6 +953,7 @@
             }
         }
 
+        loadGatewayQr();
         if (orderId) {
             pollPaymentStatus();
             pollInterval = setInterval(pollPaymentStatus, 4000);
