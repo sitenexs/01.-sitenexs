@@ -303,7 +303,7 @@
         .qr-placeholder {
             font-size: 0.74rem;
             color: var(--text-muted);
-            max-width: 160px;
+            max-width: 165px;
             line-height: 1.4;
         }
 
@@ -311,6 +311,8 @@
             margin-top: 0.6rem;
             display: flex;
             justify-content: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
         }
 
         .btn-download {
@@ -657,12 +659,15 @@
                                 <div class="qr-placeholder" id="qrPlaceholder">
                                     Memuat kode QR dari gateway...
                                 </div>
-                                <img alt="QRIS SiteNexs" id="qrisImg" crossorigin="anonymous">
+                                <img alt="QRIS SiteNexs" id="qrisImg">
                             </div>
                         </div>
                         <div class="qr-actions">
                             <button type="button" class="btn-download" id="downloadQrBtn" disabled>
                                 <i class="fas fa-download"></i> Simpan Gambar QR
+                            </button>
+                            <button type="button" class="btn-download" id="retryQrBtn" style="display: none;">
+                                <i class="fas fa-redo"></i> Muat Ulang QR
                             </button>
                         </div>
                     </div>
@@ -738,14 +743,13 @@
 
     <script>
         const urlParams = new URLSearchParams(window.location.search);
-        const orderId = urlParams.get('order_id') || '';
+        const orderId = (urlParams.get('order_id') || '').trim();
         const paket = urlParams.get('paket') || 'Paket Sitenexs';
         const harga = urlParams.get('harga') || '0';
         const name = urlParams.get('name') || '-';
         const business = urlParams.get('business') || '-';
         const email = urlParams.get('email') || '';
 
-        // Ganti ke endpoint backend/Worker Anda yang membuat tagihan ke gateway
         const CREATE_INVOICE_ENDPOINT = 'https://sitenexs.com/api/create-qris';
 
         function formatRupiah(angka) {
@@ -763,45 +767,90 @@
         const qrisImgEl = document.getElementById('qrisImg');
         const qrPlaceholderEl = document.getElementById('qrPlaceholder');
         const downloadQrBtn = document.getElementById('downloadQrBtn');
+        const retryQrBtn = document.getElementById('retryQrBtn');
 
-        function renderGatewayQr(qrPayload) {
-            if (!qrPayload) {
-                qrPlaceholderEl.innerText = 'QR dari gateway belum tersedia untuk pesanan ini.';
-                qrisImgEl.classList.remove('ready');
-                downloadQrBtn.disabled = true;
+        function setQrError(message) {
+            qrisImgEl.classList.remove('ready');
+            qrisImgEl.removeAttribute('src');
+            qrPlaceholderEl.style.display = 'block';
+            qrPlaceholderEl.innerText = message;
+            downloadQrBtn.disabled = true;
+            retryQrBtn.style.display = 'inline-flex';
+        }
+
+        function buildQrUrlFromString(qrString) {
+            const encoded = encodeURIComponent(qrString);
+            return [
+                `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encoded}`,
+                `https://quickchart.io/qr?size=240&margin=2&text=${encoded}`
+            ];
+        }
+
+        function tryLoadImageSources(sources, index = 0, onAllFailed = null) {
+            if (!sources || index >= sources.length) {
+                if (typeof onAllFailed === 'function') onAllFailed();
                 return;
             }
 
-            // Jika gateway mengembalikan URL gambar / data URL, pakai langsung; jika string QRIS, render lewat QR generator
-            const isImageUrl = /^(https?:\/\/|data:image\/)/i.test(qrPayload);
-            qrisImgEl.src = isImageUrl
-                ? qrPayload
-                : `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrPayload)}`;
-
+            const candidateUrl = sources[index];
             qrisImgEl.onload = () => {
                 qrPlaceholderEl.style.display = 'none';
                 qrisImgEl.classList.add('ready');
                 downloadQrBtn.disabled = false;
+                retryQrBtn.style.display = 'none';
             };
 
             qrisImgEl.onerror = () => {
-                qrisImgEl.classList.remove('ready');
-                qrPlaceholderEl.style.display = 'block';
-                qrPlaceholderEl.innerText = 'Gagal memuat gambar QR dari gateway.';
-                downloadQrBtn.disabled = true;
+                tryLoadImageSources(sources, index + 1, onAllFailed);
             };
+
+            qrisImgEl.src = candidateUrl;
         }
 
-        async function loadGatewayQr() {
-            // Opsional: jika URL membawa qr_url atau qr_string dari halaman sebelumnya
-            const directQr = urlParams.get('qr_url') || urlParams.get('qr_string') || '';
-            if (directQr) {
-                renderGatewayQr(directQr);
+        function renderGatewayQr(qrUrl, qrString) {
+            const cleanUrl = String(qrUrl || '').trim();
+            const cleanString = String(qrString || '').trim();
+
+            if (!cleanUrl && !cleanString) {
+                setQrError('QR dari gateway belum tersedia untuk pesanan ini.');
                 return;
             }
 
-            if (!orderId || numericHarga <= 0) {
-                renderGatewayQr('');
+            const candidates = [];
+            if (cleanUrl && /^(https?:\/\/|data:image\/)/i.test(cleanUrl)) {
+                candidates.push(cleanUrl);
+            }
+            if (cleanString) {
+                candidates.push(...buildQrUrlFromString(cleanString));
+            }
+
+            if (candidates.length === 0) {
+                setQrError('Format data QR dari gateway tidak dikenali.');
+                return;
+            }
+
+            qrPlaceholderEl.style.display = 'block';
+            qrPlaceholderEl.innerText = 'Menyiapkan kode QR...';
+            tryLoadImageSources(candidates, 0, () => {
+                setQrError('Gagal memuat gambar QR dari gateway.');
+            });
+        }
+
+        async function loadGatewayQr() {
+            retryQrBtn.style.display = 'none';
+            qrisImgEl.classList.remove('ready');
+            qrPlaceholderEl.style.display = 'block';
+            qrPlaceholderEl.innerText = 'Memuat kode QR dari gateway...';
+
+            const directQrUrl = urlParams.get('qr_url') || '';
+            const directQrString = urlParams.get('qr_string') || '';
+            if (directQrUrl || directQrString) {
+                renderGatewayQr(directQrUrl, directQrString);
+                return;
+            }
+
+            if (!orderId || !Number.isInteger(numericHarga) || numericHarga <= 0) {
+                setQrError('Parameter order_id atau harga tidak valid.');
                 return;
             }
 
@@ -815,24 +864,36 @@
                         paket,
                         customer_name: name,
                         business_name: business,
-                        email
+                        customer_email: email || undefined
                     })
                 });
 
-                if (!res.ok) {
-                    renderGatewayQr('');
+                const rawText = await res.text();
+                let data = {};
+                try {
+                    data = rawText ? JSON.parse(rawText) : {};
+                } catch {
+                    data = {};
+                }
+
+                if (!res.ok || data.ok === false) {
+                    const detailMsg = data.message || `Gagal membuat tagihan (${res.status}).`;
+                    setQrError(detailMsg);
                     return;
                 }
 
-                const data = await res.json();
-                // Sesuaikan nama field di bawah dengan respons API / Worker Anda
-                const qrData = data.qr_url || data.qr_image_url || data.qr_string || data.qris_string || '';
-                renderGatewayQr(qrData);
+                const payload = data.data || data;
+                const qrUrl = payload.qr_url || payload.qr_image_url || '';
+                const qrString = payload.qr_string || payload.qr_content || payload.qris_string || '';
+
+                renderGatewayQr(qrUrl, qrString);
             } catch (err) {
                 console.error('Gagal mengambil QR dari gateway:', err);
-                renderGatewayQr('');
+                setQrError('Gangguan jaringan saat menghubungi server QRIS.');
             }
         }
+
+        retryQrBtn.addEventListener('click', loadGatewayQr);
 
         let timeLeft = 15 * 60;
         const countdownEl = document.getElementById('countdown');
@@ -889,6 +950,7 @@
             if (!imgSrc || !qrisImgEl.classList.contains('ready')) return;
             try {
                 const response = await fetch(imgSrc, { mode: 'cors' });
+                if (!response.ok) throw new Error('Fetch gagal');
                 const blob = await response.blob();
                 const blobUrl = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
