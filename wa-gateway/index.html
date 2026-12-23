@@ -75,7 +75,7 @@
         }
 
         .container {
-            max-width: 1180px;
+            max-width: 1220px;
             margin: 0 auto;
             padding: 0 1.25rem;
         }
@@ -85,7 +85,7 @@
             top: 0;
             left: 0;
             width: 100%;
-            background: rgba(17, 27, 46, 0.88);
+            background: rgba(17, 27, 46, 0.9);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border-subtle);
@@ -145,8 +145,8 @@
         }
 
         .status-lamp.active {
-            background-color: #60a5fa;
-            box-shadow: 0 0 10px rgba(59, 130, 246, 0.65), 0 0 0 3px rgba(59, 130, 246, 0.18);
+            background-color: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.7), 0 0 0 3px rgba(16, 185, 129, 0.2);
         }
 
         .status-pill {
@@ -165,9 +165,9 @@
         }
 
         .status-pill.connected {
-            background-color: var(--primary-light);
-            color: #93c5fd;
-            border-color: rgba(59, 130, 246, 0.36);
+            background-color: rgba(16, 185, 129, 0.14);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.36);
         }
 
         .status-pill #connLabel,
@@ -177,12 +177,37 @@
             white-space: nowrap;
         }
 
+        /* Spinner & Loading States */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid rgba(255, 255, 255, 0.25);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .spinner-lg {
+            width: 34px;
+            height: 34px;
+            border-width: 3px;
+            border-color: rgba(96, 165, 250, 0.22);
+            border-top-color: #60a5fa;
+            margin-bottom: 0.75rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.45rem;
-            padding: 0.7rem 1.2rem;
+            gap: 0.5rem;
+            padding: 0.72rem 1.2rem;
             font-size: 0.86rem;
             font-weight: 700;
             border-radius: var(--radius-md);
@@ -192,13 +217,19 @@
             font-family: inherit;
         }
 
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
         .btn-outline {
             background-color: var(--bg-surface-2);
             border-color: var(--border-subtle);
             color: var(--text-main);
         }
 
-        .btn-outline:hover {
+        .btn-outline:hover:not(:disabled) {
             border-color: var(--primary);
             color: #93c5fd;
             background-color: var(--bg-surface-3);
@@ -210,7 +241,7 @@
             box-shadow: var(--shadow-btn);
         }
 
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
             background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
             transform: translateY(-1px);
         }
@@ -221,7 +252,7 @@
             border-color: rgba(248, 113, 113, 0.28);
         }
 
-        .btn-danger-soft:hover {
+        .btn-danger-soft:hover:not(:disabled) {
             background-color: rgba(248, 113, 113, 0.2);
             border-color: rgba(248, 113, 113, 0.42);
         }
@@ -238,7 +269,7 @@
 
         .btn-row {
             display: flex;
-            gap: 0.6rem;
+            gap: 0.55rem;
             flex-wrap: wrap;
             margin-top: 0.65rem;
         }
@@ -366,19 +397,19 @@
         }
 
         .console-hero {
-            padding: 5.75rem 0 0.85rem 0;
+            padding: 5.5rem 0 1rem 0;
         }
 
         .hero-box {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 1.25rem 1.4rem;
+            padding: 1.35rem 1.5rem;
             box-shadow: var(--shadow-card);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
+            gap: 1.25rem;
             flex-wrap: wrap;
         }
 
@@ -392,12 +423,12 @@
             border-radius: 999px;
             font-size: 0.74rem;
             font-weight: 700;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.45rem;
             border: 1px solid rgba(59, 130, 246, 0.28);
         }
 
         .hero-box h1 {
-            font-size: 1.42rem;
+            font-size: 1.4rem;
             font-weight: 800;
             letter-spacing: -0.02em;
             margin-bottom: 0.25rem;
@@ -412,16 +443,16 @@
         .hero-box p {
             font-size: 0.85rem;
             color: var(--text-muted);
-            max-width: 640px;
+            max-width: 660px;
         }
 
         .console-main {
-            padding: 0.5rem 0 4rem 0;
+            padding: 0.25rem 0 4rem 0;
         }
 
         .console-grid {
             display: grid;
-            grid-template-columns: 244px minmax(0, 1fr);
+            grid-template-columns: 240px minmax(0, 1fr);
             gap: 1.35rem;
             align-items: start;
         }
@@ -430,7 +461,7 @@
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 0.65rem;
+            padding: 0.7rem;
             box-shadow: var(--shadow-card);
             display: flex;
             flex-direction: column;
@@ -439,10 +470,19 @@
             top: 84px;
         }
 
+        .nav-section-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            padding: 0.35rem 0.65rem 0.15rem;
+        }
+
         .tab-btn {
             width: 100%;
             text-align: left;
-            padding: 0.68rem 0.85rem;
+            padding: 0.7rem 0.85rem;
             border-radius: var(--radius-md);
             border: 1px solid transparent;
             background: var(--bg-surface-2);
@@ -453,14 +493,16 @@
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 0.55rem;
+            gap: 0.6rem;
             line-height: 1.25;
             transition: var(--transition);
         }
 
         .tab-btn i {
             flex-shrink: 0;
-            font-size: 0.85rem;
+            font-size: 0.86rem;
+            width: 16px;
+            text-align: center;
         }
 
         .tab-btn:hover {
@@ -470,8 +512,8 @@
 
         .tab-btn.active {
             color: #ffffff;
-            background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(29, 78, 216, 0.16));
-            border-color: rgba(59, 130, 246, 0.5);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.38), rgba(29, 78, 216, 0.18));
+            border-color: rgba(59, 130, 246, 0.55);
         }
 
         .panel {
@@ -488,6 +530,19 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.15rem;
+            align-items: stretch;
+        }
+
+        .link-grid .card {
+            margin-bottom: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
         .card {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
@@ -497,22 +552,24 @@
             box-shadow: var(--shadow-card);
         }
 
+        .section-divider {
+            border: none;
+            border-top: 1px solid var(--border-subtle);
+            margin: 1.15rem 0;
+        }
+
         .connected-banner {
-            display: none;
+            display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
             flex-wrap: wrap;
-            padding: 1.25rem 1.35rem;
+            padding: 1.15rem 1.25rem;
             border-radius: var(--radius-md);
             background: rgba(16, 185, 129, 0.1);
             border: 1px solid rgba(16, 185, 129, 0.35);
             color: #a7f3d0;
             margin-top: 0.5rem;
-        }
-
-        .connected-banner.active {
-            display: flex;
         }
 
         .card-head {
@@ -525,9 +582,17 @@
         }
 
         .card h3 {
-            font-size: 1.04rem;
+            font-size: 1.02rem;
             font-weight: 800;
             letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .card h3 i {
+            color: #60a5fa;
+            font-size: 0.95rem;
         }
 
         .tag-pill {
@@ -541,9 +606,10 @@
         }
 
         .hint {
-            font-size: 0.82rem;
+            font-size: 0.81rem;
             color: var(--text-muted);
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.8rem;
+            line-height: 1.5;
         }
 
         code {
@@ -551,18 +617,18 @@
             color: #93c5fd;
             padding: 0.12rem 0.42rem;
             border-radius: 6px;
-            font-size: 0.78rem;
+            font-size: 0.77rem;
             font-weight: 600;
             border: 1px solid var(--border-subtle);
         }
 
         label {
             display: block;
-            font-size: 0.8rem;
+            font-size: 0.79rem;
             font-weight: 700;
             color: #cbd5e1;
-            margin-top: 0.8rem;
-            margin-bottom: 0.35rem;
+            margin-top: 0.75rem;
+            margin-bottom: 0.32rem;
         }
 
         input, textarea, select {
@@ -573,7 +639,7 @@
             background-color: var(--bg-surface-2);
             color: var(--text-main);
             font-family: inherit;
-            font-size: 0.88rem;
+            font-size: 0.87rem;
             transition: var(--transition);
         }
 
@@ -582,6 +648,11 @@
             border-color: var(--primary);
             background-color: var(--bg-surface-3);
             box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        input:disabled, textarea:disabled, select:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
         }
 
         textarea {
@@ -596,7 +667,8 @@
         }
 
         .qr-area {
-            min-height: 220px;
+            flex: 1;
+            min-height: 244px;
             border: 1.5px dashed #2e456e;
             border-radius: var(--radius-md);
             background-color: var(--bg-surface-2);
@@ -604,9 +676,35 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 1.1rem;
-            margin: 0.5rem 0 0.85rem 0;
+            padding: 1.25rem;
+            margin: 0.45rem 0 0.9rem 0;
             text-align: center;
+        }
+
+        #qrCanvas {
+            border-radius: 0.65rem;
+            background: #ffffff;
+            padding: 8px;
+            box-shadow: 0 8px 20px rgba(2, 6, 23, 0.35);
+        }
+
+        .pairing-loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 0.8rem 0.95rem;
+            margin-top: 0.85rem;
+            border-radius: var(--radius-md);
+            background: var(--primary-light);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            color: #93c5fd;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .pairing-loading.active {
+            display: flex;
         }
 
         .pairing-wrap {
@@ -639,6 +737,14 @@
             color: var(--text-muted);
         }
 
+        .pairing-steps {
+            margin-top: auto;
+            padding-top: 0.9rem;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
         .rule-item {
             display: flex;
             justify-content: space-between;
@@ -654,11 +760,11 @@
         }
 
         .api-meta-box {
-            margin-top: 1rem;
+            margin-top: 1.1rem;
             background-color: var(--bg-surface-2);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
-            padding: 0.75rem 0.9rem;
+            padding: 0.85rem 0.95rem;
             font-size: 0.78rem;
             color: var(--text-muted);
         }
@@ -672,7 +778,7 @@
         }
 
         .api-meta-row + .api-meta-row {
-            margin-top: 0.45rem;
+            margin-top: 0.5rem;
         }
 
         .code-snippet {
@@ -686,6 +792,10 @@
             color: #93c5fd;
             white-space: pre-wrap;
             overflow-x: auto;
+        }
+
+        .log-card {
+            margin-top: 1.15rem;
         }
 
         .log-head {
@@ -705,7 +815,7 @@
             font-size: 0.78rem;
             color: #cbd5e1;
             white-space: pre-wrap;
-            max-height: 230px;
+            max-height: 220px;
             overflow-y: auto;
         }
 
@@ -713,7 +823,7 @@
             background-color: #070c16;
             border-top: 1px solid var(--border-subtle);
             color: #94a3b8;
-            padding: 3.5rem 0 2rem 0;
+            padding: 3.25rem 0 2rem 0;
             font-size: 0.85rem;
         }
 
@@ -721,7 +831,7 @@
             display: grid;
             grid-template-columns: 2fr 1fr 1fr 1fr;
             gap: 2.5rem;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2.25rem;
         }
 
         .footer-brand .logo-text {
@@ -761,7 +871,10 @@
             color: #64748b;
         }
 
-        @media (max-width: 900px) {
+        @media (max-width: 960px) {
+            .link-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
             .console-grid {
                 grid-template-columns: minmax(0, 1fr);
                 gap: 0.95rem;
@@ -772,6 +885,9 @@
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 0.5rem;
                 padding: 0.6rem;
+            }
+            .nav-section-label {
+                display: none;
             }
             .tab-btn {
                 padding: 0.62rem 0.75rem;
@@ -807,7 +923,7 @@
             }
             .console-hero {
                 padding-top: 4.75rem;
-                padding-bottom: 0.65rem;
+                padding-bottom: 0.75rem;
             }
             .hero-box {
                 padding: 1rem 1.05rem;
@@ -918,6 +1034,7 @@
     <main class="console-main">
         <div class="container console-grid">
             <aside class="console-nav">
+                <div class="nav-section-label">Menu Utama</div>
                 <button type="button" class="tab-btn active" data-tab="tautkan">
                     <i class="fas fa-qrcode"></i> <span>1. Tautkan WA</span>
                 </button>
@@ -933,16 +1050,17 @@
             </aside>
 
             <section>
+                <!-- PANEL 1: TAUTKAN WA -->
                 <div id="panel-tautkan" class="panel active">
                     <div id="connectedStatusCard" class="card" style="display: none;">
                         <div class="card-head">
-                            <h3>Status Koneksi WhatsApp</h3>
-                            <span class="tag-pill">Terhubung</span>
+                            <h3><i class="fas fa-circle-check" style="color:#10b981;"></i> Status Koneksi WhatsApp</h3>
+                            <span class="tag-pill" style="background:rgba(16,185,129,0.14);color:#6ee7b7;border-color:rgba(16,185,129,0.35);">Terhubung</span>
                         </div>
-                        <div id="connectedBanner" class="connected-banner active">
+                        <div id="connectedBanner" class="connected-banner">
                             <div>
-                                <div style="font-weight: 800; font-size: 0.95rem;"><i class="fas fa-circle-check"></i> Terhubung</div>
-                                <div id="connectedDetailText" style="font-size: 0.82rem; opacity: 0.9;">Sesi WhatsApp aktif dan siap digunakan.</div>
+                                <div style="font-weight: 800; font-size: 0.96rem;"><i class="fas fa-circle-check"></i> Sesi WhatsApp Aktif</div>
+                                <div id="connectedDetailText" style="font-size: 0.82rem; opacity: 0.92; margin-top: 0.2rem;">Sesi WhatsApp aktif dan siap digunakan.</div>
                             </div>
                             <button id="connectedLogoutBtn" type="button" class="btn btn-danger-soft btn-small">
                                 <i class="fas fa-power-off"></i> Logout Sesi
@@ -950,53 +1068,84 @@
                         </div>
                     </div>
 
-                    <div id="qrCard" class="card">
-                        <div class="card-head">
-                            <h3>Kode QR WhatsApp</h3>
-                            <span class="tag-pill">Otomatis</span>
+                    <div id="linkMethodsGrid" class="link-grid">
+                        <!-- KARTU QR -->
+                        <div id="qrCard" class="card">
+                            <div class="card-head">
+                                <h3><i class="fas fa-qrcode"></i> Kode QR WhatsApp</h3>
+                                <span class="tag-pill">Otomatis</span>
+                            </div>
+                            <p class="hint">QR dimuat cepat dan diperbarui otomatis tanpa perlu diminta manual.</p>
+                            <div class="qr-area">
+                                <div id="qrSpinner" class="spinner spinner-lg"></div>
+                                <canvas id="qrCanvas" style="display: none;"></canvas>
+                                <span id="qrText" class="hint" style="margin:0;">Menyiapkan kode QR...</span>
+                            </div>
+                            <div class="btn-row" style="margin-top: 0;">
+                                <button id="autoPollBtn" type="button" class="btn btn-outline" style="flex:1;">
+                                    <i class="fas fa-sync-alt"></i> Auto-Sinkron: ON
+                                </button>
+                                <button id="refreshQrBtn" type="button" class="btn btn-outline btn-small" title="Muat Ulang QR Sekarang">
+                                    <i class="fas fa-rotate-right"></i>
+                                </button>
+                            </div>
                         </div>
-                        <p class="hint">QR dimuat dan diperbarui otomatis tanpa perlu diminta manual.</p>
-                        <div class="qr-area">
-                            <canvas id="qrCanvas"></canvas>
-                            <span id="qrText" class="hint" style="margin:0;">Memuat QR otomatis...</span>
-                        </div>
-                        <button id="autoPollBtn" type="button" class="btn btn-outline btn-full">Auto-Sinkron: ON (2d)</button>
-                    </div>
 
-                    <div id="pairingCard" class="card">
-                        <div class="card-head">
-                            <h3>Tautkan via Nomor HP</h3>
-                            <span class="tag-pill">Pairing Code</span>
-                        </div>
-                        <p class="hint">Ketik nomor dengan format <code>08xx xxxx xxxx</code> (awalan <code>+</code>, <code>-</code>, <code>62</code>, atau <code>8</code> otomatis disesuaikan menjadi <code>08xx xxxx xxxx</code>).</p>
-                        <label for="pairPhone">Nomor WhatsApp</label>
-                        <input id="pairPhone" type="text" placeholder="0812 3456 7890" />
-                        <button id="pairBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.85rem;">
-                            <i class="fas fa-link"></i> Minta Pairing Code
-                        </button>
+                        <!-- KARTU PAIRING CODE -->
+                        <div id="pairingCard" class="card">
+                            <div class="card-head">
+                                <h3><i class="fas fa-mobile-screen-button"></i> Tautkan via Nomor HP</h3>
+                                <span class="tag-pill">Pairing Code</span>
+                            </div>
+                            <p class="hint">Ketik nomor dengan format <code>08xx xxxx xxxx</code> (awalan <code>+</code>, <code>62</code>, atau <code>8</code> otomatis disesuaikan).</p>
 
-                        <div id="pairingWrap" class="pairing-wrap">
-                            <div id="pairingBox" class="pairing-code" title="Klik untuk menyalin kode"></div>
-                            <div class="pairing-actions">
-                                <span id="copyHint">Klik kode atau tombol salin untuk menyalin.</span>
-                                <button id="copyPairBtn" type="button" class="btn btn-outline btn-small">Salin Kode</button>
+                            <label for="pairPhone">Nomor WhatsApp</label>
+                            <input id="pairPhone" type="text" placeholder="0812 3456 7890" />
+
+                            <button id="pairBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
+                                <i class="fas fa-link"></i> <span>Minta Pairing Code</span>
+                            </button>
+
+                            <div id="pairingLoading" class="pairing-loading">
+                                <span class="spinner"></span>
+                                <span>Meminta kode pairing dari server, mohon tunggu...</span>
+                            </div>
+
+                            <div id="pairingWrap" class="pairing-wrap">
+                                <div id="pairingBox" class="pairing-code" title="Klik untuk menyalin kode"></div>
+                                <div class="pairing-actions">
+                                    <span id="copyHint">Klik kode atau tombol salin.</span>
+                                    <button id="copyPairBtn" type="button" class="btn btn-outline btn-small">
+                                        <i class="fas fa-copy"></i> Salin
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="pairing-steps">
+                                <strong>Cara pakai:</strong> Buka WhatsApp di HP &rarr; <em>Perangkat tertaut</em> &rarr; <em>Tautkan dengan nomor telepon</em> &rarr; masukkan 8 digit kode di atas.
                             </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- PANEL 2: OTP API -->
                 <div id="panel-otp" class="card panel">
                     <div class="card-head">
-                        <h3>Kirim & Verifikasi Kode OTP</h3>
+                        <h3><i class="fas fa-shield-halved"></i> Kirim & Verifikasi Kode OTP</h3>
                         <span class="tag-pill">Web & API</span>
                     </div>
                     <p class="hint">Kosongkan <strong>Kode OTP Kustom</strong> bila ingin digenerate otomatis, atau isi kode dari web asal agar dikirim persis sesuai kode tersebut.</p>
 
-                    <label for="otpPhone">Nomor WA Tujuan</label>
-                    <input id="otpPhone" type="text" placeholder="0812 3456 7890" />
-
-                    <label for="otpCustomCode">Kode OTP Kustom / Dari Web Asal (Opsional)</label>
-                    <input id="otpCustomCode" type="text" placeholder="Kosongkan untuk acak, atau isi misal: 839201" />
+                    <div class="grid-2">
+                        <div>
+                            <label for="otpPhone">Nomor WA Tujuan</label>
+                            <input id="otpPhone" type="text" placeholder="0812 3456 7890" />
+                        </div>
+                        <div>
+                            <label for="otpCustomCode">Kode OTP Kustom (Opsional)</label>
+                            <input id="otpCustomCode" type="text" placeholder="Acak jika kosong, misal: 839201" />
+                        </div>
+                    </div>
 
                     <div class="grid-2">
                         <div>
@@ -1013,19 +1162,27 @@
                         </div>
                     </div>
 
-                    <button id="sendOtpBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
+                    <button id="sendOtpBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.95rem;">
                         <i class="fas fa-paper-plane"></i> Kirim OTP
                     </button>
 
-                    <label for="otpCode">Kode OTP untuk Verifikasi</label>
-                    <input id="otpCode" type="text" placeholder="Masukkan kode OTP" />
-                    <button id="verifyOtpBtn" type="button" class="btn btn-outline btn-full" style="margin-top: 0.75rem;">
-                        <i class="fas fa-check-double"></i> Verifikasi OTP
-                    </button>
+                    <hr class="section-divider">
+
+                    <div class="grid-2" style="align-items: end;">
+                        <div>
+                            <label for="otpCode" style="margin-top: 0;">Kode OTP untuk Verifikasi</label>
+                            <input id="otpCode" type="text" placeholder="Masukkan kode OTP" />
+                        </div>
+                        <div>
+                            <button id="verifyOtpBtn" type="button" class="btn btn-outline btn-full">
+                                <i class="fas fa-check-double"></i> Verifikasi OTP
+                            </button>
+                        </div>
+                    </div>
 
                     <div class="api-meta-box">
                         <div class="api-meta-row">
-                            <span><strong>Endpoint Kirim OTP:</strong> <code>https://api.sitenexs.com/otp/send</code></span>
+                            <span><strong>Kirim OTP:</strong> <code>https://api.sitenexs.com/otp/send</code></span>
                             <span><strong>Verifikasi:</strong> <code>https://api.sitenexs.com/otp/verify</code></span>
                         </div>
                         <div class="api-meta-row">
@@ -1038,12 +1195,13 @@
                     </div>
                 </div>
 
+                <!-- PANEL 3: AUTO-REPLY -->
                 <div id="panel-autoreply" class="card panel">
                     <div class="card-head">
-                        <h3>Auto-Reply Cerdas (AI Kustom)</h3>
+                        <h3><i class="fas fa-robot"></i> Auto-Reply Cerdas (AI Kustom)</h3>
                         <span class="tag-pill" id="aiKeyBadge">AI Key</span>
                     </div>
-                    <p class="hint">Atur <strong>API Endpoint</strong>, <strong>API Key</strong>, dan <strong>Model AI</strong> secara kustom (bisa disimpan ke <code>localStorage</code> browser agar mudah dipilih kembali).</p>
+                    <p class="hint">Atur <strong>API Endpoint</strong>, <strong>API Key</strong>, dan <strong>Model AI</strong> secara kustom (tersimpan di <code>localStorage</code> browser).</p>
 
                     <label for="aiBaseUrlInput">Endpoint API Chat Completions (Kustom)</label>
                     <input id="aiBaseUrlInput" type="text" list="aiBaseUrlSuggestions" placeholder="https://api.openai.com/v1/chat/completions" />
@@ -1051,21 +1209,23 @@
 
                     <div class="btn-row">
                         <button id="saveBaseUrlBtn" type="button" class="btn btn-outline btn-small">
-                            <i class="fas fa-plus"></i> Simpan Endpoint ke Pilihan
+                            <i class="fas fa-plus"></i> Simpan Endpoint
                         </button>
                         <button id="deleteBaseUrlBtn" type="button" class="btn btn-danger-soft btn-small">
-                            <i class="fas fa-trash"></i> Hapus Endpoint Kustom
+                            <i class="fas fa-trash"></i> Hapus Endpoint
                         </button>
                     </div>
 
+                    <hr class="section-divider">
+
                     <div class="grid-2">
                         <div>
-                            <label for="aiApiKeyInput">API Key AI (Kustom)</label>
+                            <label for="aiApiKeyInput" style="margin-top:0;">API Key AI (Kustom)</label>
                             <input id="aiApiKeyInput" type="password" list="savedApiKeysDatalist" placeholder="Masukkan API key kustom" autocomplete="off" />
                             <datalist id="savedApiKeysDatalist"></datalist>
                         </div>
                         <div>
-                            <label for="aiApiKeyLabel">Label API Key (Opsional)</label>
+                            <label for="aiApiKeyLabel" style="margin-top:0;">Label API Key (Opsional)</label>
                             <input id="aiApiKeyLabel" type="text" placeholder="contoh: Key Utama" />
                         </div>
                     </div>
@@ -1075,23 +1235,25 @@
                             <i class="fas fa-eye"></i> Tampilkan Key
                         </button>
                         <button id="saveApiKeyBtn" type="button" class="btn btn-outline btn-small">
-                            <i class="fas fa-bookmark"></i> Simpan Key ke localStorage
+                            <i class="fas fa-bookmark"></i> Simpan Key
                         </button>
                         <button id="deleteApiKeyBtn" type="button" class="btn btn-danger-soft btn-small">
-                            <i class="fas fa-trash"></i> Hapus Key Ini
+                            <i class="fas fa-trash"></i> Hapus Key
                         </button>
                     </div>
 
+                    <hr class="section-divider">
+
                     <div class="grid-2">
                         <div>
-                            <label for="aiAutoReplyToggle">Status Auto-Reply AI</label>
+                            <label for="aiAutoReplyToggle" style="margin-top:0;">Status Auto-Reply AI</label>
                             <select id="aiAutoReplyToggle">
                                 <option value="true" selected>Aktif — Balas Otomatis dengan AI</option>
                                 <option value="false">Nonaktif — Hanya Balas Keyword Persis</option>
                             </select>
                         </div>
                         <div>
-                            <label for="aiModelInput">Model AI (Input Bebas / Pilih Tersimpan)</label>
+                            <label for="aiModelInput" style="margin-top:0;">Model AI</label>
                             <input id="aiModelInput" type="text" list="aiModelSuggestions" placeholder="Ketik nama model kustom" />
                             <datalist id="aiModelSuggestions"></datalist>
                         </div>
@@ -1099,94 +1261,103 @@
 
                     <div class="btn-row">
                         <button id="saveModelBtn" type="button" class="btn btn-outline btn-small">
-                            <i class="fas fa-plus"></i> Simpan Model ke Pilihan
+                            <i class="fas fa-plus"></i> Simpan Model
                         </button>
                         <button id="deleteModelBtn" type="button" class="btn btn-danger-soft btn-small">
-                            <i class="fas fa-trash"></i> Hapus Model Kustom
+                            <i class="fas fa-trash"></i> Hapus Model
                         </button>
                     </div>
 
                     <label for="aiSystemPrompt">Instruksi / Peran AI</label>
                     <textarea id="aiSystemPrompt" placeholder="Instruksi perilaku AI saat membalas chat WhatsApp..."></textarea>
 
-                    <label for="replyKeyword">Kata Kunci / Topik Rujukan (Opsional)</label>
-                    <input id="replyKeyword" type="text" placeholder="contoh: info, harga, menu" />
+                    <div class="grid-2">
+                        <div>
+                            <label for="replyKeyword">Kata Kunci Rujukan (Opsional)</label>
+                            <input id="replyKeyword" type="text" placeholder="contoh: info, harga, menu" />
+                        </div>
+                        <div>
+                            <label for="replyText">Balasan Rujukan (Opsional)</label>
+                            <input id="replyText" type="text" placeholder="Tulis balasan saat keyword cocok..." />
+                        </div>
+                    </div>
 
-                    <label for="replyText">Informasi / Balasan Rujukan</label>
-                    <textarea id="replyText" placeholder="Tulis balasan otomatis saat keyword cocok atau info rujukan AI..."></textarea>
-
-                    <button id="saveReplyBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
+                    <button id="saveReplyBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.95rem;">
                         <i class="fas fa-floppy-disk"></i> Simpan Konfigurasi AI & Aturan
                     </button>
                     <div id="replyList"></div>
                 </div>
 
+                <!-- PANEL 4: BLAST & JADWAL -->
                 <div id="panel-blast" class="panel">
-                    <div class="card">
-                        <div class="card-head">
-                            <h3>WA Blast Berjeda</h3>
-                            <span class="tag-pill">Broadcast</span>
-                        </div>
-                        <p class="hint">Pisahkan nomor dengan baris baru atau koma (format <code>08xx xxxx xxxx</code>). Atur jeda agar pengiriman lebih terkendali.</p>
-
-                        <label for="blastNumbers">Daftar Nomor Tujuan</label>
-                        <textarea id="blastNumbers" placeholder="0812 3456 7890&#10;0856 7890 1234"></textarea>
-
-                        <div class="grid-2">
-                            <div>
-                                <label for="delayMin">Jeda Minimal (detik)</label>
-                                <input id="delayMin" type="number" value="3" min="1" max="120" />
+                    <div class="link-grid">
+                        <div class="card">
+                            <div class="card-head">
+                                <h3><i class="fas fa-bullhorn"></i> WA Blast Berjeda</h3>
+                                <span class="tag-pill">Broadcast</span>
                             </div>
-                            <div>
-                                <label for="delayMax">Jeda Maksimal (detik)</label>
-                                <input id="delayMax" type="number" value="7" min="1" max="120" />
+                            <p class="hint">Pisahkan nomor dengan baris baru atau koma (format <code>08xx xxxx xxxx</code>).</p>
+
+                            <label for="blastNumbers">Daftar Nomor Tujuan</label>
+                            <textarea id="blastNumbers" placeholder="0812 3456 7890&#10;0856 7890 1234"></textarea>
+
+                            <div class="grid-2">
+                                <div>
+                                    <label for="delayMin">Jeda Min (detik)</label>
+                                    <input id="delayMin" type="number" value="3" min="1" max="120" />
+                                </div>
+                                <div>
+                                    <label for="delayMax">Jeda Maks (detik)</label>
+                                    <input id="delayMax" type="number" value="7" min="1" max="120" />
+                                </div>
                             </div>
-                        </div>
 
-                        <label for="blastMessage">Isi Pesan Blast</label>
-                        <textarea id="blastMessage" placeholder="Tulis pesan blast..."></textarea>
+                            <label for="blastMessage">Isi Pesan Blast</label>
+                            <textarea id="blastMessage" placeholder="Tulis pesan blast..."></textarea>
 
-                        <button id="sendBlastBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
-                            <i class="fas fa-paper-plane"></i> Kirim Blast
-                        </button>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-head">
-                            <h3>Pesan Otomatis / Terjadwal</h3>
-                            <span class="tag-pill">Scheduler</span>
-                        </div>
-                        <p class="hint">Jadwalkan pesan sekali pada jam tertentu (<code>HH:MM</code>) atau berulang per interval menit.</p>
-
-                        <label for="schedPhone">Nomor Tujuan</label>
-                        <input id="schedPhone" type="text" placeholder="0812 3456 7890" />
-
-                        <div class="grid-2">
-                            <div>
-                                <label for="schedMode">Mode</label>
-                                <select id="schedMode">
-                                    <option value="once">Sekali (Jam HH:MM)</option>
-                                    <option value="interval">Berulang (Menit)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="schedValue">Nilai Jadwal</label>
-                                <input id="schedValue" type="text" placeholder="08:00 atau 60" />
-                            </div>
+                            <button id="sendBlastBtn" type="button" class="btn btn-primary btn-full" style="margin-top: auto; padding-top: 0.72rem;">
+                                <i class="fas fa-paper-plane"></i> Kirim Blast
+                            </button>
                         </div>
 
-                        <label for="schedMessage">Isi Pesan Terjadwal</label>
-                        <textarea id="schedMessage" placeholder="Pesan otomatis..."></textarea>
+                        <div class="card">
+                            <div class="card-head">
+                                <h3><i class="fas fa-clock"></i> Pesan Terjadwal</h3>
+                                <span class="tag-pill">Scheduler</span>
+                            </div>
+                            <p class="hint">Jadwalkan pesan sekali pada jam tertentu (<code>HH:MM</code>) atau berulang per interval menit.</p>
 
-                        <button id="createSchedBtn" type="button" class="btn btn-outline btn-full" style="margin-top: 0.9rem;">
-                            <i class="fas fa-clock"></i> Simpan Jadwal
-                        </button>
+                            <label for="schedPhone">Nomor Tujuan</label>
+                            <input id="schedPhone" type="text" placeholder="0812 3456 7890" />
+
+                            <div class="grid-2">
+                                <div>
+                                    <label for="schedMode">Mode</label>
+                                    <select id="schedMode">
+                                        <option value="once">Sekali (Jam HH:MM)</option>
+                                        <option value="interval">Berulang (Menit)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="schedValue">Nilai Jadwal</label>
+                                    <input id="schedValue" type="text" placeholder="08:00 atau 60" />
+                                </div>
+                            </div>
+
+                            <label for="schedMessage">Isi Pesan Terjadwal</label>
+                            <textarea id="schedMessage" placeholder="Pesan otomatis..."></textarea>
+
+                            <button id="createSchedBtn" type="button" class="btn btn-outline btn-full" style="margin-top: auto;">
+                                <i class="fas fa-calendar-check"></i> Simpan Jadwal
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="card">
+                <!-- LOG API -->
+                <div class="card log-card">
                     <div class="log-head">
-                        <h3>Log Respons API</h3>
+                        <h3><i class="fas fa-terminal"></i> Log Respons API</h3>
                         <button id="clearLogBtn" type="button" class="btn btn-outline btn-small">Bersihkan Log</button>
                     </div>
                     <div id="logBox">Siap. Konfigurasi backend sudah diatur otomatis.</div>
@@ -1256,10 +1427,13 @@
         const drawerConnLabel = document.getElementById('drawerConnLabel');
         const connectedStatusCard = document.getElementById('connectedStatusCard');
         const connectedDetailText = document.getElementById('connectedDetailText');
-        const qrCard = document.getElementById('qrCard');
-        const pairingCard = document.getElementById('pairingCard');
+        const linkMethodsGrid = document.getElementById('linkMethodsGrid');
         const qrCanvas = document.getElementById('qrCanvas');
+        const qrSpinner = document.getElementById('qrSpinner');
         const qrText = document.getElementById('qrText');
+        const refreshQrBtn = document.getElementById('refreshQrBtn');
+        const pairBtn = document.getElementById('pairBtn');
+        const pairingLoading = document.getElementById('pairingLoading');
         const pairingWrap = document.getElementById('pairingWrap');
         const pairingBox = document.getElementById('pairingBox');
         const copyHint = document.getElementById('copyHint');
@@ -1307,6 +1481,8 @@
         let pollTimer = null;
         let fastQrTimer = null;
         let isFetchingQr = false;
+        let isRequestingPairing = false;
+        let isSyncingStatus = false;
         let rules = [];
         let savedApiKeys = [];
         let selectedApiKeyId = '';
@@ -1753,7 +1929,18 @@
         attachPhoneFormatter(otpPhoneEl);
         attachPhoneFormatter(schedPhoneEl);
 
-        async function callApi(path, method = 'GET', body = null) {
+        // Fetch dengan timeout agar tidak menggantung
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function callApi(path, method = 'GET', body = null, timeoutMs = 15000) {
             const headers = {
                 'x-api-key': API_KEY,
                 'Authorization': `Bearer ${API_KEY}`
@@ -1761,11 +1948,11 @@
             if (body !== null) {
                 headers['Content-Type'] = 'application/json';
             }
-            const res = await fetch(`${BASE_URL}${path}`, {
+            const res = await fetchWithTimeout(`${BASE_URL}${path}`, {
                 method,
                 headers,
                 body: body !== null ? JSON.stringify(body) : undefined
-            });
+            }, timeoutMs);
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
                 throw new Error(data.message || data.error || `HTTP ${res.status}`);
@@ -1787,13 +1974,25 @@
             drawerConnLabel.textContent = label;
 
             connectedStatusCard.style.display = isConn ? 'block' : 'none';
-            qrCard.style.display = isConn ? 'none' : 'block';
-            pairingCard.style.display = isConn ? 'none' : 'block';
+            linkMethodsGrid.style.display = isConn ? 'none' : 'grid';
 
             if (isConn) {
                 connectedDetailText.textContent = userDetailText
                     ? `Terhubung • ${userDetailText}`
                     : 'Terhubung • Sesi WhatsApp aktif dan siap digunakan.';
+            }
+        }
+
+        function setPairingLoadingState(loading) {
+            isRequestingPairing = loading;
+            pairBtn.disabled = loading;
+            pairPhoneEl.disabled = loading;
+            pairingLoading.classList.toggle('active', loading);
+            if (loading) {
+                pairBtn.innerHTML = '<span class="spinner"></span> <span>Memuat Kode...</span>';
+                pairingWrap.style.display = 'none';
+            } else {
+                pairBtn.innerHTML = '<i class="fas fa-link"></i> <span>Minta Pairing Code</span>';
             }
         }
 
@@ -1810,7 +2009,7 @@
             lastRenderedCode = cleanCode;
             pairingWrap.style.display = 'block';
             pairingBox.textContent = cleanCode;
-            copyHint.textContent = 'Klik kode atau tombol salin untuk menyalin.';
+            copyHint.textContent = 'Klik kode atau tombol salin.';
 
             if (changed && notifyChange) {
                 logMsg('Pairing Code Baru', { pairingCode: cleanCode });
@@ -1832,20 +2031,21 @@
                     document.execCommand('copy');
                     document.body.removeChild(temp);
                 }
-                copyHint.textContent = `Kode "${code}" berhasil disalin.`;
+                copyHint.textContent = `Kode "${code}" disalin.`;
             } catch {
-                copyHint.textContent = 'Pilih dan salin kode secara manual.';
+                copyHint.textContent = 'Salin kode secara manual.';
             }
         }
 
         pairingBox.addEventListener('click', copyPairingCode);
         document.getElementById('copyPairBtn').addEventListener('click', copyPairingCode);
 
-        async function renderQr(qrInput, emptyMessage = 'Menunggu kode QR dari server...') {
+        async function renderQr(qrInput, emptyMessage = 'Menunggu kode QR dari server...', showSpinner = true) {
             const value = typeof qrInput === 'string' ? qrInput.trim() : '';
             if (!value) {
                 lastRenderedQr = '';
                 qrCanvas.style.display = 'none';
+                qrSpinner.style.display = showSpinner ? 'block' : 'none';
                 qrText.style.display = 'block';
                 qrText.textContent = emptyMessage;
                 return;
@@ -1854,7 +2054,13 @@
             if (value === lastRenderedQr) return;
             lastRenderedQr = value;
 
-            const drawDataUrl = (dataUrl) => {
+            const showCanvas = () => {
+                qrSpinner.style.display = 'none';
+                qrText.style.display = 'none';
+                qrCanvas.style.display = 'block';
+            };
+
+            if (value.startsWith('data:image/')) {
                 const img = new Image();
                 img.onload = () => {
                     const ctx = qrCanvas.getContext('2d');
@@ -1862,32 +2068,36 @@
                     qrCanvas.height = 200;
                     ctx.clearRect(0, 0, 200, 200);
                     ctx.drawImage(img, 0, 0, 200, 200);
+                    showCanvas();
                 };
-                img.src = dataUrl;
-                qrText.style.display = 'none';
-                qrCanvas.style.display = 'block';
-            };
-
-            if (value.startsWith('data:image/')) {
-                drawDataUrl(value);
+                img.src = value;
                 return;
             }
 
             const qrLib = typeof QRCode !== 'undefined' ? QRCode : window.QRCode;
             if (qrLib && typeof qrLib.toCanvas === 'function') {
-                qrText.style.display = 'none';
-                qrCanvas.style.display = 'block';
-                await qrLib.toCanvas(qrCanvas, value, { width: 200 });
+                await qrLib.toCanvas(qrCanvas, value, { width: 200, margin: 1 });
+                showCanvas();
                 return;
             }
 
             if (qrLib && typeof qrLib.toDataURL === 'function') {
-                const url = await qrLib.toDataURL(value, { width: 200 });
-                drawDataUrl(url);
+                const url = await qrLib.toDataURL(value, { width: 200, margin: 1 });
+                const img = new Image();
+                img.onload = () => {
+                    const ctx = qrCanvas.getContext('2d');
+                    qrCanvas.width = 200;
+                    qrCanvas.height = 200;
+                    ctx.clearRect(0, 0, 200, 200);
+                    ctx.drawImage(img, 0, 0, 200, 200);
+                    showCanvas();
+                };
+                img.src = url;
                 return;
             }
 
             qrCanvas.style.display = 'none';
+            qrSpinner.style.display = 'none';
             qrText.style.display = 'block';
             qrText.textContent = 'Pustaka QR belum siap. Muat ulang halaman.';
         }
@@ -1903,13 +2113,13 @@
             if (isFetchingQr || lastConnectedState === true) return;
             isFetchingQr = true;
             try {
-                const res = await fetch(`${BASE_URL}/qr`, {
+                const res = await fetchWithTimeout(`${BASE_URL}/qr`, {
                     method: 'GET',
                     headers: {
                         'x-api-key': API_KEY,
                         'Authorization': `Bearer ${API_KEY}`
                     }
-                });
+                }, 8000);
                 const qrData = await res.json().catch(() => ({}));
                 if (!res.ok && res.status !== 202) {
                     throw new Error(qrData.message || qrData.error || `HTTP ${res.status}`);
@@ -1918,13 +2128,13 @@
                 if (qrData.connected) {
                     stopFastQrRetry();
                     setConnectedState(true, 'Terhubung');
-                    await renderQr(null, 'Terhubung');
+                    await renderQr(null, 'Terhubung', false);
                     return;
                 }
 
                 const qrValue = qrData.qr || qrData.qrDataUrl || '';
                 const prevQr = lastRenderedQr;
-                await renderQr(qrValue, qrData.message || 'Menyiapkan kode QR...');
+                await renderQr(qrValue, qrData.message || 'Menyiapkan kode QR...', !qrValue);
 
                 if (verboseLog || (qrValue && qrValue !== prevQr)) {
                     logMsg(prevQr && qrValue !== prevQr ? 'QR Berganti Otomatis' : 'QR Dimuat', qrData);
@@ -1934,13 +2144,19 @@
                     stopFastQrRetry();
                     fastQrTimer = setTimeout(() => {
                         fetchAndRenderQr({ verboseLog: false, retryIfPending: true });
-                    }, 1200);
+                    }, 800);
                 } else {
                     stopFastQrRetry();
                 }
             } catch (err) {
                 if (verboseLog) {
-                    logMsg('Error QR', err.message);
+                    logMsg('Error QR', err.name === 'AbortError' ? 'Timeout memuat QR, mencoba lagi...' : err.message);
+                }
+                if (!lastRenderedQr && retryIfPending && pollTimer) {
+                    stopFastQrRetry();
+                    fastQrTimer = setTimeout(() => {
+                        fetchAndRenderQr({ verboseLog: false, retryIfPending: true });
+                    }, 1200);
                 }
             } finally {
                 isFetchingQr = false;
@@ -1948,8 +2164,10 @@
         }
 
         async function syncStatusAndCodes({ forceQrFetch = false, verboseLog = false } = {}) {
+            if (isSyncingStatus) return;
+            isSyncingStatus = true;
             try {
-                const statusData = await callApi('/status');
+                const statusData = await callApi('/status', 'GET', null, 8000);
                 const activeLocalKey = getActiveAiApiKey();
                 if (activeLocalKey) {
                     updateAiKeyBadge(true);
@@ -1972,14 +2190,14 @@
                 const statusCode = statusData.pairingCode || statusData.code || '';
                 if (statusCode && statusCode !== lastRenderedCode) {
                     setPairingCodeDisplay(statusCode, { notifyChange: true });
-                } else if (!statusCode && !isConn && lastRenderedCode) {
+                } else if (!statusCode && !isConn && lastRenderedCode && !isRequestingPairing) {
                     setPairingCodeDisplay('');
                 }
 
                 if (isConn) {
                     stopFastQrRetry();
                     setPairingCodeDisplay('');
-                    await renderQr(null, 'Terhubung');
+                    await renderQr(null, 'Terhubung', false);
                     if (lastConnectedState !== true || verboseLog) {
                         logMsg('Status WA Terhubung', statusData);
                     }
@@ -1999,17 +2217,20 @@
                 if (verboseLog) {
                     logMsg('Error Status/QR', err.message);
                 }
+            } finally {
+                isSyncingStatus = false;
             }
         }
 
         function startAutoSync() {
             if (pollTimer) clearInterval(pollTimer);
+            // Jalankan status & QR secara paralel agar QR langsung muncul lebih cepat
             syncStatusAndCodes({ forceQrFetch: true, verboseLog: false });
             fetchAndRenderQr({ verboseLog: false, retryIfPending: true });
             pollTimer = setInterval(() => {
                 syncStatusAndCodes({ forceQrFetch: false, verboseLog: false });
-            }, 2000);
-            document.getElementById('autoPollBtn').textContent = 'Auto-Sinkron: ON (2d)';
+            }, 2500);
+            document.getElementById('autoPollBtn').innerHTML = '<i class="fas fa-sync-alt"></i> Auto-Sinkron: ON';
         }
 
         function stopAutoSync() {
@@ -2018,12 +2239,20 @@
                 clearInterval(pollTimer);
                 pollTimer = null;
             }
-            document.getElementById('autoPollBtn').textContent = 'Auto-Sinkron: OFF';
+            document.getElementById('autoPollBtn').innerHTML = '<i class="fas fa-pause"></i> Auto-Sinkron: OFF';
         }
 
         document.getElementById('autoPollBtn').addEventListener('click', () => {
             if (pollTimer) stopAutoSync();
             else startAutoSync();
+        });
+
+        refreshQrBtn.addEventListener('click', async () => {
+            refreshQrBtn.disabled = true;
+            lastRenderedQr = '';
+            await renderQr(null, 'Memuat ulang kode QR...', true);
+            await fetchAndRenderQr({ verboseLog: true, retryIfPending: true });
+            refreshQrBtn.disabled = false;
         });
 
         async function handleLogoutSession() {
@@ -2032,7 +2261,7 @@
                 lastConnectedState = false;
                 setConnectedState(false, 'Belum terhubung');
                 setPairingCodeDisplay('');
-                await renderQr(null, 'Sesi di-logout. Menyiapkan QR baru...');
+                await renderQr(null, 'Sesi di-logout. Menyiapkan QR baru...', true);
                 logMsg('Logout Sesi', data);
                 if (pollTimer) {
                     fetchAndRenderQr({ verboseLog: false, retryIfPending: true });
@@ -2049,13 +2278,15 @@
             if (mobileSidebar.classList.contains('active')) toggleSidebar();
         });
 
-        document.getElementById('pairBtn').addEventListener('click', async () => {
+        pairBtn.addEventListener('click', async () => {
+            if (isRequestingPairing) return;
             const phone = toApiPhone(pairPhoneEl.value);
             if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA (08xx xxxx xxxx) untuk pairing code.');
             saveToLocalStorage();
             setPairingCodeDisplay('');
+            setPairingLoadingState(true);
             try {
-                const data = await callApi('/pairing-code', 'POST', { phone });
+                const data = await callApi('/pairing-code', 'POST', { phone }, 25000);
                 const code = data.pairingCode || data.code || '';
                 if (code) {
                     setPairingCodeDisplay(code, { notifyChange: false });
@@ -2063,7 +2294,9 @@
                 logMsg('Pairing Code', data);
             } catch (err) {
                 setPairingCodeDisplay('');
-                logMsg('Error Pairing Code', err.message);
+                logMsg('Error Pairing Code', err.name === 'AbortError' ? 'Permintaan timeout, silakan coba lagi.' : err.message);
+            } finally {
+                setPairingLoadingState(false);
             }
         });
 
@@ -2280,7 +2513,7 @@
         renderModelSuggestions();
         loadFromLocalStorage();
         setConnectedState(false, 'Belum terhubung');
-        renderQr(null, 'Memuat QR otomatis...');
+        renderQr(null, 'Menyiapkan kode QR...', true);
         updateOtpCurlPreview();
         loadAutoReplyConfig();
         startAutoSync();
