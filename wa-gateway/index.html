@@ -17,7 +17,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+    <script>
+        function loadFallbackQrLib() {
+            if (window.QRCode) return;
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.1/qrcode.min.js';
+            document.head.appendChild(s);
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" onerror="loadFallbackQrLib()"></script>
 
     <style>
         :root {
@@ -177,7 +185,6 @@
             white-space: nowrap;
         }
 
-        /* Spinner & Loading States */
         .spinner {
             width: 16px;
             height: 16px;
@@ -1050,7 +1057,6 @@
             </aside>
 
             <section>
-                <!-- PANEL 1: TAUTKAN WA -->
                 <div id="panel-tautkan" class="panel active">
                     <div id="connectedStatusCard" class="card" style="display: none;">
                         <div class="card-head">
@@ -1069,7 +1075,6 @@
                     </div>
 
                     <div id="linkMethodsGrid" class="link-grid">
-                        <!-- KARTU QR -->
                         <div id="qrCard" class="card">
                             <div class="card-head">
                                 <h3><i class="fas fa-qrcode"></i> Kode QR WhatsApp</h3>
@@ -1091,7 +1096,6 @@
                             </div>
                         </div>
 
-                        <!-- KARTU PAIRING CODE -->
                         <div id="pairingCard" class="card">
                             <div class="card-head">
                                 <h3><i class="fas fa-mobile-screen-button"></i> Tautkan via Nomor HP</h3>
@@ -1128,7 +1132,6 @@
                     </div>
                 </div>
 
-                <!-- PANEL 2: OTP API -->
                 <div id="panel-otp" class="card panel">
                     <div class="card-head">
                         <h3><i class="fas fa-shield-halved"></i> Kirim & Verifikasi Kode OTP</h3>
@@ -1195,7 +1198,6 @@
                     </div>
                 </div>
 
-                <!-- PANEL 3: AUTO-REPLY -->
                 <div id="panel-autoreply" class="card panel">
                     <div class="card-head">
                         <h3><i class="fas fa-robot"></i> Auto-Reply Cerdas (AI Kustom)</h3>
@@ -1288,7 +1290,6 @@
                     <div id="replyList"></div>
                 </div>
 
-                <!-- PANEL 4: BLAST & JADWAL -->
                 <div id="panel-blast" class="panel">
                     <div class="link-grid">
                         <div class="card">
@@ -1354,7 +1355,6 @@
                     </div>
                 </div>
 
-                <!-- LOG API -->
                 <div class="card log-card">
                     <div class="log-head">
                         <h3><i class="fas fa-terminal"></i> Log Respons API</h3>
@@ -1929,7 +1929,6 @@
         attachPhoneFormatter(otpPhoneEl);
         attachPhoneFormatter(schedPhoneEl);
 
-        // Fetch dengan timeout agar tidak menggantung
         async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -2052,16 +2051,17 @@
             }
 
             if (value === lastRenderedQr) return;
-            lastRenderedQr = value;
 
             const showCanvas = () => {
+                lastRenderedQr = value;
                 qrSpinner.style.display = 'none';
                 qrText.style.display = 'none';
                 qrCanvas.style.display = 'block';
             };
 
-            if (value.startsWith('data:image/')) {
+            const drawDataUrl = (dataUrl) => {
                 const img = new Image();
+                img.crossOrigin = 'anonymous';
                 img.onload = () => {
                     const ctx = qrCanvas.getContext('2d');
                     qrCanvas.width = 200;
@@ -2070,11 +2070,30 @@
                     ctx.drawImage(img, 0, 0, 200, 200);
                     showCanvas();
                 };
-                img.src = value;
+                img.onerror = () => {
+                    qrCanvas.style.display = 'none';
+                    qrSpinner.style.display = 'none';
+                    qrText.style.display = 'block';
+                    qrText.textContent = 'Gagal menampilkan gambar QR.';
+                };
+                img.src = dataUrl;
+            };
+
+            if (value.startsWith('data:image/')) {
+                drawDataUrl(value);
                 return;
             }
 
-            const qrLib = typeof QRCode !== 'undefined' ? QRCode : window.QRCode;
+            let qrLib = typeof QRCode !== 'undefined' ? QRCode : window.QRCode;
+            if (!qrLib) {
+                loadFallbackQrLib();
+                for (let i = 0; i < 8; i++) {
+                    await new Promise((r) => setTimeout(r, 200));
+                    qrLib = typeof QRCode !== 'undefined' ? QRCode : window.QRCode;
+                    if (qrLib) break;
+                }
+            }
+
             if (qrLib && typeof qrLib.toCanvas === 'function') {
                 await qrLib.toCanvas(qrCanvas, value, { width: 200, margin: 1 });
                 showCanvas();
@@ -2083,23 +2102,12 @@
 
             if (qrLib && typeof qrLib.toDataURL === 'function') {
                 const url = await qrLib.toDataURL(value, { width: 200, margin: 1 });
-                const img = new Image();
-                img.onload = () => {
-                    const ctx = qrCanvas.getContext('2d');
-                    qrCanvas.width = 200;
-                    qrCanvas.height = 200;
-                    ctx.clearRect(0, 0, 200, 200);
-                    ctx.drawImage(img, 0, 0, 200, 200);
-                    showCanvas();
-                };
-                img.src = url;
+                drawDataUrl(url);
                 return;
             }
 
-            qrCanvas.style.display = 'none';
-            qrSpinner.style.display = 'none';
-            qrText.style.display = 'block';
-            qrText.textContent = 'Pustaka QR belum siap. Muat ulang halaman.';
+            const fallbackUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(value)}`;
+            drawDataUrl(fallbackUrl);
         }
 
         function stopFastQrRetry() {
@@ -2224,7 +2232,6 @@
 
         function startAutoSync() {
             if (pollTimer) clearInterval(pollTimer);
-            // Jalankan status & QR secara paralel agar QR langsung muncul lebih cepat
             syncStatusAndCodes({ forceQrFetch: true, verboseLog: false });
             fetchAndRenderQr({ verboseLog: false, retryIfPending: true });
             pollTimer = setInterval(() => {
