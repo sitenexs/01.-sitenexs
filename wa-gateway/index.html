@@ -7,14 +7,15 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #080d1a;
-      --surface: #0f172a;
-      --surface-2: #162038;
-      --surface-3: #1d2a48;
-      --border: #253459;
+      --bg: #070c18;
+      --surface: #0e1628;
+      --surface-2: #142038;
+      --surface-3: #1b2a48;
+      --border: #24355a;
       --text: #eef3ff;
       --muted: #93a4ca;
       --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
       --blue-glow: rgba(56, 189, 248, 0.65);
       --danger: #fb7185;
       --radius: 14px;
@@ -26,8 +27,8 @@
       margin: 0;
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background:
-        radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.14), transparent 45%),
-        radial-gradient(circle at 10% 100%, rgba(37, 99, 235, 0.12), transparent 45%),
+        radial-gradient(circle at 88% 0%, rgba(56, 189, 248, 0.14), transparent 44%),
+        radial-gradient(circle at 12% 100%, rgba(37, 99, 235, 0.12), transparent 44%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -36,7 +37,7 @@
 
     .topbar {
       border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(14, 22, 40, 0.88);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
@@ -44,9 +45,9 @@
     }
 
     .topbar-inner {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 14px 18px;
+      padding: 13px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -61,12 +62,11 @@
     }
 
     .blue-lamp {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: #1e293b;
       border: 1px solid #334155;
-      box-shadow: none;
       transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
       flex-shrink: 0;
     }
@@ -80,15 +80,22 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       font-weight: 700;
       letter-spacing: 0.2px;
     }
 
     .brand span {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .status-pill {
@@ -97,26 +104,34 @@
       gap: 8px;
       padding: 7px 13px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       background: rgba(251, 113, 133, 0.12);
       color: var(--danger);
       border: 1px solid rgba(251, 113, 133, 0.32);
       transition: all 0.25s ease;
+      max-width: 100%;
     }
 
     .status-pill.connected {
-      background: rgba(56, 189, 248, 0.14);
+      background: var(--blue-soft);
       color: #7dd3fc;
       border-color: rgba(56, 189, 248, 0.45);
     }
 
+    .status-pill #connLabel {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 260px;
+    }
+
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 22px auto;
       padding: 0 18px 48px;
       display: grid;
-      grid-template-columns: 250px minmax(0, 1fr);
+      grid-template-columns: 248px minmax(0, 1fr);
       gap: 20px;
       align-items: start;
     }
@@ -126,7 +141,7 @@
       flex-direction: column;
       gap: 8px;
       position: sticky;
-      top: 76px;
+      top: 74px;
     }
 
     .nav-btn {
@@ -138,7 +153,7 @@
       background: var(--surface);
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       cursor: pointer;
       transition: all 0.18s ease;
     }
@@ -170,7 +185,15 @@
       border-radius: var(--radius);
       padding: 20px;
       margin-bottom: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
     }
 
     .card h3 {
@@ -178,9 +201,20 @@
       font-size: 1.02rem;
     }
 
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
     .hint {
       margin: 0 0 14px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
@@ -188,13 +222,13 @@
       background: var(--surface-2);
       padding: 2px 6px;
       border-radius: 6px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: #bae6fd;
     }
 
     label {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--muted);
       margin-top: 11px;
       margin-bottom: 5px;
@@ -208,7 +242,7 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       font-family: inherit;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
@@ -239,7 +273,7 @@
       background: var(--blue);
       color: #051120;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       cursor: pointer;
       transition: transform 0.1s ease, filter 0.15s ease;
     }
@@ -258,11 +292,22 @@
       background: var(--surface-3);
     }
 
+    .btn.danger-outline {
+      background: rgba(251, 113, 133, 0.08);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.32);
+      font-weight: 600;
+    }
+
+    .btn.danger-outline:hover {
+      background: rgba(251, 113, 133, 0.16);
+    }
+
     .btn.small {
       width: auto;
       margin-top: 0;
-      padding: 7px 12px;
-      font-size: 0.8rem;
+      padding: 6px 11px;
+      font-size: 0.78rem;
     }
 
     .qr-area {
@@ -368,6 +413,9 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      .status-pill #connLabel {
+        max-width: 170px;
+      }
     }
 
     @media (max-width: 520px) {
@@ -384,15 +432,18 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div id="headerBlueLamp" class="blue-lamp" title="Lampu indikator koneksi WA"></div>
+        <div id="headerBlueLamp" class="blue-lamp" title="Indikator koneksi WA"></div>
         <div>
-          <h1>WA Gateway & Automation</h1>
-          <span>Tautkan WA, OTP, Auto-Reply & Blast</span>
+          <h1>WA Gateway Console</h1>
+          <span>One-Gate WhatsApp, OTP, Auto-Reply & Blast</span>
         </div>
       </div>
-      <div id="connBadge" class="status-pill">
-        <span id="pillBlueLamp" class="blue-lamp"></span>
-        <span id="connLabel">Belum terhubung</span>
+      <div class="topbar-actions">
+        <div id="connBadge" class="status-pill">
+          <span id="pillBlueLamp" class="blue-lamp"></span>
+          <span id="connLabel">Belum terhubung</span>
+        </div>
+        <button id="logoutBtn" type="button" class="btn small danger-outline">Logout Sesi</button>
       </div>
     </div>
   </header>
@@ -408,7 +459,10 @@
     <section>
       <div id="panel-tautkan" class="panel active">
         <div class="card">
-          <h3>Kode QR WhatsApp</h3>
+          <div class="card-head">
+            <h3>Kode QR WhatsApp</h3>
+            <span class="tag">Otomatis</span>
+          </div>
           <p class="hint">QR dimuat dan diperbarui otomatis tanpa perlu diminta manual.</p>
           <div class="qr-area">
             <canvas id="qrCanvas"></canvas>
@@ -418,7 +472,10 @@
         </div>
 
         <div class="card">
-          <h3>Tautkan WhatsApp via Nomor HP (Pairing Code)</h3>
+          <div class="card-head">
+            <h3>Tautkan via Nomor HP</h3>
+            <span class="tag">Pairing Code</span>
+          </div>
           <p class="hint">Masukkan nomor internasional tanpa tanda <code>+</code> (contoh: <code>6281234567890</code>).</p>
           <label for="pairPhone">Nomor WhatsApp</label>
           <input id="pairPhone" type="text" placeholder="6281234567890" />
@@ -435,15 +492,21 @@
       </div>
 
       <div id="panel-otp" class="card panel">
-        <h3>Kirim & Verifikasi Kode OTP</h3>
-        <p class="hint">Uji endpoint OTP dari web atau panggil langsung dari aplikasi/skrip lain memakai <code>x-api-key</code>.</p>
+        <div class="card-head">
+          <h3>Kirim & Verifikasi Kode OTP</h3>
+          <span class="tag">Web / API</span>
+        </div>
+        <p class="hint">Kosongkan <strong>Kode OTP Kustom</strong> bila ingin digenerate otomatis, atau isi kode dari web asal agar dikirim persis seperti kode tersebut.</p>
 
         <label for="otpPhone">Nomor WA Tujuan</label>
         <input id="otpPhone" type="text" placeholder="081234567890" />
 
+        <label for="otpCustomCode">Kode OTP Kustom / Dari Web Asal (Opsional)</label>
+        <input id="otpCustomCode" type="text" placeholder="Kosongkan untuk acak, atau isi misal: 839201" />
+
         <div class="grid-2">
           <div>
-            <label for="otpLength">Panjang Digit</label>
+            <label for="otpLength">Panjang Digit (Jika Acak)</label>
             <select id="otpLength">
               <option value="4">4 Digit</option>
               <option value="6" selected>6 Digit</option>
@@ -459,14 +522,17 @@
         <button id="sendOtpBtn" type="button" class="btn">Kirim OTP</button>
 
         <label for="otpCode">Kode OTP untuk Verifikasi</label>
-        <input id="otpCode" type="text" placeholder="Contoh: 482910" />
+        <input id="otpCode" type="text" placeholder="Masukkan kode OTP" />
         <button id="verifyOtpBtn" type="button" class="btn secondary">Verifikasi OTP</button>
 
         <div id="otpCurlBox" class="code-snippet"></div>
       </div>
 
       <div id="panel-autoreply" class="card panel">
-        <h3>Aturan Balas Otomatis (Auto-Reply)</h3>
+        <div class="card-head">
+          <h3>Aturan Balas Otomatis</h3>
+          <span class="tag">Auto-Reply</span>
+        </div>
         <p class="hint">Atur pasangan kata kunci dan balasan otomatis yang dikirim ke server.</p>
 
         <label for="replyKeyword">Kata Kunci (Keyword)</label>
@@ -481,7 +547,10 @@
 
       <div id="panel-blast" class="panel">
         <div class="card">
-          <h3>WA Blast Berjeda</h3>
+          <div class="card-head">
+            <h3>WA Blast Berjeda</h3>
+            <span class="tag">Broadcast</span>
+          </div>
           <p class="hint">Pisahkan nomor dengan baris baru atau koma. Atur jeda agar pengiriman lebih terkendali.</p>
 
           <label for="blastNumbers">Daftar Nomor Tujuan</label>
@@ -505,7 +574,10 @@
         </div>
 
         <div class="card">
-          <h3>Kirim Pesan Otomatis / Terjadwal</h3>
+          <div class="card-head">
+            <h3>Pesan Otomatis / Terjadwal</h3>
+            <span class="tag">Scheduler</span>
+          </div>
           <p class="hint">Jadwalkan pesan sekali pada jam tertentu (<code>HH:MM</code>) atau berulang per interval menit.</p>
 
           <label for="schedPhone">Nomor Tujuan</label>
@@ -575,21 +647,26 @@
 
     function updateOtpCurlPreview() {
       const phone = document.getElementById('otpPhone').value.trim() || '081234567890';
+      const customCode = document.getElementById('otpCustomCode').value.trim();
       const length = Number(document.getElementById('otpLength').value) || 6;
       const expiryMinutes = Number(document.getElementById('otpExpiry').value) || 5;
+
+      const payload = customCode
+        ? `{"phone":"${phone}","code":"${customCode}","expiryMinutes":${expiryMinutes}}`
+        : `{"phone":"${phone}","length":${length},"expiryMinutes":${expiryMinutes}}`;
 
       otpCurlBox.textContent =
 `curl -X POST "${BASE_URL}/otp/send" \\
   -H "Content-Type: application/json" \\
   -H "x-api-key: ${API_KEY}" \\
-  -d '{"phone":"${phone}","length":${length},"expiryMinutes":${expiryMinutes}}'`;
+  -d '${payload}'`;
     }
 
     document.getElementById('clearLogBtn').addEventListener('click', () => {
       logBox.textContent = 'Log dibersihkan.';
     });
 
-    ['otpPhone', 'otpLength', 'otpExpiry'].forEach((id) => {
+    ['otpPhone', 'otpCustomCode', 'otpLength', 'otpExpiry'].forEach((id) => {
       document.getElementById(id).addEventListener('input', updateOtpCurlPreview);
       document.getElementById(id).addEventListener('change', updateOtpCurlPreview);
     });
@@ -851,6 +928,21 @@
       else startAutoSync();
     });
 
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try {
+        const data = await callApi('/logout', 'POST');
+        setConnectedState(false, 'Belum terhubung');
+        setPairingCodeDisplay('');
+        await renderQr(null, 'Sesi di-logout. Menyiapkan QR baru...');
+        logMsg('Logout Sesi', data);
+        if (pollTimer) {
+          fetchAndRenderQr({ verboseLog: false, retryIfPending: true });
+        }
+      } catch (err) {
+        logMsg('Error Logout', err.message);
+      }
+    });
+
     document.getElementById('pairBtn').addEventListener('click', async () => {
       const phone = document.getElementById('pairPhone').value.trim();
       if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA untuk pairing code.');
@@ -870,11 +962,18 @@
 
     document.getElementById('sendOtpBtn').addEventListener('click', async () => {
       const phone = document.getElementById('otpPhone').value.trim();
+      const customCode = document.getElementById('otpCustomCode').value.trim();
       const length = Number(document.getElementById('otpLength').value);
       const expiryMinutes = Number(document.getElementById('otpExpiry').value);
       if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA tujuan OTP.');
       try {
-        const data = await callApi('/otp/send', 'POST', { phone, length, expiryMinutes });
+        const payload = customCode
+          ? { phone, code: customCode, expiryMinutes }
+          : { phone, length, expiryMinutes };
+        const data = await callApi('/otp/send', 'POST', payload);
+        if (customCode && !document.getElementById('otpCode').value.trim()) {
+          document.getElementById('otpCode').value = customCode;
+        }
         logMsg('Kirim OTP', data);
       } catch (err) {
         logMsg('Error Kirim OTP', err.message);
