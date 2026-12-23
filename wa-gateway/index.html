@@ -24,7 +24,7 @@
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
             --primary-light: #eff6ff;
-            --primary-glow: rgba(37, 99, 235, 0.15);
+            --primary-glow: rgba(37, 99, 235, 0.14);
             --accent: #10b981;
 
             --bg-body: #f8fafc;
@@ -36,13 +36,13 @@
             --text-muted: #64748b;
 
             --border-subtle: #e2e8f0;
-            --shadow-card: 0 10px 30px -5px rgba(15, 23, 42, 0.05), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
-            --shadow-btn: 0 4px 14px rgba(37, 99, 235, 0.3);
+            --shadow-card: 0 10px 28px -6px rgba(15, 23, 42, 0.06), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
+            --shadow-btn: 0 4px 14px rgba(37, 99, 235, 0.28);
 
             --radius-md: 0.75rem;
-            --radius-lg: 1.25rem;
+            --radius-lg: 1.15rem;
 
-            --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         * {
@@ -55,7 +55,7 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-body);
             color: var(--text-main);
-            line-height: 1.6;
+            line-height: 1.55;
             overflow-x: hidden;
         }
 
@@ -70,9 +70,9 @@
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1180px;
             margin: 0 auto;
-            padding: 0 1.5rem;
+            padding: 0 1.25rem;
         }
 
         /* Header / Navbar */
@@ -81,58 +81,61 @@
             top: 0;
             left: 0;
             width: 100%;
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+            border-bottom: 1px solid var(--border-subtle);
             z-index: 1000;
-            transition: var(--transition);
         }
 
         .nav-container {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            height: 76px;
-            gap: 1rem;
+            height: 68px;
+            gap: 0.75rem;
         }
 
         .logo {
             display: inline-flex;
             align-items: center;
-            gap: 0.65rem;
+            gap: 0.6rem;
             font-weight: 800;
-            font-size: 1.2rem;
+            font-size: 1.12rem;
+            min-width: 0;
         }
 
         .logo-img {
-            height: 38px;
-            width: 38px;
+            height: 34px;
+            width: 34px;
             border-radius: 50%;
             object-fit: cover;
-            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.18);
+            flex-shrink: 0;
         }
 
         .logo-text {
-            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%);
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #3b82f6 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             letter-spacing: -0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .nav-actions {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            flex-wrap: wrap;
+            gap: 0.65rem;
         }
 
         .status-lamp {
-            width: 10px;
-            height: 10px;
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
             background-color: #ef4444;
-            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
             transition: var(--transition);
             flex-shrink: 0;
         }
@@ -145,16 +148,16 @@
         .status-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.55rem;
-            padding: 0.5rem 0.95rem;
-            border-radius: 50px;
-            font-size: 0.82rem;
+            gap: 0.5rem;
+            padding: 0.45rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
             font-weight: 700;
             background-color: #fef2f2;
             color: #dc2626;
             border: 1px solid #fecaca;
             transition: var(--transition);
-            max-width: 280px;
+            max-width: 260px;
         }
 
         .status-pill.connected {
@@ -163,7 +166,8 @@
             border-color: rgba(37, 99, 235, 0.28);
         }
 
-        .status-pill #connLabel {
+        .status-pill #connLabel,
+        .status-pill #heroConnLabel {
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -174,9 +178,9 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
-            padding: 0.72rem 1.3rem;
-            font-size: 0.875rem;
+            gap: 0.45rem;
+            padding: 0.7rem 1.2rem;
+            font-size: 0.86rem;
             font-weight: 700;
             border-radius: var(--radius-md);
             transition: var(--transition);
@@ -195,7 +199,6 @@
             border-color: var(--primary);
             color: var(--primary);
             background-color: var(--primary-light);
-            transform: translateY(-2px);
         }
 
         .btn-primary {
@@ -206,8 +209,7 @@
 
         .btn-primary:hover {
             background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+            transform: translateY(-1px);
         }
 
         .btn-danger-soft {
@@ -222,9 +224,9 @@
         }
 
         .btn-small {
-            padding: 0.45rem 0.85rem;
-            font-size: 0.78rem;
-            border-radius: 0.6rem;
+            padding: 0.42rem 0.78rem;
+            font-size: 0.76rem;
+            border-radius: 0.55rem;
         }
 
         .btn-full {
@@ -234,26 +236,28 @@
         /* Hamburger & Mobile Sidebar */
         .hamburger {
             display: none;
-            background: none;
-            border: none;
-            font-size: 1.35rem;
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.6rem;
+            width: 38px;
+            height: 38px;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
             color: var(--text-main);
             cursor: pointer;
-            z-index: 1002;
+            flex-shrink: 0;
         }
 
         .sidebar-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(6px);
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(5px);
             opacity: 0;
             visibility: hidden;
             transition: var(--transition);
-            z-index: 1000;
+            z-index: 1001;
         }
 
         .sidebar-overlay.active {
@@ -266,14 +270,15 @@
             top: 0;
             right: -320px;
             width: 300px;
+            max-width: 88vw;
             height: 100%;
             background: var(--bg-card);
-            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
+            box-shadow: -10px 0 30px rgba(15, 23, 42, 0.14);
+            z-index: 1002;
             display: flex;
             flex-direction: column;
-            transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-            padding: 2rem 1.5rem;
+            transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem 1.25rem;
             overflow-y: auto;
         }
 
@@ -285,90 +290,110 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 1.75rem;
-            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.9rem;
             border-bottom: 1px solid var(--border-subtle);
         }
 
         .sidebar-close {
-            background: none;
-            border: none;
-            font-size: 1.25rem;
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.55rem;
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             color: var(--text-muted);
             cursor: pointer;
+        }
+
+        .sidebar-status-box {
+            background: var(--bg-body);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 0.85rem;
+            margin-bottom: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 700;
         }
 
         .sidebar-menu {
             display: flex;
             flex-direction: column;
-            gap: 0.85rem;
+            gap: 0.45rem;
             margin-bottom: auto;
         }
 
         .sidebar-link {
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 700;
             color: var(--text-main);
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            padding: 0.5rem 0.65rem;
+            gap: 0.65rem;
+            padding: 0.65rem 0.75rem;
             border-radius: var(--radius-md);
         }
 
-        .sidebar-link:hover, .sidebar-link.active {
-            color: var(--primary);
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            color: var(--primary-dark);
             background-color: var(--primary-light);
         }
 
         .sidebar-actions {
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
-            margin-top: 2rem;
-            padding-top: 1.5rem;
+            gap: 0.65rem;
+            margin-top: 1.5rem;
+            padding-top: 1.15rem;
             border-top: 1px solid var(--border-subtle);
         }
 
-        /* Hero Banner */
+        /* Hero Summary */
         .console-hero {
-            padding: 6.75rem 0 1.75rem 0;
-            background: radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.11), transparent 45%),
-                        radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.07), transparent 40%);
+            padding: 5.75rem 0 0.85rem 0;
+            background: radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.1), transparent 45%),
+                        radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.06), transparent 40%);
         }
 
         .hero-box {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 1.5rem 1.75rem;
+            padding: 1.25rem 1.4rem;
             box-shadow: var(--shadow-card);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1.5rem;
+            gap: 1rem;
             flex-wrap: wrap;
         }
 
         .badge-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
-            padding: 0.35rem 0.85rem;
+            gap: 0.4rem;
+            padding: 0.28rem 0.75rem;
             background-color: var(--primary-light);
             color: var(--primary);
-            border-radius: 50px;
-            font-size: 0.78rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
             font-weight: 700;
-            margin-bottom: 0.65rem;
-            border: 1px solid rgba(37, 99, 235, 0.2);
+            margin-bottom: 0.5rem;
+            border: 1px solid rgba(37, 99, 235, 0.18);
         }
 
         .hero-box h1 {
-            font-size: 1.65rem;
+            font-size: 1.42rem;
             font-weight: 800;
             letter-spacing: -0.02em;
-            margin-bottom: 0.35rem;
+            margin-bottom: 0.25rem;
         }
 
         .hero-box h1 span {
@@ -378,20 +403,20 @@
         }
 
         .hero-box p {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: var(--text-muted);
             max-width: 640px;
         }
 
         /* Main Console Grid */
         .console-main {
-            padding: 0.75rem 0 4.5rem 0;
+            padding: 0.5rem 0 4rem 0;
         }
 
         .console-grid {
             display: grid;
-            grid-template-columns: 250px minmax(0, 1fr);
-            gap: 1.75rem;
+            grid-template-columns: 244px minmax(0, 1fr);
+            gap: 1.35rem;
             align-items: start;
         }
 
@@ -399,31 +424,37 @@
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 0.85rem;
+            padding: 0.65rem;
             box-shadow: var(--shadow-card);
             display: flex;
             flex-direction: column;
-            gap: 0.45rem;
+            gap: 0.4rem;
             position: sticky;
-            top: 94px;
+            top: 84px;
         }
 
         .tab-btn {
             width: 100%;
             text-align: left;
-            padding: 0.75rem 1rem;
+            padding: 0.68rem 0.85rem;
             border-radius: var(--radius-md);
             border: 1px solid transparent;
-            background: transparent;
+            background: var(--bg-body);
             color: var(--text-muted);
             font-family: inherit;
-            font-size: 0.9rem;
+            font-size: 0.84rem;
             font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 0.65rem;
+            gap: 0.55rem;
+            line-height: 1.25;
             transition: var(--transition);
+        }
+
+        .tab-btn i {
+            flex-shrink: 0;
+            font-size: 0.85rem;
         }
 
         .tab-btn:hover {
@@ -434,7 +465,7 @@
         .tab-btn.active {
             color: var(--primary-dark);
             background-color: var(--primary-light);
-            border-color: rgba(37, 99, 235, 0.25);
+            border-color: rgba(37, 99, 235, 0.28);
         }
 
         .panel {
@@ -455,8 +486,8 @@
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 1.75rem;
-            margin-bottom: 1.35rem;
+            padding: 1.4rem;
+            margin-bottom: 1.15rem;
             box-shadow: var(--shadow-card);
         }
 
@@ -464,61 +495,61 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.75rem;
-            margin-bottom: 0.35rem;
+            gap: 0.6rem;
+            margin-bottom: 0.3rem;
             flex-wrap: wrap;
         }
 
         .card h3 {
-            font-size: 1.12rem;
+            font-size: 1.04rem;
             font-weight: 800;
             letter-spacing: -0.01em;
         }
 
         .tag-pill {
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 800;
             color: var(--primary);
             background-color: var(--primary-light);
-            padding: 0.25rem 0.7rem;
-            border-radius: 50px;
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
             border: 1px solid rgba(37, 99, 235, 0.18);
         }
 
         .hint {
-            font-size: 0.86rem;
+            font-size: 0.82rem;
             color: var(--text-muted);
-            margin-bottom: 1rem;
+            margin-bottom: 0.85rem;
         }
 
         code {
             background-color: var(--bg-surface-2);
             color: var(--primary-dark);
-            padding: 0.15rem 0.45rem;
+            padding: 0.12rem 0.42rem;
             border-radius: 6px;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             font-weight: 600;
             border: 1px solid var(--border-subtle);
         }
 
         label {
             display: block;
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             font-weight: 700;
             color: var(--text-main);
-            margin-top: 0.9rem;
-            margin-bottom: 0.4rem;
+            margin-top: 0.8rem;
+            margin-bottom: 0.35rem;
         }
 
         input, textarea, select {
             width: 100%;
-            padding: 0.72rem 0.9rem;
+            padding: 0.68rem 0.85rem;
             border-radius: var(--radius-md);
             border: 1px solid var(--border-subtle);
             background-color: var(--bg-surface-2);
             color: var(--text-main);
             font-family: inherit;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             transition: var(--transition);
         }
 
@@ -530,18 +561,18 @@
         }
 
         textarea {
-            min-height: 92px;
+            min-height: 86px;
             resize: vertical;
         }
 
         .grid-2 {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 1rem;
+            gap: 0.85rem;
         }
 
         .qr-area {
-            min-height: 230px;
+            min-height: 220px;
             border: 1.5px dashed #cbd5e1;
             border-radius: var(--radius-md);
             background-color: var(--bg-body);
@@ -549,25 +580,25 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 1.25rem;
-            margin: 0.75rem 0 1rem 0;
+            padding: 1.1rem;
+            margin: 0.5rem 0 0.85rem 0;
             text-align: center;
         }
 
         .pairing-wrap {
-            margin-top: 1rem;
+            margin-top: 0.9rem;
             display: none;
         }
 
         .pairing-code {
-            padding: 0.95rem 1rem;
+            padding: 0.85rem 0.95rem;
             border-radius: var(--radius-md);
             background-color: var(--primary-light);
             border: 1.5px solid var(--primary);
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 1.4rem;
+            font-size: 1.3rem;
             font-weight: 800;
-            letter-spacing: 5px;
+            letter-spacing: 4px;
             text-align: center;
             color: var(--primary-dark);
             cursor: pointer;
@@ -578,9 +609,9 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.75rem;
-            margin-top: 0.6rem;
-            font-size: 0.8rem;
+            gap: 0.6rem;
+            margin-top: 0.55rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
         }
 
@@ -588,24 +619,24 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 0.75rem;
-            padding: 0.75rem 0.95rem;
-            margin-top: 0.65rem;
+            gap: 0.65rem;
+            padding: 0.7rem 0.85rem;
+            margin-top: 0.6rem;
             border-radius: var(--radius-md);
             background-color: var(--bg-surface-2);
             border: 1px solid var(--border-subtle);
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             word-break: break-word;
         }
 
         .code-snippet {
-            margin-top: 1.1rem;
+            margin-top: 1rem;
             background-color: #0b1329;
             border: 1px solid #1e293b;
             border-radius: var(--radius-md);
-            padding: 0.95rem 1rem;
+            padding: 0.85rem 0.95rem;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             color: #93c5fd;
             white-space: pre-wrap;
             overflow-x: auto;
@@ -615,20 +646,20 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 0.75rem;
+            gap: 0.6rem;
+            margin-bottom: 0.65rem;
         }
 
         #logBox {
             background-color: #0b1329;
             border: 1px solid #1e293b;
             border-radius: var(--radius-md);
-            padding: 0.95rem 1rem;
+            padding: 0.85rem 0.95rem;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: #e2e8f0;
             white-space: pre-wrap;
-            max-height: 250px;
+            max-height: 230px;
             overflow-y: auto;
         }
 
@@ -636,15 +667,15 @@
         footer {
             background-color: #0b1329;
             color: #94a3b8;
-            padding: 4rem 0 2rem 0;
-            font-size: 0.875rem;
+            padding: 3.5rem 0 2rem 0;
+            font-size: 0.85rem;
         }
 
         .footer-grid {
             display: grid;
             grid-template-columns: 2fr 1fr 1fr 1fr;
-            gap: 3rem;
-            margin-bottom: 3rem;
+            gap: 2.5rem;
+            margin-bottom: 2.5rem;
         }
 
         .footer-brand .logo-text {
@@ -653,71 +684,111 @@
         }
 
         .footer-brand p {
-            margin-top: 1rem;
-            font-size: 0.875rem;
-            max-width: 320px;
+            margin-top: 0.85rem;
+            font-size: 0.84rem;
+            max-width: 310px;
             line-height: 1.6;
         }
 
         .footer-col h4 {
             color: #ffffff;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 800;
-            margin-bottom: 1.2rem;
+            margin-bottom: 1rem;
         }
 
         .footer-links {
             display: flex;
             flex-direction: column;
-            gap: 0.7rem;
+            gap: 0.6rem;
         }
 
         .footer-links a:hover {
             color: #ffffff;
-            transform: translateX(3px);
         }
 
         .footer-bottom {
             border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding-top: 1.75rem;
+            padding-top: 1.5rem;
             text-align: center;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: #64748b;
         }
 
-        @media (max-width: 968px) {
+        @media (max-width: 900px) {
             .console-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 0.95rem;
             }
             .console-nav {
                 position: static;
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.5rem;
+                padding: 0.6rem;
+            }
+            .tab-btn {
+                padding: 0.62rem 0.75rem;
+                font-size: 0.8rem;
+                gap: 0.45rem;
             }
             .footer-grid {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 2rem;
             }
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 640px) {
+            .container {
+                padding: 0 0.95rem;
+            }
+            .nav-container {
+                height: 60px;
+            }
+            .logo {
+                font-size: 1rem;
+                gap: 0.5rem;
+            }
+            .logo-img {
+                height: 30px;
+                width: 30px;
+            }
             .nav-actions {
                 display: none;
             }
             .hamburger {
-                display: block;
+                display: inline-flex;
             }
             .console-hero {
-                padding-top: 6.25rem;
+                padding-top: 4.75rem;
+                padding-bottom: 0.65rem;
+            }
+            .hero-box {
+                padding: 1rem 1.05rem;
+                gap: 0.75rem;
             }
             .hero-box h1 {
-                font-size: 1.35rem;
+                font-size: 1.18rem;
+            }
+            .hero-box p {
+                font-size: 0.8rem;
+            }
+            .status-pill {
+                max-width: 100%;
+                font-size: 0.75rem;
+            }
+            .card {
+                padding: 1.05rem;
+                margin-bottom: 0.95rem;
+                border-radius: 1rem;
             }
             .grid-2 {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 0.65rem;
             }
             .footer-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 1.5rem;
             }
         }
     </style>
@@ -752,13 +823,20 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <aside class="mobile-sidebar" id="mobileSidebar">
         <div class="sidebar-header">
-            <a href="https://sitenexs.com" class="logo" style="font-size: 1.05rem;">
-                <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs Logo" class="logo-img" style="height: 30px; width: 30px;" onerror="this.style.display='none'">
+            <a href="https://sitenexs.com" class="logo" style="font-size: 1rem;">
+                <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs Logo" class="logo-img" style="height: 28px; width: 28px;" onerror="this.style.display='none'">
                 <span class="logo-text">Sitenexs</span>
             </a>
             <button class="sidebar-close" id="sidebarClose" aria-label="Tutup Menu">
                 <i class="fas fa-times"></i>
             </button>
+        </div>
+
+        <div class="sidebar-status-box">
+            <span style="display:inline-flex;align-items:center;gap:0.45rem;min-width:0;">
+                <span id="drawerLamp" class="status-lamp"></span>
+                <span id="drawerConnLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Belum terhubung</span>
+            </span>
         </div>
 
         <ul class="sidebar-menu">
@@ -799,16 +877,16 @@
         <div class="container console-grid">
             <aside class="console-nav">
                 <button type="button" class="tab-btn active" data-tab="tautkan">
-                    <i class="fas fa-qrcode"></i> 1. Tautkan WA
+                    <i class="fas fa-qrcode"></i> <span>1. Tautkan WA</span>
                 </button>
                 <button type="button" class="tab-btn" data-tab="otp">
-                    <i class="fas fa-shield-halved"></i> 2. OTP API
+                    <i class="fas fa-shield-halved"></i> <span>2. OTP API</span>
                 </button>
                 <button type="button" class="tab-btn" data-tab="autoreply">
-                    <i class="fas fa-reply-all"></i> 3. Auto-Reply
+                    <i class="fas fa-reply-all"></i> <span>3. Auto-Reply</span>
                 </button>
                 <button type="button" class="tab-btn" data-tab="blast">
-                    <i class="fas fa-bullhorn"></i> 4. Blast & Jadwal
+                    <i class="fas fa-bullhorn"></i> <span>4. Blast & Jadwal</span>
                 </button>
             </aside>
 
@@ -836,7 +914,7 @@
                         <p class="hint">Masukkan nomor internasional tanpa tanda <code>+</code> (contoh: <code>6281234567890</code>).</p>
                         <label for="pairPhone">Nomor WhatsApp</label>
                         <input id="pairPhone" type="text" placeholder="6281234567890" />
-                        <button id="pairBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
+                        <button id="pairBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.85rem;">
                             <i class="fas fa-link"></i> Minta Pairing Code
                         </button>
 
@@ -879,13 +957,13 @@
                         </div>
                     </div>
 
-                    <button id="sendOtpBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 1rem;">
+                    <button id="sendOtpBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
                         <i class="fas fa-paper-plane"></i> Kirim OTP
                     </button>
 
                     <label for="otpCode">Kode OTP untuk Verifikasi</label>
                     <input id="otpCode" type="text" placeholder="Masukkan kode OTP" />
-                    <button id="verifyOtpBtn" type="button" class="btn btn-outline btn-full" style="margin-top: 0.85rem;">
+                    <button id="verifyOtpBtn" type="button" class="btn btn-outline btn-full" style="margin-top: 0.75rem;">
                         <i class="fas fa-check-double"></i> Verifikasi OTP
                     </button>
 
@@ -906,7 +984,7 @@
                     <label for="replyText">Pesan Balasan</label>
                     <textarea id="replyText" placeholder="Tulis balasan otomatis saat kata kunci cocok..."></textarea>
 
-                    <button id="saveReplyBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 1rem;">
+                    <button id="saveReplyBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
                         <i class="fas fa-floppy-disk"></i> Simpan Aturan
                     </button>
                     <div id="replyList"></div>
@@ -938,7 +1016,7 @@
                         <label for="blastMessage">Isi Pesan Blast</label>
                         <textarea id="blastMessage" placeholder="Tulis pesan blast..."></textarea>
 
-                        <button id="sendBlastBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 1rem;">
+                        <button id="sendBlastBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
                             <i class="fas fa-paper-plane"></i> Kirim Blast
                         </button>
                     </div>
@@ -970,7 +1048,7 @@
                         <label for="schedMessage">Isi Pesan Terjadwal</label>
                         <textarea id="schedMessage" placeholder="Pesan otomatis..."></textarea>
 
-                        <button id="createSchedBtn" type="button" class="btn btn-outline btn-full" style="margin-top: 1rem;">
+                        <button id="createSchedBtn" type="button" class="btn btn-outline btn-full" style="margin-top: 0.9rem;">
                             <i class="fas fa-clock"></i> Simpan Jadwal
                         </button>
                     </div>
@@ -1041,10 +1119,12 @@
 
         const statusLamp = document.getElementById('statusLamp');
         const heroLamp = document.getElementById('heroLamp');
+        const drawerLamp = document.getElementById('drawerLamp');
         const connBadge = document.getElementById('connBadge');
         const heroConnBadge = document.getElementById('heroConnBadge');
         const connLabel = document.getElementById('connLabel');
         const heroConnLabel = document.getElementById('heroConnLabel');
+        const drawerConnLabel = document.getElementById('drawerConnLabel');
         const qrCanvas = document.getElementById('qrCanvas');
         const qrText = document.getElementById('qrText');
         const pairingWrap = document.getElementById('pairingWrap');
@@ -1062,7 +1142,6 @@
         let lastRenderedCode = '';
         let lastConnectedState = null;
 
-        // Mobile sidebar controls
         const hamburgerBtn = document.getElementById('hamburgerBtn');
         const sidebarClose = document.getElementById('sidebarClose');
         const mobileSidebar = document.getElementById('mobileSidebar');
@@ -1166,10 +1245,12 @@
 
             statusLamp.classList.toggle('active', isConn);
             heroLamp.classList.toggle('active', isConn);
+            drawerLamp.classList.toggle('active', isConn);
             connBadge.classList.toggle('connected', isConn);
             heroConnBadge.classList.toggle('connected', isConn);
             connLabel.textContent = label;
             heroConnLabel.textContent = label;
+            drawerConnLabel.textContent = label;
         }
 
         function setPairingCodeDisplay(code, { notifyChange = false } = {}) {
