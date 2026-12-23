@@ -575,13 +575,6 @@
             gap: 0.85rem;
         }
 
-        .link-row {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: 0.6rem;
-            align-items: center;
-        }
-
         .qr-area {
             min-height: 220px;
             border: 1.5px dashed #2e456e;
@@ -641,7 +634,7 @@
         }
 
         .code-snippet {
-            margin-top: 0.65rem;
+            margin-top: 1rem;
             background-color: #070c16;
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
@@ -798,9 +791,6 @@
                 grid-template-columns: minmax(0, 1fr);
                 gap: 0.65rem;
             }
-            .link-row {
-                grid-template-columns: minmax(0, 1fr);
-            }
             .footer-grid {
                 grid-template-columns: minmax(0, 1fr);
                 gap: 1.5rem;
@@ -877,7 +867,7 @@
                         <i class="fas fa-layer-group"></i> Sitenexs Gateway Console
                     </div>
                     <h1>Kelola Koneksi & Automasi <span>WhatsApp Bisnis</span></h1>
-                    <p>Tautkan akun WhatsApp via QR atau Pairing Code, hubungkan link OTP ke website lain, serta pantau status koneksi dan respons API.</p>
+                    <p>Tautkan akun WhatsApp via QR atau Pairing Code, kirim/verifikasi OTP dari web atau API, atur balasan otomatis AI Gemini, serta jalankan blast berjeda dan pesan terjadwal.</p>
                 </div>
                 <div class="status-pill" id="heroConnBadge">
                     <span id="heroLamp" class="status-lamp"></span>
@@ -946,24 +936,16 @@
                 <!-- Tab 2: OTP API -->
                 <div id="panel-otp" class="card panel">
                     <div class="card-head">
-                        <h3>Link OTP API & Pengiriman Kode</h3>
-                        <span class="tag-pill">Link Gateway</span>
+                        <h3>Kirim & Verifikasi Kode OTP</h3>
+                        <span class="tag-pill">Web & API</span>
                     </div>
-                    <p class="hint">Pasang <strong>Link OTP API</strong> di website lain. Saat pengguna menekan tombol OTP di web tersebut, web mengirim <code>phone</code> dan kode OTP buatannya (<code>code</code>) ke link ini lalu diteruskan ke WhatsApp yang terhubung.</p>
-
-                    <label for="otpEndpointLink">Link OTP API (Pasang di Website Lain)</label>
-                    <div class="link-row">
-                        <input id="otpEndpointLink" type="text" value="https://api.sitenexs.com/api/otp/send" readonly />
-                        <button id="copyOtpLinkBtn" type="button" class="btn btn-outline btn-small" style="height: 40px;">
-                            <i class="fas fa-copy"></i> Salin Link
-                        </button>
-                    </div>
+                    <p class="hint">Kosongkan <strong>Kode OTP Kustom</strong> bila ingin digenerate otomatis, atau isi kode dari web asal agar dikirim persis sesuai kode tersebut.</p>
 
                     <label for="otpPhone">Nomor WA Tujuan</label>
                     <input id="otpPhone" type="text" placeholder="081234567890" />
 
-                    <label for="otpCustomCode">Kode OTP dari Web Asal / Kustom</label>
-                    <input id="otpCustomCode" type="text" placeholder="Misal: 839201 (kosongkan jika ingin acak)" />
+                    <label for="otpCustomCode">Kode OTP Kustom / Dari Web Asal (Opsional)</label>
+                    <input id="otpCustomCode" type="text" placeholder="Kosongkan untuk acak, atau isi misal: 839201" />
 
                     <div class="grid-2">
                         <div>
@@ -981,7 +963,7 @@
                     </div>
 
                     <button id="sendOtpBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
-                        <i class="fas fa-paper-plane"></i> Kirim OTP ke WA
+                        <i class="fas fa-paper-plane"></i> Kirim OTP
                     </button>
 
                     <label for="otpCode">Kode OTP untuk Verifikasi</label>
@@ -990,26 +972,53 @@
                         <i class="fas fa-check-double"></i> Verifikasi OTP
                     </button>
 
-                    <label style="margin-top: 1.05rem;">Contoh Pasang di Website Lain (Saat User Tekan OTP)</label>
                     <div id="otpCurlBox" class="code-snippet"></div>
                 </div>
 
                 <!-- Tab 3: Auto-Reply -->
                 <div id="panel-autoreply" class="card panel">
                     <div class="card-head">
-                        <h3>Aturan Balas Otomatis</h3>
-                        <span class="tag-pill">Auto-Reply</span>
+                        <h3>Auto-Reply Cerdas (AI Gemini)</h3>
+                        <span class="tag-pill">Gemini AI</span>
                     </div>
-                    <p class="hint">Atur daftar aturan kata kunci dan balasan otomatis lokal pada konsol ini.</p>
+                    <p class="hint">Atur API key dan tipe/model Gemini langsung di sini. AI membaca pesan masuk, memahami konteks riwayat chat, lalu membalas otomatis.</p>
 
-                    <label for="replyKeyword">Kata Kunci (Keyword)</label>
+                    <label for="aiAutoReplyToggle">Status Auto-Reply AI</label>
+                    <select id="aiAutoReplyToggle">
+                        <option value="true" selected>Aktif — Balas Otomatis dengan Gemini AI</option>
+                        <option value="false">Nonaktif — Hanya Balas Keyword Persis</option>
+                    </select>
+
+                    <div class="grid-2">
+                        <div>
+                            <label for="geminiApiKeyInput">Gemini API Key</label>
+                            <input id="geminiApiKeyInput" type="password" placeholder="Masukkan API key Gemini..." autocomplete="off" />
+                        </div>
+                        <div>
+                            <label for="geminiModelPreset">Pilihan Tipe / Model Gemini</label>
+                            <select id="geminiModelPreset">
+                                <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+                                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                                <option value="custom">Kustom (Isi Manual di Samping/Bawah)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label for="geminiModelInput">Tipe / Nama Model Gemini Aktif</label>
+                    <input id="geminiModelInput" type="text" value="gemini-2.5-flash" placeholder="contoh: gemini-2.5-flash atau gemini-2.5-pro" />
+
+                    <label for="aiSystemPrompt">Instruksi / Peran AI</label>
+                    <textarea id="aiSystemPrompt" placeholder="Instruksi perilaku AI saat membalas chat WhatsApp..."></textarea>
+
+                    <label for="replyKeyword">Kata Kunci / Topik Rujukan (Opsional)</label>
                     <input id="replyKeyword" type="text" placeholder="contoh: info, harga, menu" />
 
-                    <label for="replyText">Pesan Balasan</label>
-                    <textarea id="replyText" placeholder="Tulis balasan otomatis saat kata kunci cocok..."></textarea>
+                    <label for="replyText">Informasi / Balasan Rujukan</label>
+                    <textarea id="replyText" placeholder="Tulis balasan otomatis saat keyword cocok atau info rujukan AI..."></textarea>
 
                     <button id="saveReplyBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
-                        <i class="fas fa-floppy-disk"></i> Simpan Aturan
+                        <i class="fas fa-floppy-disk"></i> Simpan Konfigurasi AI & Aturan
                     </button>
                     <div id="replyList"></div>
                 </div>
@@ -1018,10 +1027,10 @@
                 <div id="panel-blast" class="panel">
                     <div class="card">
                         <div class="card-head">
-                            <h3>Kirim Pesan / Blast Berjeda</h3>
+                            <h3>WA Blast Berjeda</h3>
                             <span class="tag-pill">Broadcast</span>
                         </div>
-                        <p class="hint">Mengirim pesan ke satu atau beberapa nomor melalui endpoint <code>/send</code> dengan jeda antar nomor.</p>
+                        <p class="hint">Pisahkan nomor dengan baris baru atau koma. Atur jeda agar pengiriman lebih terkendali.</p>
 
                         <label for="blastNumbers">Daftar Nomor Tujuan</label>
                         <textarea id="blastNumbers" placeholder="081234567890&#10;085678901234"></textarea>
@@ -1037,20 +1046,20 @@
                             </div>
                         </div>
 
-                        <label for="blastMessage">Isi Pesan</label>
-                        <textarea id="blastMessage" placeholder="Tulis pesan yang ingin dikirim..."></textarea>
+                        <label for="blastMessage">Isi Pesan Blast</label>
+                        <textarea id="blastMessage" placeholder="Tulis pesan blast..."></textarea>
 
                         <button id="sendBlastBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
-                            <i class="fas fa-paper-plane"></i> Kirim Pesan
+                            <i class="fas fa-paper-plane"></i> Kirim Blast
                         </button>
                     </div>
 
                     <div class="card">
                         <div class="card-head">
-                            <h3>Pesan Terjadwal (Browser)</h3>
+                            <h3>Pesan Otomatis / Terjadwal</h3>
                             <span class="tag-pill">Scheduler</span>
                         </div>
-                        <p class="hint">Menjalankan pengiriman melalui <code>/send</code> sesuai jam (<code>HH:MM</code>) atau interval menit selama tab terbuka.</p>
+                        <p class="hint">Jadwalkan pesan sekali pada jam tertentu (<code>HH:MM</code>) atau berulang per interval menit.</p>
 
                         <label for="schedPhone">Nomor Tujuan</label>
                         <input id="schedPhone" type="text" placeholder="081234567890" />
@@ -1073,9 +1082,8 @@
                         <textarea id="schedMessage" placeholder="Pesan otomatis..."></textarea>
 
                         <button id="createSchedBtn" type="button" class="btn btn-outline btn-full" style="margin-top: 0.9rem;">
-                            <i class="fas fa-clock"></i> Aktifkan Jadwal
+                            <i class="fas fa-clock"></i> Simpan Jadwal
                         </button>
-                        <div id="scheduleList"></div>
                     </div>
                 </div>
 
@@ -1141,7 +1149,6 @@
     <script>
         const BASE_URL = 'https://api.sitenexs.com';
         const API_KEY = 'wa-gateway-sitenexs';
-        const OTP_LINK = `${BASE_URL}/api/otp/send`;
 
         const statusLamp = document.getElementById('statusLamp');
         const heroLamp = document.getElementById('heroLamp');
@@ -1157,18 +1164,29 @@
         const pairingBox = document.getElementById('pairingBox');
         const copyHint = document.getElementById('copyHint');
         const replyList = document.getElementById('replyList');
-        const scheduleList = document.getElementById('scheduleList');
         const otpCurlBox = document.getElementById('otpCurlBox');
         const logBox = document.getElementById('logBox');
+
+        const aiToggleEl = document.getElementById('aiAutoReplyToggle');
+        const geminiApiKeyEl = document.getElementById('geminiApiKeyInput');
+        const geminiModelPresetEl = document.getElementById('geminiModelPreset');
+        const geminiModelInputEl = document.getElementById('geminiModelInput');
+        const aiPromptEl = document.getElementById('aiSystemPrompt');
 
         let pollTimer = null;
         let fastQrTimer = null;
         let isFetchingQr = false;
         let rules = [];
-        let schedules = [];
         let lastRenderedQr = '';
         let lastRenderedCode = '';
         let lastConnectedState = null;
+
+        let aiEnabled = true;
+        let geminiModel = 'gemini-2.5-flash';
+        let systemPrompt =
+            'Kamu adalah asisten balasan otomatis WhatsApp resmi dari Sitenexs. Pahami maksud dan riwayat chat pengguna, jawab dengan bahasa Indonesia yang jelas, ramah, ringkas, dan membantu.';
+
+        aiPromptEl.value = systemPrompt;
 
         const hamburgerBtn = document.getElementById('hamburgerBtn');
         const sidebarClose = document.getElementById('sidebarClose');
@@ -1223,35 +1241,20 @@
 
         function updateOtpCurlPreview() {
             const phone = document.getElementById('otpPhone').value.trim() || '081234567890';
-            const customCode = document.getElementById('otpCustomCode').value.trim() || '839201';
+            const customCode = document.getElementById('otpCustomCode').value.trim();
+            const length = Number(document.getElementById('otpLength').value) || 6;
             const expiryMinutes = Number(document.getElementById('otpExpiry').value) || 5;
 
-            otpCurlBox.textContent =
-`// Dipanggil saat user menekan tombol "Kirim OTP" di website lain
-await fetch("${OTP_LINK}", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "x-api-key": "${API_KEY}"
-  },
-  body: JSON.stringify({
-    phone: "${phone}",
-    code: "${customCode}",
-    expiryMinutes: ${expiryMinutes}
-  })
-});`;
-        }
+            const payload = customCode
+                ? `{"phone":"${phone}","code":"${customCode}","expiryMinutes":${expiryMinutes}}`
+                : `{"phone":"${phone}","length":${length},"expiryMinutes":${expiryMinutes}}`;
 
-        document.getElementById('copyOtpLinkBtn').addEventListener('click', async () => {
-            try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(OTP_LINK);
-                }
-                logMsg('Link OTP Disalin', OTP_LINK);
-            } catch {
-                logMsg('Link OTP API', OTP_LINK);
-            }
-        });
+            otpCurlBox.textContent =
+`curl -X POST "${BASE_URL}/otp/send" \\
+  -H "Content-Type: application/json" \\
+  -H "x-api-key: ${API_KEY}" \\
+  -d '${payload}'`;
+        }
 
         document.getElementById('clearLogBtn').addEventListener('click', () => {
             logBox.textContent = 'Log dibersihkan.';
@@ -1564,7 +1567,7 @@ await fetch("${OTP_LINK}", {
                 const payload = customCode
                     ? { phone, code: customCode, expiryMinutes }
                     : { phone, length, expiryMinutes };
-                const data = await callApi('/api/otp/send', 'POST', payload);
+                const data = await callApi('/otp/send', 'POST', payload);
                 if (customCode && !document.getElementById('otpCode').value.trim()) {
                     document.getElementById('otpCode').value = customCode;
                 }
@@ -1579,11 +1582,25 @@ await fetch("${OTP_LINK}", {
             const otp = document.getElementById('otpCode').value.trim();
             if (!phone || !otp) return logMsg('Peringatan', 'Nomor WA dan kode OTP wajib diisi.');
             try {
-                const data = await callApi('/api/otp/verify', 'POST', { phone, otp });
+                const data = await callApi('/otp/verify', 'POST', { phone, otp });
                 logMsg('Verifikasi OTP', data);
             } catch (err) {
                 logMsg('Error Verifikasi OTP', err.message);
             }
+        });
+
+        geminiModelPresetEl.addEventListener('change', () => {
+            if (geminiModelPresetEl.value !== 'custom') {
+                geminiModelInputEl.value = geminiModelPresetEl.value;
+            }
+        });
+
+        geminiModelInputEl.addEventListener('input', () => {
+            const val = geminiModelInputEl.value.trim();
+            const matchedOption = Array.from(geminiModelPresetEl.options).find(
+                (opt) => opt.value === val
+            );
+            geminiModelPresetEl.value = matchedOption ? matchedOption.value : 'custom';
         });
 
         function renderRuleList() {
@@ -1599,83 +1616,124 @@ await fetch("${OTP_LINK}", {
             });
         }
 
-        replyList.addEventListener('click', (e) => {
+        async function pushAutoReplyConfig(logTitle = 'Simpan Konfigurasi Auto-Reply') {
+            aiEnabled = aiToggleEl.value === 'true';
+            geminiModel = geminiModelInputEl.value.trim() || 'gemini-2.5-flash';
+            systemPrompt = aiPromptEl.value.trim() || systemPrompt;
+
+            const payload = {
+                aiEnabled,
+                geminiModel,
+                systemPrompt,
+                rules,
+            };
+
+            const typedApiKey = geminiApiKeyEl.value.trim();
+            if (typedApiKey) {
+                payload.geminiApiKey = typedApiKey;
+            }
+
+            const data = await callApi('/auto-reply', 'POST', payload);
+            logMsg(logTitle, data);
+        }
+
+        async function loadAutoReplyConfig() {
+            try {
+                const data = await callApi('/auto-reply', 'GET');
+                if (typeof data.aiEnabled === 'boolean') {
+                    aiEnabled = data.aiEnabled;
+                    aiToggleEl.value = String(aiEnabled);
+                }
+                if (typeof data.geminiModel === 'string' && data.geminiModel.trim()) {
+                    geminiModel = data.geminiModel.trim();
+                    geminiModelInputEl.value = geminiModel;
+                    const matchedOption = Array.from(geminiModelPresetEl.options).find(
+                        (opt) => opt.value === geminiModel
+                    );
+                    geminiModelPresetEl.value = matchedOption ? matchedOption.value : 'custom';
+                }
+                if (typeof data.systemPrompt === 'string' && data.systemPrompt.trim()) {
+                    systemPrompt = data.systemPrompt.trim();
+                    aiPromptEl.value = systemPrompt;
+                }
+                if (Array.isArray(data.rules)) {
+                    rules = data.rules;
+                    renderRuleList();
+                }
+            } catch (err) {
+                logMsg('Info Auto-Reply', `Belum memuat konfigurasi tersimpan: ${err.message}`);
+            }
+        }
+
+        replyList.addEventListener('click', async (e) => {
             if (!e.target.dataset.idx) return;
             rules.splice(Number(e.target.dataset.idx), 1);
             renderRuleList();
-            logMsg('Info Auto-Reply', 'Aturan dihapus dari daftar lokal.');
+            try {
+                await pushAutoReplyConfig('Update Aturan Auto-Reply');
+            } catch (err) {
+                logMsg('Error Update Auto-Reply', err.message);
+            }
         });
 
-        document.getElementById('saveReplyBtn').addEventListener('click', () => {
+        aiToggleEl.addEventListener('change', async () => {
+            try {
+                await pushAutoReplyConfig('Ubah Status Auto-Reply');
+            } catch (err) {
+                logMsg('Error Ubah Status Auto-Reply', err.message);
+            }
+        });
+
+        document.getElementById('saveReplyBtn').addEventListener('click', async () => {
             const keyword = document.getElementById('replyKeyword').value.trim().toLowerCase();
             const reply = document.getElementById('replyText').value.trim();
-            if (!keyword || !reply) return logMsg('Peringatan', 'Kata kunci dan balasan wajib diisi.');
 
-            const idx = rules.findIndex((item) => item.keyword === keyword);
-            if (idx >= 0) rules[idx].reply = reply;
-            else rules.push({ keyword, reply });
+            if ((keyword && !reply) || (!keyword && reply)) {
+                return logMsg('Peringatan', 'Isi kata kunci dan informasi/balasan rujukan secara lengkap.');
+            }
 
-            renderRuleList();
-            document.getElementById('replyKeyword').value = '';
-            document.getElementById('replyText').value = '';
-            logMsg('Simpan Auto-Reply', { totalRules: rules.length, latest: { keyword, reply } });
+            if (keyword && reply) {
+                const idx = rules.findIndex((item) => item.keyword === keyword);
+                if (idx >= 0) rules[idx].reply = reply;
+                else rules.push({ keyword, reply });
+                renderRuleList();
+                document.getElementById('replyKeyword').value = '';
+                document.getElementById('replyText').value = '';
+            }
+
+            try {
+                await pushAutoReplyConfig('Simpan Konfigurasi AI & Aturan');
+            } catch (err) {
+                logMsg('Error Simpan Auto-Reply', err.message);
+            }
         });
-
-        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
         document.getElementById('sendBlastBtn').addEventListener('click', async () => {
             const numbers = document.getElementById('blastNumbers').value
                 .split(/[\n,]+/)
                 .map((n) => n.trim())
                 .filter(Boolean);
-            const delayMinSec = Math.max(1, Number(document.getElementById('delayMin').value) || 1);
-            const delayMaxSec = Math.max(delayMinSec, Number(document.getElementById('delayMax').value) || delayMinSec);
+            const delayMinSec = Number(document.getElementById('delayMin').value);
+            const delayMaxSec = Number(document.getElementById('delayMax').value);
             const message = document.getElementById('blastMessage').value.trim();
 
             if (!numbers.length || !message) {
-                return logMsg('Peringatan', 'Daftar nomor dan pesan wajib diisi.');
+                return logMsg('Peringatan', 'Daftar nomor dan pesan blast wajib diisi.');
             }
-
-            for (let i = 0; i < numbers.length; i++) {
-                const to = numbers[i];
-                try {
-                    const data = await callApi('/send', 'POST', { to, message });
-                    logMsg(`Kirim Pesan (${i + 1}/${numbers.length})`, data);
-                } catch (err) {
-                    logMsg(`Error Kirim (${to})`, err.message);
-                }
-
-                if (i < numbers.length - 1) {
-                    const waitSec = delayMinSec + Math.random() * (delayMaxSec - delayMinSec);
-                    await sleep(Math.round(waitSec * 1000));
-                }
+            try {
+                const data = await callApi('/blast/send', 'POST', {
+                    numbers,
+                    message,
+                    delayMinSec,
+                    delayMaxSec
+                });
+                logMsg('WA Blast', data);
+            } catch (err) {
+                logMsg('Error WA Blast', err.message);
             }
         });
 
-        function renderSchedules() {
-            scheduleList.innerHTML = '';
-            schedules.forEach((s, i) => {
-                const div = document.createElement('div');
-                div.className = 'rule-item';
-                div.innerHTML = `
-                    <div><strong>${s.phone}</strong> (${s.mode}: ${s.scheduleValue}) → ${s.message}</div>
-                    <button type="button" class="btn btn-outline btn-small" data-sched-idx="${i}">Hapus</button>
-                `;
-                scheduleList.appendChild(div);
-            });
-        }
-
-        scheduleList.addEventListener('click', (e) => {
-            const idx = e.target.dataset.schedIdx;
-            if (idx === undefined) return;
-            const item = schedules[Number(idx)];
-            if (item?.timerId) clearInterval(item.timerId);
-            schedules.splice(Number(idx), 1);
-            renderSchedules();
-            logMsg('Jadwal Dihapus', item ? { phone: item.phone, scheduleValue: item.scheduleValue } : 'OK');
-        });
-
-        document.getElementById('createSchedBtn').addEventListener('click', () => {
+        document.getElementById('createSchedBtn').addEventListener('click', async () => {
             const phone = document.getElementById('schedPhone').value.trim();
             const mode = document.getElementById('schedMode').value;
             const scheduleValue = document.getElementById('schedValue').value.trim();
@@ -1684,45 +1742,23 @@ await fetch("${OTP_LINK}", {
             if (!phone || !scheduleValue || !message) {
                 return logMsg('Peringatan', 'Nomor, jadwal, dan pesan wajib diisi.');
             }
-
-            let timerId = null;
-            if (mode === 'interval') {
-                const minutes = Math.max(1, Number(scheduleValue) || 1);
-                timerId = setInterval(async () => {
-                    try {
-                        const data = await callApi('/send', 'POST', { to: phone, message });
-                        logMsg('Jadwal Interval Terkirim', data);
-                    } catch (err) {
-                        logMsg('Error Jadwal Interval', err.message);
-                    }
-                }, minutes * 60 * 1000);
-            } else {
-                let lastSentMinute = '';
-                timerId = setInterval(async () => {
-                    const now = new Date();
-                    const hh = String(now.getHours()).padStart(2, '0');
-                    const mm = String(now.getMinutes()).padStart(2, '0');
-                    const currentHHMM = `${hh}:${mm}`;
-                    if (currentHHMM === scheduleValue && lastSentMinute !== currentHHMM) {
-                        lastSentMinute = currentHHMM;
-                        try {
-                            const data = await callApi('/send', 'POST', { to: phone, message });
-                            logMsg('Jadwal Harian Terkirim', data);
-                        } catch (err) {
-                            logMsg('Error Jadwal Harian', err.message);
-                        }
-                    }
-                }, 15000);
+            try {
+                const data = await callApi('/schedule/create', 'POST', {
+                    phone,
+                    mode,
+                    scheduleValue,
+                    message
+                });
+                logMsg('Jadwal Kirim Otomatis', data);
+            } catch (err) {
+                logMsg('Error Jadwal', err.message);
             }
-
-            schedules.push({ phone, mode, scheduleValue, message, timerId });
-            renderSchedules();
-            logMsg('Jadwal Aktif', { phone, mode, scheduleValue });
         });
 
         setConnectedState(false, 'Belum terhubung');
         renderQr(null, 'Memuat QR otomatis...');
         updateOtpCurlPreview();
+        loadAutoReplyConfig();
         startAutoSync();
     </script>
 </body>
