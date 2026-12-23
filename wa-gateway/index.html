@@ -3,365 +3,272 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WA Gateway Control Panel</title>
+  <title>Tautkan WA & OTP Tester</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --border: #334155;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 24px;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .container {
-      max-width: 820px;
-      margin: 0 auto;
-      display: grid;
-      gap: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 520px;
+      margin: 32px auto;
+      padding: 0 16px;
+      background: #f8fafc;
+      color: #0f172a;
     }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-    h1 { margin: 0 0 6px; font-size: 1.4rem; }
-    h2 { margin: 0 0 12px; font-size: 1.05rem; }
-    .muted { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    input, textarea, select {
+    h2 { margin: 0 0 8px; font-size: 1.25rem; }
+    h3 { margin: 0 0 10px; font-size: 1rem; }
+    label { display: block; font-size: 0.9rem; margin-top: 8px; margin-bottom: 4px; }
+    input, button {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--text);
-      margin-bottom: 12px;
+      font-size: 0.95rem;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+    input {
+      border: 1px solid #cbd5e1;
+      margin-bottom: 8px;
     }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     button {
-      background: var(--accent);
-      color: #052e16;
       border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
+      background: #0f172a;
+      color: #ffffff;
       font-weight: 600;
       cursor: pointer;
+      margin-top: 4px;
     }
     button.secondary {
-      background: #334155;
-      color: var(--text);
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .row { display: flex; gap: 8px; }
+    .row button { margin-top: 0; }
+    #qrBox {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 220px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      margin: 12px 0;
+      background: #f8fafc;
+      padding: 12px;
+    }
+    .pairing-box {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-align: center;
+      padding: 12px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: none;
+    }
+    #log {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
     }
     .badge {
       display: inline-block;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.8rem;
-      background: #334155;
-    }
-    #qr-box {
-      margin-top: 12px;
-      min-height: 190px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #fff;
-      color: #0f172a;
-      border-radius: 10px;
-      padding: 12px;
-    }
-    pre {
-      background: #0b1120;
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: 0.85rem;
-      margin: 0;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <h1>WA Gateway Control Panel</h1>
-      <p class="muted">Frontend statis untuk GitHub Pages. Konfigurasi tersimpan lokal di browser.</p>
+  <h2>Panel Tautkan WA & OTP</h2>
+  <div>Status Koneksi: <span id="connStatus" class="badge">Belum terhubung</span></div>
+
+  <!-- Bagian 1: Kode QR -->
+  <div class="card" style="margin-top: 14px;">
+    <h3>1. Tautkan dengan Kode QR</h3>
+    <div id="qrBox">
+      <canvas id="qrCanvas"></canvas>
+      <span id="qrPlaceholder">Klik "Muat QR" untuk mengambil kode QR dari server.</span>
     </div>
-
-    <div class="card">
-      <h2>1. Koneksi Backend</h2>
-      <div class="grid-2">
-        <div>
-          <label for="api-url">URL Backend (contoh: https://api.domainanda.com)</label>
-          <input id="api-url" type="url" placeholder="https://api.domainanda.com" />
-        </div>
-        <div>
-          <label for="api-key">API Key / Token</label>
-          <input id="api-key" type="password" placeholder="Masukkan token akses" />
-        </div>
-      </div>
-      <div class="row">
-        <button id="save-config">Simpan Pengaturan</button>
-        <button id="check-status" class="secondary">Cek Status WA</button>
-        <span id="status-badge" class="badge">Belum dicek</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>2. Tautkan Perangkat (QR Code)</h2>
-      <p class="muted">Ambil QR code dari backend lalu pindai lewat menu Perangkat Tertaut di aplikasi WhatsApp.</p>
-      <button id="load-qr">Ambil QR Code</button>
-      <div id="qr-box">
-        <span style="color:#475569; font-size:0.9rem;">QR code akan muncul di sini</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>3. Kirim OTP / Pesan</h2>
-      <div class="grid-2">
-        <div>
-          <label for="phone">Nomor Tujuan (contoh: 6281234567890)</label>
-          <input id="phone" type="text" placeholder="6281234567890" />
-        </div>
-        <div>
-          <label for="mode">Mode Pesan</label>
-          <select id="mode">
-            <option value="otp">Kode OTP Otomatis (6 digit)</option>
-            <option value="custom">Pesan Teks Biasa</option>
-          </select>
-        </div>
-      </div>
-
-      <label for="message">Isi Pesan (gunakan {otp} bila memilih mode OTP)</label>
-      <textarea id="message" rows="3">Kode verifikasi (OTP) Anda adalah {otp}. Berlaku 5 menit.</textarea>
-
-      <button id="send-msg">Kirim Sekarang</button>
-    </div>
-
-    <div class="card">
-      <h2>4. Aturan Balas Otomatis (Auto-Reply)</h2>
-      <p class="muted">Contoh aturan kata kunci sederhana yang bisa dikirim ke backend atau diuji di sini.</p>
-      <div class="grid-2">
-        <div>
-          <label for="keyword">Kata Kunci Pesan Masuk</label>
-          <input id="keyword" type="text" placeholder="contoh: info atau harga" />
-        </div>
-        <div>
-          <label for="reply-text">Balasan Otomatis</label>
-          <input id="reply-text" type="text" placeholder="Halo, pesan Anda sudah diterima." />
-        </div>
-      </div>
-      <div class="row">
-        <button id="save-rule">Simpan Aturan ke Backend</button>
-        <button id="save-rule-local" class="secondary">Simpan Lokal Saja</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Log Aktivitas & Respons</h2>
-      <pre id="log">Siap...</pre>
+    <div class="row">
+      <button id="loadQrBtn" type="button">Muat QR</button>
+      <button id="autoPollBtn" type="button" class="secondary">Auto-Cek: OFF</button>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <!-- Bagian 2: Tautkan dengan Nomor HP (Pairing Code) -->
+  <div class="card">
+    <h3>2. Tautkan dengan Nomor WA (Pairing Code)</h3>
+    <label for="pairPhone">Nomor WA yang ingin ditautkan (contoh: 6281234567890)</label>
+    <input id="pairPhone" type="text" placeholder="6281234567890" />
+    <button id="pairBtn" type="button">Minta Pairing Code</button>
+    <div id="pairingResult" class="pairing-box"></div>
+  </div>
+
+  <!-- Bagian 3: Kirim & Verifikasi OTP -->
+  <div class="card">
+    <h3>3. Uji Kirim & Verifikasi OTP</h3>
+    <label for="otpPhone">Nomor WA Tujuan</label>
+    <input id="otpPhone" type="text" placeholder="081234567890" />
+    <button id="sendOtpBtn" type="button">Kirim OTP</button>
+
+    <label for="otpCode">Kode OTP</label>
+    <input id="otpCode" type="text" placeholder="Masukkan kode OTP" />
+    <button id="verifyOtpBtn" type="button" class="secondary">Verifikasi OTP</button>
+  </div>
+
+  <!-- Log Respons -->
+  <div class="card">
+    <h3>Log Aktivitas</h3>
+    <div id="log">Siap digunakan. Ganti API_BASE sesuai alamat backend Anda.</div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "wa_gateway_panel_v2";
+    // Ganti dengan URL backend Anda (pastikan CORS aktif)
+    const API_BASE = 'https://YOUR-WAIFLY-API-URL';
 
-    const el = {
-      apiUrl: document.getElementById("api-url"),
-      apiKey: document.getElementById("api-key"),
-      saveConfig: document.getElementById("save-config"),
-      checkStatus: document.getElementById("check-status"),
-      statusBadge: document.getElementById("status-badge"),
-      loadQr: document.getElementById("load-qr"),
-      qrBox: document.getElementById("qr-box"),
-      phone: document.getElementById("phone"),
-      mode: document.getElementById("mode"),
-      message: document.getElementById("message"),
-      sendMsg: document.getElementById("send-msg"),
-      keyword: document.getElementById("keyword"),
-      replyText: document.getElementById("reply-text"),
-      saveRule: document.getElementById("save-rule"),
-      saveRuleLocal: document.getElementById("save-rule-local"),
-      log: document.getElementById("log")
-    };
+    const connStatusEl = document.getElementById('connStatus');
+    const qrCanvas = document.getElementById('qrCanvas');
+    const qrPlaceholder = document.getElementById('qrPlaceholder');
+    const pairingResult = document.getElementById('pairingResult');
+    const logEl = document.getElementById('log');
 
-    function writeLog(data) {
-      el.log.textContent = typeof data === "string"
-        ? data
-        : JSON.stringify(data, null, 2);
+    let pollTimer = null;
+
+    function writeLog(title, payload) {
+      const time = new Date().toLocaleTimeString('id-ID');
+      const text = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
+      logEl.textContent = `[${time}] ${title}\n${text}\n\n` + logEl.textContent;
     }
 
-    function getConfig() {
-      return {
-        baseUrl: el.apiUrl.value.trim().replace(/\/+$/, ""),
-        apiKey: el.apiKey.value.trim()
-      };
+    function setConnectionBadge(connected, labelText) {
+      connStatusEl.textContent = labelText || (connected ? 'Terhubung' : 'Belum terhubung');
+      connStatusEl.style.background = connected ? '#dcfce7' : '#e2e8f0';
+      connStatusEl.style.color = connected ? '#166534' : '#334155';
     }
 
-    function persistLocal() {
-      const { baseUrl, apiKey } = getConfig();
-      const rule = {
-        keyword: el.keyword.value.trim(),
-        reply: el.replyText.value.trim()
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ baseUrl, apiKey, rule }));
-    }
-
-    function loadLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (data.baseUrl) el.apiUrl.value = data.baseUrl;
-        if (data.apiKey) el.apiKey.value = data.apiKey;
-        if (data.rule?.keyword) el.keyword.value = data.rule.keyword;
-        if (data.rule?.reply) el.replyText.value = data.rule.reply;
-      } catch {
-        writeLog("Gagal memuat data lokal.");
+    async function renderQrString(qrString) {
+      if (!qrString) {
+        qrCanvas.style.display = 'none';
+        qrPlaceholder.style.display = 'inline';
+        return;
       }
+      qrPlaceholder.style.display = 'none';
+      qrCanvas.style.display = 'block';
+      await QRCode.toCanvas(qrCanvas, qrString, { width: 200 });
     }
 
-    async function callApi(path, options = {}) {
-      const { baseUrl, apiKey } = getConfig();
-      if (!baseUrl) throw new Error("URL backend belum diisi.");
-
-      const headers = {
-        "Content-Type": "application/json",
-        ...(apiKey ? { "Authorization": `Bearer ${apiKey}` } : {}),
-        ...(options.headers || {})
-      };
-
-      const res = await fetch(`${baseUrl}${path}`, { ...options, headers });
-      const text = await res.text();
-      let parsed;
+    // Asumsi respons backend GET /status-qr:
+    // { connected: true/false, qr: "string_qr_atau_null", user: "628xxx@s.whatsapp.net" }
+    async function fetchStatusAndQr() {
       try {
-        parsed = JSON.parse(text);
-      } catch {
-        parsed = { raw: text };
-      }
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}: ${JSON.stringify(parsed)}`);
-      }
-      return parsed;
-    }
+        const res = await fetch(`${API_BASE}/status-qr`);
+        const data = await res.json();
 
-    function generateOtp() {
-      return String(Math.floor(100000 + Math.random() * 900000));
-    }
+        setConnectionBadge(
+          Boolean(data.connected),
+          data.connected ? `Terhubung (${data.user || 'WA aktif'})` : 'Menunggu tautan'
+        );
 
-    el.saveConfig.addEventListener("click", () => {
-      persistLocal();
-      writeLog("Pengaturan koneksi disimpan di browser.");
-    });
-
-    el.checkStatus.addEventListener("click", async () => {
-      try {
-        writeLog("Mengecek status perangkat...");
-        const res = await callApi("/api/status");
-        el.statusBadge.textContent = res.status || "Terhubung";
-        writeLog(res);
+        await renderQrString(data.connected ? null : data.qr);
+        writeLog('Status & QR', data);
       } catch (err) {
-        el.statusBadge.textContent = "Error";
-        writeLog(err.message);
+        writeLog('Error ambil status/QR', err.message);
+      }
+    }
+
+    document.getElementById('loadQrBtn').addEventListener('click', fetchStatusAndQr);
+
+    document.getElementById('autoPollBtn').addEventListener('click', (e) => {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+        e.target.textContent = 'Auto-Cek: OFF';
+      } else {
+        fetchStatusAndQr();
+        pollTimer = setInterval(fetchStatusAndQr, 4000);
+        e.target.textContent = 'Auto-Cek: ON (4d)';
       }
     });
 
-    el.loadQr.addEventListener("click", async () => {
-      try {
-        writeLog("Meminta QR code...");
-        const res = await callApi("/api/qr");
-        el.qrBox.innerHTML = "";
-
-        if (res.qrImage) {
-          const img = document.createElement("img");
-          img.src = res.qrImage;
-          img.alt = "QR Code WhatsApp";
-          img.style.maxWidth = "220px";
-          el.qrBox.appendChild(img);
-        } else if (res.qr) {
-          const canvas = document.createElement("canvas");
-          el.qrBox.appendChild(canvas);
-          await QRCode.toCanvas(canvas, res.qr, { width: 220 });
-        } else {
-          el.qrBox.textContent = res.message || "QR tidak tersedia.";
-        }
-        writeLog(res);
-      } catch (err) {
-        el.qrBox.textContent = "Gagal memuat QR";
-        writeLog(err.message);
+    // Asumsi respons backend POST /pair-code dengan body { phone }:
+    // { ok: true, code: "ABCD1234" }
+    document.getElementById('pairBtn').addEventListener('click', async () => {
+      const phone = document.getElementById('pairPhone').value.trim();
+      if (!phone) {
+        writeLog('Peringatan', 'Masukkan nomor WA terlebih dahulu.');
+        return;
       }
-    });
-
-    el.sendMsg.addEventListener("click", async () => {
       try {
-        const to = el.phone.value.trim();
-        let text = el.message.value.trim();
-        if (!to || !text) throw new Error("Nomor tujuan dan pesan wajib diisi.");
-
-        let otpCode = null;
-        if (el.mode.value === "otp") {
-          otpCode = generateOtp();
-          text = text.includes("{otp}") ? text.replaceAll("{otp}", otpCode) : `${text} ${otpCode}`;
-        }
-
-        writeLog("Mengirim pesan...");
-        const res = await callApi("/api/send-message", {
-          method: "POST",
-          body: JSON.stringify({ to, message: text, otp: otpCode })
+        const res = await fetch(`${API_BASE}/pair-code`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone })
         });
-        writeLog({ otpGenerated: otpCode, response: res });
+        const data = await res.json();
+        if (data.code) {
+          pairingResult.style.display = 'block';
+          pairingResult.textContent = data.code;
+        }
+        writeLog('Pairing Code', data);
       } catch (err) {
-        writeLog(err.message);
+        writeLog('Error pairing code', err.message);
       }
     });
 
-    el.saveRuleLocal.addEventListener("click", () => {
-      persistLocal();
-      writeLog({
-        savedLocally: true,
-        rule: {
-          keyword: el.keyword.value.trim(),
-          reply: el.replyText.value.trim()
-        }
-      });
-    });
-
-    el.saveRule.addEventListener("click", async () => {
+    document.getElementById('sendOtpBtn').addEventListener('click', async () => {
+      const phone = document.getElementById('otpPhone').value.trim();
+      if (!phone) {
+        writeLog('Peringatan', 'Masukkan nomor WA tujuan OTP.');
+        return;
+      }
       try {
-        persistLocal();
-        const payload = {
-          keyword: el.keyword.value.trim(),
-          reply: el.replyText.value.trim()
-        };
-        if (!payload.keyword || !payload.reply) {
-          throw new Error("Kata kunci dan balasan otomatis wajib diisi.");
-        }
-        writeLog("Mengirim aturan auto-reply ke backend...");
-        const res = await callApi("/api/auto-reply", {
-          method: "POST",
-          body: JSON.stringify(payload)
+        const res = await fetch(`${API_BASE}/otp/send`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone })
         });
-        writeLog(res);
+        const data = await res.json();
+        writeLog('Kirim OTP', data);
       } catch (err) {
-        writeLog(err.message);
+        writeLog('Error kirim OTP', err.message);
       }
     });
 
-    loadLocal();
+    document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
+      const phone = document.getElementById('otpPhone').value.trim();
+      const otp = document.getElementById('otpCode').value.trim();
+      if (!phone || !otp) {
+        writeLog('Peringatan', 'Nomor WA dan kode OTP wajib diisi.');
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/otp/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, otp })
+        });
+        const data = await res.json();
+        writeLog('Verifikasi OTP', data);
+      } catch (err) {
+        writeLog('Error verifikasi OTP', err.message);
+      }
+    });
+
+    renderQrString(null);
   </script>
 </body>
 </html>
