@@ -907,7 +907,7 @@
                         <i class="fas fa-layer-group"></i> Sitenexs Gateway Console
                     </div>
                     <h1>Kelola Koneksi & Automasi <span>WhatsApp Bisnis</span></h1>
-                    <p>Tautkan akun WhatsApp via QR atau Pairing Code, kirim/verifikasi OTP dari web atau API, atur balasan otomatis AI Gemini, serta jalankan blast berjeda dan pesan terjadwal.</p>
+                    <p>Tautkan akun WhatsApp via QR atau Pairing Code, kirim/verifikasi OTP dari web atau API, atur balasan otomatis AI Mistral, serta jalankan blast berjeda dan pesan terjadwal.</p>
                 </div>
                 <div class="status-pill" id="heroConnBadge">
                     <span id="heroLamp" class="status-lamp"></span>
@@ -1046,33 +1046,32 @@
                 <!-- Tab 3: Auto-Reply -->
                 <div id="panel-autoreply" class="card panel">
                     <div class="card-head">
-                        <h3>Auto-Reply Cerdas (AI Gemini)</h3>
-                        <span class="tag-pill" id="geminiKeysBadge">4 Key Server Aktif</span>
+                        <h3>Auto-Reply Cerdas (AI Mistral)</h3>
+                        <span class="tag-pill" id="aiKeyBadge">Mistral Server</span>
                     </div>
-                    <p class="hint">4 API key Gemini sudah ditanam langsung di server (dipanggil paralel tercepat). Atur status AI, model, instruksi, dan aturan balasan di bawah ini.</p>
+                    <p class="hint">API key Mistral dikonfigurasi di server. Atur status AI, model, instruksi, dan aturan balasan di bawah ini.</p>
 
                     <div class="grid-2">
                         <div>
                             <label for="aiAutoReplyToggle">Status Auto-Reply AI</label>
                             <select id="aiAutoReplyToggle">
-                                <option value="true" selected>Aktif — Balas Otomatis dengan Gemini AI</option>
+                                <option value="true" selected>Aktif — Balas Otomatis dengan Mistral AI</option>
                                 <option value="false">Nonaktif — Hanya Balas Keyword Persis</option>
                             </select>
                         </div>
                         <div>
-                            <label for="geminiModelPreset">Pilihan Tipe / Model Gemini</label>
-                            <select id="geminiModelPreset">
-                                <option value="gemini-2.5-flash-lite" selected>gemini-2.5-flash-lite (Cepat)</option>
-                                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-                                <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-                                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                            <label for="aiModelPreset">Pilihan Model Mistral</label>
+                            <select id="aiModelPreset">
+                                <option value="mistral-small-latest" selected>mistral-small-latest (Cepat)</option>
+                                <option value="open-mistral-nemo">open-mistral-nemo</option>
+                                <option value="mistral-medium-latest">mistral-medium-latest</option>
                                 <option value="custom">Kustom (Isi Manual di Bawah)</option>
                             </select>
                         </div>
                     </div>
 
-                    <label for="geminiModelInput">Tipe / Nama Model Gemini Aktif</label>
-                    <input id="geminiModelInput" type="text" value="gemini-2.5-flash-lite" placeholder="contoh: gemini-2.5-flash-lite atau gemini-3.8-flash" />
+                    <label for="aiModelInput">Nama Model AI Aktif</label>
+                    <input id="aiModelInput" type="text" value="mistral-small-latest" placeholder="contoh: mistral-small-latest" />
 
                     <label for="aiSystemPrompt">Instruksi / Peran AI</label>
                     <textarea id="aiSystemPrompt" placeholder="Instruksi perilaku AI saat membalas chat WhatsApp..."></textarea>
@@ -1215,7 +1214,7 @@
     <script>
         const BASE_URL = 'https://api.sitenexs.com';
         const API_KEY = 'wa-gateway-sitenexs';
-        const STORAGE_KEY = 'sitenexs_wa_console_v2';
+        const STORAGE_KEY = 'sitenexs_wa_console_mistral_v1';
 
         const statusLamp = document.getElementById('statusLamp');
         const heroLamp = document.getElementById('heroLamp');
@@ -1237,7 +1236,7 @@
         const replyList = document.getElementById('replyList');
         const otpCurlBox = document.getElementById('otpCurlBox');
         const copyCurlStatus = document.getElementById('copyCurlStatus');
-        const geminiKeysBadge = document.getElementById('geminiKeysBadge');
+        const aiKeyBadge = document.getElementById('aiKeyBadge');
         const logBox = document.getElementById('logBox');
 
         const pairPhoneEl = document.getElementById('pairPhone');
@@ -1248,8 +1247,8 @@
         const otpCodeEl = document.getElementById('otpCode');
 
         const aiToggleEl = document.getElementById('aiAutoReplyToggle');
-        const geminiModelPresetEl = document.getElementById('geminiModelPreset');
-        const geminiModelInputEl = document.getElementById('geminiModelInput');
+        const aiModelPresetEl = document.getElementById('aiModelPreset');
+        const aiModelInputEl = document.getElementById('aiModelInput');
         const aiPromptEl = document.getElementById('aiSystemPrompt');
 
         const blastNumbersEl = document.getElementById('blastNumbers');
@@ -1270,18 +1269,18 @@
         let lastConnectedState = null;
 
         let aiEnabled = true;
-        let geminiModel = 'gemini-2.5-flash-lite';
+        let aiModel = 'mistral-small-latest';
         let systemPrompt =
             'Asisten WA Sitenexs. Jawab singkat, langsung ke inti, ramah, bahasa Indonesia.';
 
         aiPromptEl.value = systemPrompt;
 
-        function updateKeyCountBadge(count) {
-            const n = Number(count);
-            if (Number.isFinite(n) && n > 0) {
-                geminiKeysBadge.textContent = `${n} Key Server Aktif`;
+        function updateAiKeyBadge(hasKey, provider = 'Mistral') {
+            const labelProvider = String(provider || 'Mistral').toUpperCase();
+            if (hasKey) {
+                aiKeyBadge.textContent = `${labelProvider} Key Aktif`;
             } else {
-                geminiKeysBadge.textContent = 'Key Server';
+                aiKeyBadge.textContent = `${labelProvider} Key Belum Diatur`;
             }
         }
 
@@ -1339,7 +1338,7 @@
                     otpExpiry: otpExpiryEl.value,
                     otpCode: otpCodeEl.value,
                     aiEnabled: aiToggleEl.value === 'true',
-                    geminiModel: geminiModelInputEl.value,
+                    aiModel: aiModelInputEl.value,
                     systemPrompt: aiPromptEl.value,
                     rules,
                     blastNumbers: blastNumbersEl.value,
@@ -1373,11 +1372,12 @@
                     aiEnabled = saved.aiEnabled;
                     aiToggleEl.value = String(aiEnabled);
                 }
-                if (typeof saved.geminiModel === 'string' && saved.geminiModel.trim()) {
-                    geminiModel = saved.geminiModel.trim();
-                    geminiModelInputEl.value = geminiModel;
-                    const matched = Array.from(geminiModelPresetEl.options).find((o) => o.value === geminiModel);
-                    geminiModelPresetEl.value = matched ? matched.value : 'custom';
+                const savedModel = saved.aiModel || saved.geminiModel;
+                if (typeof savedModel === 'string' && savedModel.trim()) {
+                    aiModel = savedModel.trim();
+                    aiModelInputEl.value = aiModel;
+                    const matched = Array.from(aiModelPresetEl.options).find((o) => o.value === aiModel);
+                    aiModelPresetEl.value = matched ? matched.value : 'custom';
                 }
                 if (typeof saved.systemPrompt === 'string' && saved.systemPrompt.trim()) {
                     systemPrompt = saved.systemPrompt.trim();
@@ -1493,7 +1493,7 @@
 
         [
             otpCustomCodeEl, otpLengthEl, otpExpiryEl, otpCodeEl,
-            geminiModelInputEl, aiPromptEl,
+            aiModelInputEl, aiPromptEl,
             blastNumbersEl, delayMinEl, delayMaxEl, blastMessageEl,
             schedModeEl, schedValueEl, schedMessageEl
         ].forEach((el) => {
@@ -1708,8 +1708,8 @@
         async function syncStatusAndCodes({ forceQrFetch = false, verboseLog = false } = {}) {
             try {
                 const statusData = await callApi('/status');
-                if (typeof statusData.geminiKeyCount === 'number') {
-                    updateKeyCountBadge(statusData.geminiKeyCount);
+                if (typeof statusData.hasAiApiKey === 'boolean') {
+                    updateAiKeyBadge(statusData.hasAiApiKey, statusData.aiProvider || 'Mistral');
                 }
 
                 const isConn = Boolean(statusData.connected);
@@ -1857,24 +1857,24 @@
             }
         });
 
-        geminiModelPresetEl.addEventListener('change', async () => {
-            if (geminiModelPresetEl.value !== 'custom') {
-                geminiModelInputEl.value = geminiModelPresetEl.value;
+        aiModelPresetEl.addEventListener('change', async () => {
+            if (aiModelPresetEl.value !== 'custom') {
+                aiModelInputEl.value = aiModelPresetEl.value;
                 saveToLocalStorage();
                 try {
-                    await pushAutoReplyConfig('Update Model Gemini');
+                    await pushAutoReplyConfig('Update Model AI');
                 } catch (err) {
-                    logMsg('Error Update Model Gemini', err.message);
+                    logMsg('Error Update Model AI', err.message);
                 }
             }
         });
 
-        geminiModelInputEl.addEventListener('input', () => {
-            const val = geminiModelInputEl.value.trim();
-            const matchedOption = Array.from(geminiModelPresetEl.options).find(
+        aiModelInputEl.addEventListener('input', () => {
+            const val = aiModelInputEl.value.trim();
+            const matchedOption = Array.from(aiModelPresetEl.options).find(
                 (opt) => opt.value === val
             );
-            geminiModelPresetEl.value = matchedOption ? matchedOption.value : 'custom';
+            aiModelPresetEl.value = matchedOption ? matchedOption.value : 'custom';
             saveToLocalStorage();
         });
 
@@ -1893,20 +1893,20 @@
 
         async function pushAutoReplyConfig(logTitle = 'Simpan Konfigurasi Auto-Reply') {
             aiEnabled = aiToggleEl.value === 'true';
-            geminiModel = geminiModelInputEl.value.trim() || 'gemini-2.5-flash-lite';
+            aiModel = aiModelInputEl.value.trim() || 'mistral-small-latest';
             systemPrompt = aiPromptEl.value.trim() || systemPrompt;
             saveToLocalStorage();
 
             const payload = {
                 aiEnabled,
-                geminiModel,
+                aiModel,
                 systemPrompt,
                 rules,
             };
 
             const data = await callApi('/auto-reply', 'POST', payload);
-            if (typeof data.geminiKeyCount === 'number') {
-                updateKeyCountBadge(data.geminiKeyCount);
+            if (typeof data.hasAiApiKey === 'boolean') {
+                updateAiKeyBadge(data.hasAiApiKey, data.aiProvider || 'Mistral');
             }
             logMsg(logTitle, data);
         }
@@ -1914,20 +1914,21 @@
         async function loadAutoReplyConfig() {
             try {
                 const data = await callApi('/auto-reply', 'GET');
-                if (typeof data.geminiKeyCount === 'number') {
-                    updateKeyCountBadge(data.geminiKeyCount);
+                if (typeof data.hasAiApiKey === 'boolean') {
+                    updateAiKeyBadge(data.hasAiApiKey, data.aiProvider || 'Mistral');
                 }
                 if (typeof data.aiEnabled === 'boolean') {
                     aiEnabled = data.aiEnabled;
                     aiToggleEl.value = String(aiEnabled);
                 }
-                if (typeof data.geminiModel === 'string' && data.geminiModel.trim()) {
-                    geminiModel = data.geminiModel.trim();
-                    geminiModelInputEl.value = geminiModel;
-                    const matchedOption = Array.from(geminiModelPresetEl.options).find(
-                        (opt) => opt.value === geminiModel
+                const serverModel = data.aiModel || data.geminiModel;
+                if (typeof serverModel === 'string' && serverModel.trim()) {
+                    aiModel = serverModel.trim();
+                    aiModelInputEl.value = aiModel;
+                    const matchedOption = Array.from(aiModelPresetEl.options).find(
+                        (opt) => opt.value === aiModel
                     );
-                    geminiModelPresetEl.value = matchedOption ? matchedOption.value : 'custom';
+                    aiModelPresetEl.value = matchedOption ? matchedOption.value : 'custom';
                 }
                 if (typeof data.systemPrompt === 'string' && data.systemPrompt.trim()) {
                     systemPrompt = data.systemPrompt.trim();
