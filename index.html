@@ -660,17 +660,19 @@
             align-items: center;
             justify-content: center;
             width: 100%;
-            padding: 1rem 0 2.5rem 0;
+            padding: 1.5rem 0 2.75rem 0;
             overflow: visible;
         }
 
-        /* HANDPHONE MOCKUP */
+        /* HANDPHONE MOCKUP - BAYANGAN MELENGKUNG MENGIKUTI BENTUK HP */
         .phone-mockup-wrapper {
             perspective: 1200px;
             margin: 0 auto;
             display: flex;
             justify-content: center;
             align-items: center;
+            padding: 1.25rem;
+            overflow: visible;
             transition: var(--transition);
         }
         .phone-mockup {
@@ -680,14 +682,22 @@
             border-radius: 40px;
             padding: 12px;
             transform: rotateY(-18deg) rotateX(5deg) rotateZ(2deg);
-            box-shadow: -35px 35px 60px -15px rgba(15, 23, 42, 0.5), inset 0 0 0 2px #475569, inset -3px 0 6px rgba(255,255,255,0.15);
+            box-shadow:
+                -16px 24px 36px -10px rgba(15, 23, 42, 0.36),
+                -6px 10px 18px -6px rgba(15, 23, 42, 0.2),
+                inset 0 0 0 2px #475569,
+                inset -3px 0 6px rgba(255,255,255,0.15);
             position: relative;
             transform-style: preserve-3d;
-            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
         .phone-mockup-wrapper:hover .phone-mockup {
             transform: rotateY(-5deg) rotateX(2deg) rotateZ(0deg) scale(1.05);
-            box-shadow: -18px 20px 40px -10px rgba(15, 23, 42, 0.38), inset 0 0 0 2px #475569, inset -2px 0 4px rgba(255,255,255,0.1);
+            box-shadow:
+                -10px 18px 30px -8px rgba(15, 23, 42, 0.28),
+                -4px 8px 14px -4px rgba(15, 23, 42, 0.16),
+                inset 0 0 0 2px #475569,
+                inset -2px 0 4px rgba(255,255,255,0.1);
         }
         .phone-mockup::before {
             content: '';
@@ -1073,7 +1083,14 @@
             .solutions-grid { grid-template-columns: repeat(2, 1fr); }
             .about-info-grid { grid-template-columns: repeat(2, 1fr); }
             .utility-grid { grid-template-columns: 1fr; }
-            .phone-mockup { transform: rotateY(-18deg) rotateX(5deg) rotateZ(2deg) scale(0.9); }
+            .phone-mockup {
+                transform: rotateY(-18deg) rotateX(5deg) rotateZ(2deg) scale(0.9);
+                box-shadow:
+                    -14px 20px 30px -10px rgba(15, 23, 42, 0.34),
+                    -5px 8px 16px -6px rgba(15, 23, 42, 0.18),
+                    inset 0 0 0 2px #475569,
+                    inset -3px 0 6px rgba(255,255,255,0.15);
+            }
             .phone-mockup-wrapper:hover .phone-mockup { transform: rotateY(-5deg) rotateX(2deg) rotateZ(0deg) scale(1.05); }
         }
 
@@ -1122,9 +1139,18 @@
             .whatsapp-float { width: 52px; height: 52px; font-size: 1.6rem; }
             .demo-tabs { gap: 0.5rem; }
             .demo-tab-btn { padding: 0.55rem 0.95rem; font-size: 0.8rem; }
-            .demo-section-container { padding: 1rem 0; overflow: hidden; }
-            .phone-mockup-wrapper { perspective: 800px; }
-            .phone-mockup { transform: rotateY(-8deg) rotateX(2deg) scale(0.85); margin-top: -15px; margin-bottom: -15px; }
+            .demo-section-container { padding: 0.75rem 0; overflow: visible; }
+            .phone-mockup-wrapper { perspective: 800px; padding: 0.75rem 1.25rem; }
+            .phone-mockup {
+                transform: rotateY(-8deg) rotateX(2deg) scale(0.85);
+                margin-top: -28px;
+                margin-bottom: -28px;
+                box-shadow:
+                    -10px 16px 26px -8px rgba(15, 23, 42, 0.32),
+                    -4px 6px 12px -4px rgba(15, 23, 42, 0.16),
+                    inset 0 0 0 2px #475569,
+                    inset -3px 0 6px rgba(255,255,255,0.15);
+            }
             .phone-mockup-wrapper:hover .phone-mockup { transform: rotateY(0deg) rotateX(0deg) scale(0.9); }
         }
     </style>
@@ -1854,7 +1880,6 @@
                 if (founderModal) founderModal.classList.remove('active');
             }
 
-            // Delegasi klik modal pendiri agar tidak duplikat event listener saat render ulang
             document.addEventListener('click', (e) => {
                 const trigger = e.target.closest('.open-founder-modal');
                 if (trigger) {
@@ -2198,7 +2223,7 @@
                         if (userData?.paketLangganan) applyUserPackageTheme(userData.paketLangganan);
                         updateNavUserUI({ uid: savedUid }, userData);
                         checkAndShowWelcomeToast(userData?.namaLengkap || 'Mitra');
-                    } catch (e) {
+                    } catch(e) {
                         resetAuthUI();
                     }
                 } else {
