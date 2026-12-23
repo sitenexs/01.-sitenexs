@@ -80,7 +80,6 @@
             padding: 0 1.25rem;
         }
 
-        /* Header / Navbar */
         header {
             position: fixed;
             top: 0;
@@ -178,7 +177,6 @@
             white-space: nowrap;
         }
 
-        /* Buttons */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -245,7 +243,6 @@
             margin-top: 0.65rem;
         }
 
-        /* Hamburger & Mobile Sidebar */
         .hamburger {
             display: none;
             background: var(--bg-surface-2);
@@ -368,7 +365,6 @@
             border-top: 1px solid var(--border-subtle);
         }
 
-        /* Hero Summary */
         .console-hero {
             padding: 5.75rem 0 0.85rem 0;
         }
@@ -419,7 +415,6 @@
             max-width: 640px;
         }
 
-        /* Main Console Grid */
         .console-main {
             padding: 0.5rem 0 4rem 0;
         }
@@ -714,7 +709,6 @@
             overflow-y: auto;
         }
 
-        /* Footer */
         footer {
             background-color: #070c16;
             border-top: 1px solid var(--border-subtle);
@@ -847,7 +841,6 @@
 </head>
 <body>
 
-    <!-- Header / Navbar -->
     <header>
         <div class="container nav-container">
             <a href="https://sitenexs.com" class="logo">
@@ -871,7 +864,6 @@
         </div>
     </header>
 
-    <!-- Mobile Sidebar & Overlay -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <aside class="mobile-sidebar" id="mobileSidebar">
         <div class="sidebar-header">
@@ -905,7 +897,6 @@
         </div>
     </aside>
 
-    <!-- Hero Summary -->
     <section class="console-hero">
         <div class="container">
             <div class="hero-box">
@@ -914,7 +905,7 @@
                         <i class="fas fa-layer-group"></i> Sitenexs Gateway Console
                     </div>
                     <h1>Kelola Koneksi & Automasi <span>WhatsApp Bisnis</span></h1>
-                    <p>Tautkan akun WhatsApp via QR atau Pairing Code, kirim/verifikasi OTP dari web atau API, atur balasan otomatis AI OpenRouter, serta jalankan blast berjeda dan pesan terjadwal.</p>
+                    <p>Tautkan akun WhatsApp via QR atau Pairing Code, kirim/verifikasi OTP dari web atau API, atur balasan otomatis AI kustom, serta jalankan blast berjeda dan pesan terjadwal.</p>
                 </div>
                 <div class="status-pill" id="heroConnBadge">
                     <span id="heroLamp" class="status-lamp"></span>
@@ -924,7 +915,6 @@
         </div>
     </section>
 
-    <!-- Main Console -->
     <main class="console-main">
         <div class="container console-grid">
             <aside class="console-nav">
@@ -943,7 +933,6 @@
             </aside>
 
             <section>
-                <!-- Tab 1: Tautkan WA -->
                 <div id="panel-tautkan" class="panel active">
                     <div id="connectedStatusCard" class="card" style="display: none;">
                         <div class="card-head">
@@ -996,7 +985,6 @@
                     </div>
                 </div>
 
-                <!-- Tab 2: OTP API -->
                 <div id="panel-otp" class="card panel">
                     <div class="card-head">
                         <h3>Kirim & Verifikasi Kode OTP</h3>
@@ -1050,18 +1038,30 @@
                     </div>
                 </div>
 
-                <!-- Tab 3: Auto-Reply -->
                 <div id="panel-autoreply" class="card panel">
                     <div class="card-head">
-                        <h3>Auto-Reply Cerdas (AI OpenRouter)</h3>
-                        <span class="tag-pill" id="aiKeyBadge">OPENROUTER Key</span>
+                        <h3>Auto-Reply Cerdas (AI Kustom)</h3>
+                        <span class="tag-pill" id="aiKeyBadge">AI Key</span>
                     </div>
-                    <p class="hint">Masukkan <strong>API Key</strong> dan <strong>Model AI</strong> secara kustom (bisa disimpan ke <code>localStorage</code> browser agar mudah dipilih kembali).</p>
+                    <p class="hint">Atur <strong>API Endpoint</strong>, <strong>API Key</strong>, dan <strong>Model AI</strong> secara kustom (bisa disimpan ke <code>localStorage</code> browser agar mudah dipilih kembali).</p>
+
+                    <label for="aiBaseUrlInput">Endpoint API Chat Completions (Kustom)</label>
+                    <input id="aiBaseUrlInput" type="text" list="aiBaseUrlSuggestions" placeholder="https://api.openai.com/v1/chat/completions" />
+                    <datalist id="aiBaseUrlSuggestions"></datalist>
+
+                    <div class="btn-row">
+                        <button id="saveBaseUrlBtn" type="button" class="btn btn-outline btn-small">
+                            <i class="fas fa-plus"></i> Simpan Endpoint ke Pilihan
+                        </button>
+                        <button id="deleteBaseUrlBtn" type="button" class="btn btn-danger-soft btn-small">
+                            <i class="fas fa-trash"></i> Hapus Endpoint Kustom
+                        </button>
+                    </div>
 
                     <div class="grid-2">
                         <div>
-                            <label for="aiApiKeyInput">API Key AI (Kustom / OpenRouter)</label>
-                            <input id="aiApiKeyInput" type="password" list="savedApiKeysDatalist" placeholder="sk-or-v1-... (atau pilih dari daftar)" autocomplete="off" />
+                            <label for="aiApiKeyInput">API Key AI (Kustom)</label>
+                            <input id="aiApiKeyInput" type="password" list="savedApiKeysDatalist" placeholder="Masukkan API key kustom" autocomplete="off" />
                             <datalist id="savedApiKeysDatalist"></datalist>
                         </div>
                         <div>
@@ -1091,14 +1091,9 @@
                             </select>
                         </div>
                         <div>
-                            <label for="aiModelInput">Model AI (Input Bebas / Pilih Saran)</label>
-                            <input id="aiModelInput" type="text" list="aiModelSuggestions" value="openrouter/free" placeholder="Ketik model kustom, misal: openai/gpt-4o-mini" />
-                            <datalist id="aiModelSuggestions">
-                                <option value="openrouter/free">Router Gratis OpenRouter</option>
-                                <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B Free</option>
-                                <option value="google/gemma-3-27b-it:free">Gemma 3 27B Free</option>
-                                <option value="qwen/qwen3-next-80b-a3b-instruct:free">Qwen 3 80B Free</option>
-                            </datalist>
+                            <label for="aiModelInput">Model AI (Input Bebas / Pilih Tersimpan)</label>
+                            <input id="aiModelInput" type="text" list="aiModelSuggestions" placeholder="Ketik nama model kustom" />
+                            <datalist id="aiModelSuggestions"></datalist>
                         </div>
                     </div>
 
@@ -1126,7 +1121,6 @@
                     <div id="replyList"></div>
                 </div>
 
-                <!-- Tab 4: Blast & Jadwal -->
                 <div id="panel-blast" class="panel">
                     <div class="card">
                         <div class="card-head">
@@ -1190,7 +1184,6 @@
                     </div>
                 </div>
 
-                <!-- Log Respons API -->
                 <div class="card">
                     <div class="log-head">
                         <h3>Log Respons API</h3>
@@ -1202,7 +1195,6 @@
         </div>
     </main>
 
-    <!-- Footer -->
     <footer>
         <div class="container">
             <div class="footer-grid">
@@ -1252,7 +1244,7 @@
     <script>
         const BASE_URL = 'https://api.sitenexs.com';
         const API_KEY = 'wa-gateway-sitenexs';
-        const STORAGE_KEY = 'sitenexs_wa_console_openrouter_v3';
+        const STORAGE_KEY = 'sitenexs_wa_console_custom_ai_v1';
 
         const statusLamp = document.getElementById('statusLamp');
         const heroLamp = document.getElementById('heroLamp');
@@ -1284,6 +1276,11 @@
         const otpExpiryEl = document.getElementById('otpExpiry');
         const otpCodeEl = document.getElementById('otpCode');
 
+        const aiBaseUrlInputEl = document.getElementById('aiBaseUrlInput');
+        const aiBaseUrlSuggestions = document.getElementById('aiBaseUrlSuggestions');
+        const saveBaseUrlBtn = document.getElementById('saveBaseUrlBtn');
+        const deleteBaseUrlBtn = document.getElementById('deleteBaseUrlBtn');
+
         const savedApiKeysDatalist = document.getElementById('savedApiKeysDatalist');
         const aiApiKeyLabelEl = document.getElementById('aiApiKeyLabel');
         const aiApiKeyInputEl = document.getElementById('aiApiKeyInput');
@@ -1307,13 +1304,6 @@
         const schedValueEl = document.getElementById('schedValue');
         const schedMessageEl = document.getElementById('schedMessage');
 
-        const DEFAULT_MODELS = [
-            { value: 'openrouter/free', label: 'Router Gratis OpenRouter' },
-            { value: 'meta-llama/llama-3.3-70b-instruct:free', label: 'Llama 3.3 70B Free' },
-            { value: 'google/gemma-3-27b-it:free', label: 'Gemma 3 27B Free' },
-            { value: 'qwen/qwen3-next-80b-a3b-instruct:free', label: 'Qwen 3 80B Free' },
-        ];
-
         let pollTimer = null;
         let fastQrTimer = null;
         let isFetchingQr = false;
@@ -1321,14 +1311,16 @@
         let savedApiKeys = [];
         let selectedApiKeyId = '';
         let customModels = [];
+        let customBaseUrls = [];
         let lastRenderedQr = '';
         let lastRenderedCode = '';
         let lastConnectedState = null;
 
         let aiEnabled = true;
-        let aiModel = 'openrouter/free';
+        let aiBaseUrl = '';
+        let aiModel = '';
         let systemPrompt =
-            'Asisten WA Sitenexs. Jawab singkat, langsung ke inti, ramah, bahasa Indonesia.';
+            'Asisten WA Sitenexs. Jawab singkat, jelas, nyambung dengan konteks chat, ramah, bahasa Indonesia.';
 
         aiPromptEl.value = systemPrompt;
 
@@ -1351,32 +1343,35 @@
                 opt.label = item.label || `Key #${idx + 1}`;
                 savedApiKeysDatalist.appendChild(opt);
             });
-            updateAiKeyBadge(Boolean(getActiveAiApiKey()), 'OpenRouter');
+            updateAiKeyBadge(Boolean(getActiveAiApiKey()));
         }
 
         function renderModelSuggestions() {
             aiModelSuggestions.innerHTML = '';
-            const allModels = [...DEFAULT_MODELS];
-            customModels.forEach((m) => {
-                if (!allModels.some((d) => d.value === m)) {
-                    allModels.push({ value: m, label: 'Kustom' });
-                }
-            });
-            allModels.forEach((m) => {
+            const activeModel = String(aiModelInputEl.value || '').trim();
+            const list = Array.from(new Set([...customModels, activeModel].filter(Boolean)));
+            list.forEach((m) => {
                 const opt = document.createElement('option');
-                opt.value = m.value;
-                opt.label = m.label;
+                opt.value = m;
+                opt.label = 'Kustom';
                 aiModelSuggestions.appendChild(opt);
             });
         }
 
-        function updateAiKeyBadge(hasKey, provider = 'OpenRouter') {
-            const labelProvider = String(provider || 'OpenRouter').toUpperCase();
-            if (hasKey) {
-                aiKeyBadge.textContent = `${labelProvider} Key Aktif`;
-            } else {
-                aiKeyBadge.textContent = `${labelProvider} Key Server / Kosong`;
-            }
+        function renderBaseUrlSuggestions() {
+            aiBaseUrlSuggestions.innerHTML = '';
+            const activeUrl = String(aiBaseUrlInputEl.value || '').trim();
+            const list = Array.from(new Set([...customBaseUrls, activeUrl].filter(Boolean)));
+            list.forEach((u) => {
+                const opt = document.createElement('option');
+                opt.value = u;
+                opt.label = 'Endpoint Kustom';
+                aiBaseUrlSuggestions.appendChild(opt);
+            });
+        }
+
+        function updateAiKeyBadge(hasKey) {
+            aiKeyBadge.textContent = hasKey ? 'AI Key Aktif' : 'AI Key Kosong';
         }
 
         function extractLocal8Digits(raw) {
@@ -1446,6 +1441,8 @@
                     otpLength: otpLengthEl.value,
                     otpExpiry: otpExpiryEl.value,
                     otpCode: otpCodeEl.value,
+                    aiBaseUrl: aiBaseUrlInputEl.value,
+                    customBaseUrls,
                     savedApiKeys,
                     selectedApiKeyId,
                     aiApiKeyLabel: aiApiKeyLabelEl.value,
@@ -1470,7 +1467,7 @@
 
         function loadFromLocalStorage() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sitenexs_wa_console_openrouter_v2');
+                const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return;
                 const saved = JSON.parse(raw);
                 if (!saved || typeof saved !== 'object') return;
@@ -1481,6 +1478,15 @@
                 if (typeof saved.otpLength === 'string') otpLengthEl.value = saved.otpLength;
                 if (typeof saved.otpExpiry === 'string' || typeof saved.otpExpiry === 'number') otpExpiryEl.value = String(saved.otpExpiry);
                 if (typeof saved.otpCode === 'string') otpCodeEl.value = saved.otpCode;
+
+                if (typeof saved.aiBaseUrl === 'string') {
+                    aiBaseUrl = saved.aiBaseUrl.trim();
+                    aiBaseUrlInputEl.value = aiBaseUrl;
+                }
+                if (Array.isArray(saved.customBaseUrls)) {
+                    customBaseUrls = saved.customBaseUrls.filter((u) => typeof u === 'string' && u.trim());
+                }
+                renderBaseUrlSuggestions();
 
                 if (Array.isArray(saved.savedApiKeys)) {
                     savedApiKeys = saved.savedApiKeys.filter((k) => k && k.key);
@@ -1499,17 +1505,17 @@
                 if (Array.isArray(saved.customModels)) {
                     customModels = saved.customModels.filter((m) => typeof m === 'string' && m.trim());
                 }
-                renderModelSuggestions();
 
                 if (typeof saved.aiEnabled === 'boolean') {
                     aiEnabled = saved.aiEnabled;
                     aiToggleEl.value = String(aiEnabled);
                 }
-                const savedModel = saved.aiModel || saved.geminiModel;
-                if (typeof savedModel === 'string' && savedModel.trim()) {
-                    aiModel = savedModel.trim();
+                if (typeof saved.aiModel === 'string') {
+                    aiModel = saved.aiModel.trim();
                     aiModelInputEl.value = aiModel;
                 }
+                renderModelSuggestions();
+
                 if (typeof saved.systemPrompt === 'string' && saved.systemPrompt.trim()) {
                     systemPrompt = saved.systemPrompt.trim();
                     aiPromptEl.value = systemPrompt;
@@ -1530,6 +1536,27 @@
             } catch {}
         }
 
+        saveBaseUrlBtn.addEventListener('click', () => {
+            const urlVal = aiBaseUrlInputEl.value.trim();
+            if (!urlVal) return logMsg('Peringatan', 'Isi endpoint API terlebih dahulu.');
+            if (!customBaseUrls.includes(urlVal)) {
+                customBaseUrls.push(urlVal);
+                renderBaseUrlSuggestions();
+                saveToLocalStorage();
+                logMsg('Endpoint Tersimpan', { url: urlVal });
+            } else {
+                logMsg('Info Endpoint', `Endpoint "${urlVal}" sudah ada di daftar.`);
+            }
+        });
+
+        deleteBaseUrlBtn.addEventListener('click', () => {
+            const urlVal = aiBaseUrlInputEl.value.trim();
+            customBaseUrls = customBaseUrls.filter((u) => u !== urlVal);
+            renderBaseUrlSuggestions();
+            saveToLocalStorage();
+            logMsg('Endpoint Kustom Dihapus', { url: urlVal, remaining: customBaseUrls.length });
+        });
+
         toggleApiKeyVisBtn.addEventListener('click', () => {
             const isHidden = aiApiKeyInputEl.type === 'password';
             aiApiKeyInputEl.type = isHidden ? 'text' : 'password';
@@ -1549,7 +1576,7 @@
             } else {
                 selectedApiKeyId = '';
             }
-            updateAiKeyBadge(Boolean(currentVal), 'OpenRouter');
+            updateAiKeyBadge(Boolean(currentVal));
             saveToLocalStorage();
         });
 
@@ -1567,7 +1594,7 @@
                 const newId = `key_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
                 savedApiKeys.push({
                     id: newId,
-                    label: labelVal || `OpenRouter Key ${savedApiKeys.length + 1}`,
+                    label: labelVal || `AI Key ${savedApiKeys.length + 1}`,
                     key: keyVal,
                 });
                 selectedApiKeyId = newId;
@@ -1591,7 +1618,7 @@
         saveModelBtn.addEventListener('click', () => {
             const modelVal = aiModelInputEl.value.trim();
             if (!modelVal) return logMsg('Peringatan', 'Isi nama model terlebih dahulu.');
-            if (!customModels.includes(modelVal) && !DEFAULT_MODELS.some((d) => d.value === modelVal)) {
+            if (!customModels.includes(modelVal)) {
                 customModels.push(modelVal);
                 renderModelSuggestions();
                 saveToLocalStorage();
@@ -1708,7 +1735,7 @@
 
         [
             otpCustomCodeEl, otpLengthEl, otpExpiryEl, otpCodeEl,
-            aiModelInputEl, aiPromptEl, aiApiKeyLabelEl,
+            aiBaseUrlInputEl, aiModelInputEl, aiPromptEl, aiApiKeyLabelEl,
             blastNumbersEl, delayMinEl, delayMaxEl, blastMessageEl,
             schedModeEl, schedValueEl, schedMessageEl
         ].forEach((el) => {
@@ -1925,9 +1952,9 @@
                 const statusData = await callApi('/status');
                 const activeLocalKey = getActiveAiApiKey();
                 if (activeLocalKey) {
-                    updateAiKeyBadge(true, 'OpenRouter');
+                    updateAiKeyBadge(true);
                 } else if (typeof statusData.hasAiApiKey === 'boolean') {
-                    updateAiKeyBadge(statusData.hasAiApiKey, statusData.aiProvider || 'OpenRouter');
+                    updateAiKeyBadge(statusData.hasAiApiKey);
                 }
 
                 const isConn = Boolean(statusData.connected);
@@ -2090,13 +2117,15 @@
 
         async function pushAutoReplyConfig(logTitle = 'Simpan Konfigurasi Auto-Reply') {
             aiEnabled = aiToggleEl.value === 'true';
-            aiModel = aiModelInputEl.value.trim() || 'openrouter/free';
+            aiBaseUrl = aiBaseUrlInputEl.value.trim();
+            aiModel = aiModelInputEl.value.trim();
             systemPrompt = aiPromptEl.value.trim() || systemPrompt;
             const activeKey = getActiveAiApiKey();
             saveToLocalStorage();
 
             const payload = {
                 aiEnabled,
+                aiBaseUrl,
                 aiModel,
                 systemPrompt,
                 rules,
@@ -2107,9 +2136,9 @@
 
             const data = await callApi('/auto-reply', 'POST', payload);
             if (activeKey) {
-                updateAiKeyBadge(true, 'OpenRouter');
+                updateAiKeyBadge(true);
             } else if (typeof data.hasAiApiKey === 'boolean') {
-                updateAiKeyBadge(data.hasAiApiKey, data.aiProvider || 'OpenRouter');
+                updateAiKeyBadge(data.hasAiApiKey);
             }
             logMsg(logTitle, data);
         }
@@ -2119,18 +2148,23 @@
                 const data = await callApi('/auto-reply', 'GET');
                 const activeLocalKey = getActiveAiApiKey();
                 if (activeLocalKey) {
-                    updateAiKeyBadge(true, 'OpenRouter');
+                    updateAiKeyBadge(true);
                 } else if (typeof data.hasAiApiKey === 'boolean') {
-                    updateAiKeyBadge(data.hasAiApiKey, data.aiProvider || 'OpenRouter');
+                    updateAiKeyBadge(data.hasAiApiKey);
                 }
                 if (typeof data.aiEnabled === 'boolean') {
                     aiEnabled = data.aiEnabled;
                     aiToggleEl.value = String(aiEnabled);
                 }
-                const serverModel = data.aiModel || data.geminiModel;
-                if (typeof serverModel === 'string' && serverModel.trim()) {
-                    aiModel = serverModel.trim();
+                if (typeof data.aiBaseUrl === 'string' && data.aiBaseUrl.trim() && !aiBaseUrlInputEl.value.trim()) {
+                    aiBaseUrl = data.aiBaseUrl.trim();
+                    aiBaseUrlInputEl.value = aiBaseUrl;
+                    renderBaseUrlSuggestions();
+                }
+                if (typeof data.aiModel === 'string' && data.aiModel.trim() && !aiModelInputEl.value.trim()) {
+                    aiModel = data.aiModel.trim();
                     aiModelInputEl.value = aiModel;
+                    renderModelSuggestions();
                 }
                 if (typeof data.systemPrompt === 'string' && data.systemPrompt.trim()) {
                     systemPrompt = data.systemPrompt.trim();
@@ -2242,6 +2276,7 @@
         });
 
         renderSavedApiKeysSelect();
+        renderBaseUrlSuggestions();
         renderModelSuggestions();
         loadFromLocalStorage();
         setConnectedState(false, 'Belum terhubung');
