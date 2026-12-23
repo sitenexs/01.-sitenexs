@@ -414,7 +414,7 @@
             <canvas id="qrCanvas"></canvas>
             <span id="qrText" class="hint" style="margin:0;">Memuat QR otomatis...</span>
           </div>
-          <button id="autoPollBtn" type="button" class="btn secondary" style="margin-top:0;">Auto-Sinkron: ON (3d)</button>
+          <button id="autoPollBtn" type="button" class="btn secondary" style="margin-top:0;">Auto-Sinkron: ON (2d)</button>
         </div>
 
         <div class="card">
@@ -560,6 +560,8 @@
     const logBox = document.getElementById('logBox');
 
     let pollTimer = null;
+    let fastQrTimer = null;
+    let isFetchingQr = false;
     let rules = [];
     let lastRenderedQr = '';
     let lastRenderedCode = '';
@@ -724,7 +726,16 @@
       qrText.textContent = 'Pustaka QR belum siap. Muat ulang halaman.';
     }
 
-    async function fetchAndRenderQr({ verboseLog = false } = {}) {
+    function stopFastQrRetry() {
+      if (fastQrTimer) {
+        clearTimeout(fastQrTimer);
+        fastQrTimer = null;
+      }
+    }
+
+    async function fetchAndRenderQr({ verboseLog = false, retryIfPending = true } = {}) {
+      if (isFetchingQr) return;
+      isFetchingQr = true;
       try {
         const res = await fetch(`${BASE_URL}/qr`, {
           method: 'GET',
@@ -737,17 +748,35 @@
         if (!res.ok && res.status !== 202) {
           throw new Error(qrData.message || qrData.error || `HTTP ${res.status}`);
         }
+
+        if (qrData.connected) {
+          stopFastQrRetry();
+          await renderQr(null, 'WhatsApp sudah terhubung.');
+          return;
+        }
+
         const qrValue = qrData.qr || qrData.qrDataUrl || '';
         const prevQr = lastRenderedQr;
-        await renderQr(qrValue, qrData.message || 'Menunggu kode QR dari server...');
+        await renderQr(qrValue, qrData.message || 'Menyiapkan kode QR...');
 
         if (verboseLog || (qrValue && qrValue !== prevQr)) {
           logMsg(prevQr && qrValue !== prevQr ? 'QR Berganti Otomatis' : 'QR Dimuat', qrData);
+        }
+
+        if (!qrValue && retryIfPending && pollTimer) {
+          stopFastQrRetry();
+          fastQrTimer = setTimeout(() => {
+            fetchAndRenderQr({ verboseLog: false, retryIfPending: true });
+          }, 1200);
+        } else {
+          stopFastQrRetry();
         }
       } catch (err) {
         if (verboseLog) {
           logMsg('Error QR', err.message);
         }
+      } finally {
+        isFetchingQr = false;
       }
     }
 
@@ -773,6 +802,7 @@
         }
 
         if (isConn) {
+          stopFastQrRetry();
           setPairingCodeDisplay('');
           await renderQr(null, 'WhatsApp sudah terhubung.');
           if (lastConnectedState !== true || verboseLog) {
@@ -785,7 +815,7 @@
         lastConnectedState = false;
 
         if (forceQrFetch || statusData.hasQr || !lastRenderedQr) {
-          await fetchAndRenderQr({ verboseLog });
+          await fetchAndRenderQr({ verboseLog, retryIfPending: true });
         } else if (verboseLog) {
           logMsg('Status WA', statusData);
         }
@@ -800,13 +830,15 @@
     function startAutoSync() {
       if (pollTimer) clearInterval(pollTimer);
       syncStatusAndCodes({ forceQrFetch: true, verboseLog: false });
+      fetchAndRenderQr({ verboseLog: false, retryIfPending: true });
       pollTimer = setInterval(() => {
         syncStatusAndCodes({ forceQrFetch: false, verboseLog: false });
-      }, 3000);
-      document.getElementById('autoPollBtn').textContent = 'Auto-Sinkron: ON (3d)';
+      }, 2000);
+      document.getElementById('autoPollBtn').textContent = 'Auto-Sinkron: ON (2d)';
     }
 
     function stopAutoSync() {
+      stopFastQrRetry();
       if (pollTimer) {
         clearInterval(pollTimer);
         pollTimer = null;
