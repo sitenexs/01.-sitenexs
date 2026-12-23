@@ -61,7 +61,6 @@
       gap: 12px;
     }
 
-    /* Lampu biru utama: mati/redup saat belum terhubung, menyala biru terang saat terhubung */
     .blue-lamp {
       width: 12px;
       height: 12px;
@@ -426,7 +425,6 @@
     </aside>
 
     <section>
-      <!-- PANEL 1: TAUTKAN WA -->
       <div id="panel-tautkan" class="panel active">
         <div class="card">
           <h3>Tautkan WhatsApp via QR Code</h3>
@@ -451,7 +449,6 @@
         </div>
       </div>
 
-      <!-- PANEL 2: OTP -->
       <div id="panel-otp" class="card panel">
         <h3>Kirim & Verifikasi Kode OTP</h3>
         <p class="hint">Uji endpoint OTP dari web atau panggil langsung dari aplikasi/skrip lain memakai <code>x-api-key</code>.</p>
@@ -483,7 +480,6 @@
         <div id="otpCurlBox" class="code-snippet"></div>
       </div>
 
-      <!-- PANEL 3: AUTO-REPLY -->
       <div id="panel-autoreply" class="card panel">
         <h3>Aturan Balas Otomatis (Auto-Reply)</h3>
         <p class="hint">Atur pasangan kata kunci dan balasan otomatis yang dikirim ke server.</p>
@@ -498,7 +494,6 @@
         <div id="replyList"></div>
       </div>
 
-      <!-- PANEL 4: BLAST & KIRIM OTOMATIS -->
       <div id="panel-blast" class="panel">
         <div class="card">
           <h3>WA Blast Berjeda</h3>
@@ -552,7 +547,6 @@
         </div>
       </div>
 
-      <!-- LOG -->
       <div class="card">
         <div class="log-head">
           <h3 style="margin:0;">Log Respons API</h3>
@@ -566,6 +560,7 @@
   <script>
     const STORAGE_BASE_KEY = 'wa_gw_api_base';
     const STORAGE_API_KEY = 'wa_gw_api_key';
+    const DEFAULT_API_KEY = 'wa-gateway-sitenexs';
 
     const apiBaseInput = document.getElementById('apiBaseInput');
     const apiKeyInput = document.getElementById('apiKeyInput');
@@ -584,7 +579,7 @@
     let rules = [];
 
     apiBaseInput.value = localStorage.getItem(STORAGE_BASE_KEY) || 'https://YOUR-WAIFLY-API-URL';
-    apiKeyInput.value = localStorage.getItem(STORAGE_API_KEY) || '';
+    apiKeyInput.value = localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_KEY;
 
     function getBaseUrl() {
       return apiBaseInput.value.trim().replace(/\/+$/, '');
@@ -602,7 +597,7 @@
 
     function updateOtpCurlPreview() {
       const base = getBaseUrl() || 'https://YOUR-WAIFLY-API-URL';
-      const key = getApiKey() || 'ISI_API_KEY_ANDA';
+      const key = getApiKey() || DEFAULT_API_KEY;
       const phone = document.getElementById('otpPhone').value.trim() || '081234567890';
       const length = Number(document.getElementById('otpLength').value) || 6;
       const expiryMinutes = Number(document.getElementById('otpExpiry').value) || 5;
