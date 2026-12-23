@@ -412,7 +412,7 @@
       <div class="auth-box">
         <h4>Konfigurasi API</h4>
         <label for="apiBaseInput">Base URL Backend</label>
-        <input id="apiBaseInput" type="text" placeholder="https://api.domain-anda.com" />
+        <input id="apiBaseInput" type="text" placeholder="https://wa-gateway-fadace.subhub.tr" />
 
         <label for="apiKeyInput">API Key</label>
         <input id="apiKeyInput" type="password" placeholder="Masukkan API Key" />
@@ -560,6 +560,7 @@
   <script>
     const STORAGE_BASE_KEY = 'wa_gw_api_base';
     const STORAGE_API_KEY = 'wa_gw_api_key';
+    const DEFAULT_BASE_URL = 'https://wa-gateway-fadace.subhub.tr';
     const DEFAULT_API_KEY = 'wa-gateway-sitenexs';
 
     const apiBaseInput = document.getElementById('apiBaseInput');
@@ -578,7 +579,7 @@
     let pollTimer = null;
     let rules = [];
 
-    apiBaseInput.value = localStorage.getItem(STORAGE_BASE_KEY) || 'https://YOUR-WAIFLY-API-URL';
+    apiBaseInput.value = localStorage.getItem(STORAGE_BASE_KEY) || DEFAULT_BASE_URL;
     apiKeyInput.value = localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_KEY;
 
     function getBaseUrl() {
@@ -596,7 +597,7 @@
     }
 
     function updateOtpCurlPreview() {
-      const base = getBaseUrl() || 'https://YOUR-WAIFLY-API-URL';
+      const base = getBaseUrl() || DEFAULT_BASE_URL;
       const key = getApiKey() || DEFAULT_API_KEY;
       const phone = document.getElementById('otpPhone').value.trim() || '081234567890';
       const length = Number(document.getElementById('otpLength').value) || 6;
@@ -633,7 +634,7 @@
 
     async function callApi(path, method = 'GET', body = null) {
       const base = getBaseUrl();
-      if (!base || base.includes('YOUR-WAIFLY-API-URL')) {
+      if (!base) {
         throw new Error('Isi Base URL Backend terlebih dahulu.');
       }
       const headers = {};
