@@ -907,7 +907,7 @@
                         <i class="fas fa-layer-group"></i> Sitenexs Gateway Console
                     </div>
                     <h1>Kelola Koneksi & Automasi <span>WhatsApp Bisnis</span></h1>
-                    <p>Tautkan akun WhatsApp via QR atau Pairing Code, kirim/verifikasi OTP dari web atau API, atur balasan otomatis AI Mistral, serta jalankan blast berjeda dan pesan terjadwal.</p>
+                    <p>Tautkan akun WhatsApp via QR atau Pairing Code, kirim/verifikasi OTP dari web atau API, atur balasan otomatis AI OpenRouter, serta jalankan blast berjeda dan pesan terjadwal.</p>
                 </div>
                 <div class="status-pill" id="heroConnBadge">
                     <span id="heroLamp" class="status-lamp"></span>
@@ -1046,32 +1046,33 @@
                 <!-- Tab 3: Auto-Reply -->
                 <div id="panel-autoreply" class="card panel">
                     <div class="card-head">
-                        <h3>Auto-Reply Cerdas (AI Mistral)</h3>
-                        <span class="tag-pill" id="aiKeyBadge">Mistral Server</span>
+                        <h3>Auto-Reply Cerdas (AI OpenRouter)</h3>
+                        <span class="tag-pill" id="aiKeyBadge">OPENROUTER Key</span>
                     </div>
-                    <p class="hint">API key Mistral dikonfigurasi di server. Atur status AI, model, instruksi, dan aturan balasan di bawah ini.</p>
+                    <p class="hint">API key OpenRouter dikonfigurasi di server. Atur status AI, model, instruksi, dan aturan balasan di bawah ini.</p>
 
                     <div class="grid-2">
                         <div>
                             <label for="aiAutoReplyToggle">Status Auto-Reply AI</label>
                             <select id="aiAutoReplyToggle">
-                                <option value="true" selected>Aktif — Balas Otomatis dengan Mistral AI</option>
+                                <option value="true" selected>Aktif — Balas Otomatis dengan AI</option>
                                 <option value="false">Nonaktif — Hanya Balas Keyword Persis</option>
                             </select>
                         </div>
                         <div>
-                            <label for="aiModelPreset">Pilihan Model Mistral</label>
+                            <label for="aiModelPreset">Pilihan Model OpenRouter</label>
                             <select id="aiModelPreset">
-                                <option value="mistral-small-latest" selected>mistral-small-latest (Cepat)</option>
-                                <option value="open-mistral-nemo">open-mistral-nemo</option>
-                                <option value="mistral-medium-latest">mistral-medium-latest</option>
+                                <option value="openrouter/free" selected>openrouter/free (Router Gratis)</option>
+                                <option value="meta-llama/llama-3.3-70b-instruct:free">meta-llama/llama-3.3-70b-instruct:free</option>
+                                <option value="google/gemma-3-27b-it:free">google/gemma-3-27b-it:free</option>
+                                <option value="qwen/qwen3-next-80b-a3b-instruct:free">qwen/qwen3-next-80b-a3b-instruct:free</option>
                                 <option value="custom">Kustom (Isi Manual di Bawah)</option>
                             </select>
                         </div>
                     </div>
 
                     <label for="aiModelInput">Nama Model AI Aktif</label>
-                    <input id="aiModelInput" type="text" value="mistral-small-latest" placeholder="contoh: mistral-small-latest" />
+                    <input id="aiModelInput" type="text" value="openrouter/free" placeholder="contoh: openrouter/free" />
 
                     <label for="aiSystemPrompt">Instruksi / Peran AI</label>
                     <textarea id="aiSystemPrompt" placeholder="Instruksi perilaku AI saat membalas chat WhatsApp..."></textarea>
@@ -1214,7 +1215,7 @@
     <script>
         const BASE_URL = 'https://api.sitenexs.com';
         const API_KEY = 'wa-gateway-sitenexs';
-        const STORAGE_KEY = 'sitenexs_wa_console_mistral_v1';
+        const STORAGE_KEY = 'sitenexs_wa_console_openrouter_v1';
 
         const statusLamp = document.getElementById('statusLamp');
         const heroLamp = document.getElementById('heroLamp');
@@ -1269,14 +1270,14 @@
         let lastConnectedState = null;
 
         let aiEnabled = true;
-        let aiModel = 'mistral-small-latest';
+        let aiModel = 'openrouter/free';
         let systemPrompt =
             'Asisten WA Sitenexs. Jawab singkat, langsung ke inti, ramah, bahasa Indonesia.';
 
         aiPromptEl.value = systemPrompt;
 
-        function updateAiKeyBadge(hasKey, provider = 'Mistral') {
-            const labelProvider = String(provider || 'Mistral').toUpperCase();
+        function updateAiKeyBadge(hasKey, provider = 'OpenRouter') {
+            const labelProvider = String(provider || 'OpenRouter').toUpperCase();
             if (hasKey) {
                 aiKeyBadge.textContent = `${labelProvider} Key Aktif`;
             } else {
@@ -1709,7 +1710,7 @@
             try {
                 const statusData = await callApi('/status');
                 if (typeof statusData.hasAiApiKey === 'boolean') {
-                    updateAiKeyBadge(statusData.hasAiApiKey, statusData.aiProvider || 'Mistral');
+                    updateAiKeyBadge(statusData.hasAiApiKey, statusData.aiProvider || 'OpenRouter');
                 }
 
                 const isConn = Boolean(statusData.connected);
@@ -1893,7 +1894,7 @@
 
         async function pushAutoReplyConfig(logTitle = 'Simpan Konfigurasi Auto-Reply') {
             aiEnabled = aiToggleEl.value === 'true';
-            aiModel = aiModelInputEl.value.trim() || 'mistral-small-latest';
+            aiModel = aiModelInputEl.value.trim() || 'openrouter/free';
             systemPrompt = aiPromptEl.value.trim() || systemPrompt;
             saveToLocalStorage();
 
@@ -1906,7 +1907,7 @@
 
             const data = await callApi('/auto-reply', 'POST', payload);
             if (typeof data.hasAiApiKey === 'boolean') {
-                updateAiKeyBadge(data.hasAiApiKey, data.aiProvider || 'Mistral');
+                updateAiKeyBadge(data.hasAiApiKey, data.aiProvider || 'OpenRouter');
             }
             logMsg(logTitle, data);
         }
@@ -1915,7 +1916,7 @@
             try {
                 const data = await callApi('/auto-reply', 'GET');
                 if (typeof data.hasAiApiKey === 'boolean') {
-                    updateAiKeyBadge(data.hasAiApiKey, data.aiProvider || 'Mistral');
+                    updateAiKeyBadge(data.hasAiApiKey, data.aiProvider || 'OpenRouter');
                 }
                 if (typeof data.aiEnabled === 'boolean') {
                     aiEnabled = data.aiEnabled;
