@@ -16,7 +16,6 @@
       --muted: #93a4ca;
       --blue: #38bdf8;
       --blue-glow: rgba(56, 189, 248, 0.65);
-      --ok: #38bdf8;
       --danger: #fb7185;
       --radius: 14px;
     }
@@ -155,22 +154,6 @@
       color: var(--text);
       border-color: var(--blue);
       box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.2);
-    }
-
-    .auth-box {
-      margin-top: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px;
-    }
-
-    .auth-box h4 {
-      margin: 0 0 8px;
-      font-size: 0.78rem;
-      color: var(--blue);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
     }
 
     .panel { display: none; }
@@ -339,7 +322,7 @@
       overflow-x: auto;
     }
 
-    .log-box {
+    #logBox {
       background: #060a14;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -370,9 +353,6 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .auth-box {
-        grid-column: 1 / -1;
-      }
     }
 
     @media (max-width: 520px) {
@@ -392,7 +372,7 @@
         <div id="headerBlueLamp" class="blue-lamp" title="Lampu indikator koneksi WA"></div>
         <div>
           <h1>WA Gateway & Automation</h1>
-          <span>Tautkan WA, API Key, OTP, Auto-Reply & Blast</span>
+          <span>Tautkan WA, OTP, Auto-Reply & Blast</span>
         </div>
       </div>
       <div id="connBadge" class="status-pill">
@@ -408,20 +388,6 @@
       <button type="button" class="nav-btn" data-tab="otp">2. OTP API</button>
       <button type="button" class="nav-btn" data-tab="autoreply">3. Auto-Reply</button>
       <button type="button" class="nav-btn" data-tab="blast">4. Blast & Jadwal</button>
-
-      <div class="auth-box">
-        <h4>Konfigurasi API</h4>
-        <label for="apiBaseInput">Base URL Backend</label>
-        <input id="apiBaseInput" type="text" placeholder="https://wa-gateway-fadace.subhub.tr" />
-
-        <label for="apiKeyInput">API Key</label>
-        <input id="apiKeyInput" type="password" placeholder="Masukkan API Key" />
-
-        <div class="grid-2" style="margin-top: 10px; gap: 8px;">
-          <button id="saveConfigBtn" type="button" class="btn small">Simpan</button>
-          <button id="toggleKeyBtn" type="button" class="btn small secondary">Lihat</button>
-        </div>
-      </div>
     </aside>
 
     <section>
@@ -552,19 +518,15 @@
           <h3 style="margin:0;">Log Respons API</h3>
           <button id="clearLogBtn" type="button" class="btn small secondary">Bersihkan Log</button>
         </div>
-        <div id="logBox">Siap. Atur Base URL dan API Key lalu uji endpoint lewat web atau API.</div>
+        <div id="logBox">Siap. Konfigurasi backend sudah diatur otomatis.</div>
       </div>
     </section>
   </main>
 
   <script>
-    const STORAGE_BASE_KEY = 'wa_gw_api_base';
-    const STORAGE_API_KEY = 'wa_gw_api_key';
-    const DEFAULT_BASE_URL = 'https://wa-gateway-fadace.subhub.tr';
-    const DEFAULT_API_KEY = 'wa-gateway-sitenexs';
+    const BASE_URL = 'https://api.sitenexs.com';
+    const API_KEY = 'wa-gateway-sitenexs';
 
-    const apiBaseInput = document.getElementById('apiBaseInput');
-    const apiKeyInput = document.getElementById('apiKeyInput');
     const headerBlueLamp = document.getElementById('headerBlueLamp');
     const pillBlueLamp = document.getElementById('pillBlueLamp');
     const connBadge = document.getElementById('connBadge');
@@ -579,17 +541,6 @@
     let pollTimer = null;
     let rules = [];
 
-    apiBaseInput.value = localStorage.getItem(STORAGE_BASE_KEY) || DEFAULT_BASE_URL;
-    apiKeyInput.value = localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_KEY;
-
-    function getBaseUrl() {
-      return apiBaseInput.value.trim().replace(/\/+$/, '');
-    }
-
-    function getApiKey() {
-      return apiKeyInput.value.trim();
-    }
-
     function logMsg(title, detail) {
       const time = new Date().toLocaleTimeString('id-ID');
       const text = typeof detail === 'string' ? detail : JSON.stringify(detail, null, 2);
@@ -597,31 +548,16 @@
     }
 
     function updateOtpCurlPreview() {
-      const base = getBaseUrl() || DEFAULT_BASE_URL;
-      const key = getApiKey() || DEFAULT_API_KEY;
       const phone = document.getElementById('otpPhone').value.trim() || '081234567890';
       const length = Number(document.getElementById('otpLength').value) || 6;
       const expiryMinutes = Number(document.getElementById('otpExpiry').value) || 5;
 
       otpCurlBox.textContent =
-`curl -X POST "${base}/otp/send" \\
+`curl -X POST "${BASE_URL}/otp/send" \\
   -H "Content-Type: application/json" \\
-  -H "x-api-key: ${key}" \\
+  -H "x-api-key: ${API_KEY}" \\
   -d '{"phone":"${phone}","length":${length},"expiryMinutes":${expiryMinutes}}'`;
     }
-
-    document.getElementById('saveConfigBtn').addEventListener('click', () => {
-      localStorage.setItem(STORAGE_BASE_KEY, getBaseUrl());
-      localStorage.setItem(STORAGE_API_KEY, getApiKey());
-      updateOtpCurlPreview();
-      logMsg('Konfigurasi Disimpan', { baseUrl: getBaseUrl(), hasApiKey: Boolean(getApiKey()) });
-    });
-
-    document.getElementById('toggleKeyBtn').addEventListener('click', (e) => {
-      const isPass = apiKeyInput.type === 'password';
-      apiKeyInput.type = isPass ? 'text' : 'password';
-      e.target.textContent = isPass ? 'Sembunyi' : 'Lihat';
-    });
 
     document.getElementById('clearLogBtn').addEventListener('click', () => {
       logBox.textContent = 'Log dibersihkan.';
@@ -633,20 +569,14 @@
     });
 
     async function callApi(path, method = 'GET', body = null) {
-      const base = getBaseUrl();
-      if (!base) {
-        throw new Error('Isi Base URL Backend terlebih dahulu.');
-      }
-      const headers = {};
-      const key = getApiKey();
-      if (key) {
-        headers['x-api-key'] = key;
-        headers['Authorization'] = `Bearer ${key}`;
-      }
+      const headers = {
+        'x-api-key': API_KEY,
+        'Authorization': `Bearer ${API_KEY}`
+      };
       if (body !== null) {
         headers['Content-Type'] = 'application/json';
       }
-      const res = await fetch(`${base}${path}`, {
+      const res = await fetch(`${BASE_URL}${path}`, {
         method,
         headers,
         body: body !== null ? JSON.stringify(body) : undefined
@@ -675,34 +605,64 @@
       connLabel.textContent = text || (isConn ? 'Terhubung' : 'Belum terhubung');
     }
 
-    async function renderQr(qrString) {
-      if (!qrString) {
+    async function renderQr(qrInput) {
+      if (!qrInput) {
         qrCanvas.style.display = 'none';
         qrText.style.display = 'block';
         return;
       }
+
+      if (typeof qrInput === 'string' && qrInput.startsWith('data:image/')) {
+        const img = new Image();
+        img.onload = () => {
+          const ctx = qrCanvas.getContext('2d');
+          qrCanvas.width = 200;
+          qrCanvas.height = 200;
+          ctx.clearRect(0, 0, 200, 200);
+          ctx.drawImage(img, 0, 0, 200, 200);
+        };
+        img.src = qrInput;
+        qrText.style.display = 'none';
+        qrCanvas.style.display = 'block';
+        return;
+      }
+
       qrText.style.display = 'none';
       qrCanvas.style.display = 'block';
-      await QRCode.toCanvas(qrCanvas, qrString, { width: 200 });
+      await QRCode.toCanvas(qrCanvas, qrInput, { width: 200 });
     }
 
-    async function loadStatusQr() {
+    async function loadStatusAndQr() {
       try {
-        const data = await callApi('/status-qr');
-        const isConn = Boolean(data.connected);
+        const statusData = await callApi('/status');
+        const isConn = Boolean(statusData.connected);
+        const userLabel =
+          typeof statusData.user === 'string'
+            ? statusData.user
+            : (statusData.user?.id || statusData.user?.name || 'WA');
+
         setConnectedState(
           isConn,
-          isConn ? `Terhubung (${data.user || 'WA'})` : 'Menunggu tautan'
+          isConn ? `Terhubung (${userLabel})` : 'Menunggu tautan'
         );
-        await renderQr(isConn ? null : data.qr);
-        logMsg('Status & QR', data);
+
+        if (isConn) {
+          await renderQr(null);
+          logMsg('Status WA', statusData);
+          return;
+        }
+
+        const qrData = await callApi('/qr');
+        const qrValue = qrData.qr || qrData.qrDataUrl || null;
+        await renderQr(qrValue);
+        logMsg('Status & QR', { status: statusData, qr: qrData });
       } catch (err) {
         setConnectedState(false, 'Belum terhubung');
         logMsg('Error Status/QR', err.message);
       }
     }
 
-    document.getElementById('loadQrBtn').addEventListener('click', loadStatusQr);
+    document.getElementById('loadQrBtn').addEventListener('click', loadStatusAndQr);
 
     document.getElementById('autoPollBtn').addEventListener('click', (e) => {
       if (pollTimer) {
@@ -710,8 +670,8 @@
         pollTimer = null;
         e.target.textContent = 'Auto-Cek Status: OFF';
       } else {
-        loadStatusQr();
-        pollTimer = setInterval(loadStatusQr, 4000);
+        loadStatusAndQr();
+        pollTimer = setInterval(loadStatusAndQr, 4000);
         e.target.textContent = 'Auto-Cek Status: ON (4d)';
       }
     });
@@ -720,10 +680,11 @@
       const phone = document.getElementById('pairPhone').value.trim();
       if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA untuk pairing code.');
       try {
-        const data = await callApi('/pair-code', 'POST', { phone });
-        if (data.code) {
+        const data = await callApi('/pairing-code', 'POST', { phone });
+        const code = data.pairingCode || data.code;
+        if (code) {
           pairingBox.style.display = 'block';
-          pairingBox.textContent = data.code;
+          pairingBox.textContent = code;
         }
         logMsg('Pairing Code', data);
       } catch (err) {
