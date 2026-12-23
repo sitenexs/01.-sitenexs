@@ -997,16 +997,16 @@
                         <div>
                             <label for="geminiModelPreset">Pilihan Tipe / Model Gemini</label>
                             <select id="geminiModelPreset">
-                                <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+                                <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Cepat)</option>
+                                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
                                 <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-                                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
                                 <option value="custom">Kustom (Isi Manual di Samping/Bawah)</option>
                             </select>
                         </div>
                     </div>
 
                     <label for="geminiModelInput">Tipe / Nama Model Gemini Aktif</label>
-                    <input id="geminiModelInput" type="text" value="gemini-2.5-flash" placeholder="contoh: gemini-2.5-flash atau gemini-2.5-pro" />
+                    <input id="geminiModelInput" type="text" value="gemini-3.8-flash" placeholder="contoh: gemini-3.8-flash atau gemini-2.5-flash" />
 
                     <label for="aiSystemPrompt">Instruksi / Peran AI</label>
                     <textarea id="aiSystemPrompt" placeholder="Instruksi perilaku AI saat membalas chat WhatsApp..."></textarea>
@@ -1182,7 +1182,7 @@
         let lastConnectedState = null;
 
         let aiEnabled = true;
-        let geminiModel = 'gemini-2.5-flash';
+        let geminiModel = 'gemini-3.8-flash';
         let systemPrompt =
             'Kamu adalah asisten balasan otomatis WhatsApp resmi dari Sitenexs. Pahami maksud dan riwayat chat pengguna, jawab dengan bahasa Indonesia yang jelas, ramah, ringkas, dan membantu.';
 
@@ -1589,9 +1589,14 @@
             }
         });
 
-        geminiModelPresetEl.addEventListener('change', () => {
+        geminiModelPresetEl.addEventListener('change', async () => {
             if (geminiModelPresetEl.value !== 'custom') {
                 geminiModelInputEl.value = geminiModelPresetEl.value;
+                try {
+                    await pushAutoReplyConfig('Update Model Gemini');
+                } catch (err) {
+                    logMsg('Error Update Model Gemini', err.message);
+                }
             }
         });
 
@@ -1618,7 +1623,7 @@
 
         async function pushAutoReplyConfig(logTitle = 'Simpan Konfigurasi Auto-Reply') {
             aiEnabled = aiToggleEl.value === 'true';
-            geminiModel = geminiModelInputEl.value.trim() || 'gemini-2.5-flash';
+            geminiModel = geminiModelInputEl.value.trim() || 'gemini-3.8-flash';
             systemPrompt = aiPromptEl.value.trim() || systemPrompt;
 
             const payload = {
