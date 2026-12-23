@@ -743,6 +743,8 @@
         const statusCode = statusData.pairingCode || statusData.code || '';
         if (statusCode && statusCode !== lastRenderedCode) {
           setPairingCodeDisplay(statusCode, { notifyChange: true });
+        } else if (!statusCode && !isConn && lastRenderedCode) {
+          setPairingCodeDisplay('');
         }
 
         if (isConn) {
@@ -819,6 +821,7 @@
     document.getElementById('pairBtn').addEventListener('click', async () => {
       const phone = document.getElementById('pairPhone').value.trim();
       if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA untuk pairing code.');
+      setPairingCodeDisplay('');
       try {
         const data = await callApi('/pairing-code', 'POST', { phone });
         const code = data.pairingCode || data.code || '';
@@ -827,6 +830,7 @@
         }
         logMsg('Pairing Code', data);
       } catch (err) {
+        setPairingCodeDisplay('');
         logMsg('Error Pairing Code', err.message);
       }
     });
