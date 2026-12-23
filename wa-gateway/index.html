@@ -495,6 +495,24 @@
             box-shadow: var(--shadow-card);
         }
 
+        .connected-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding: 1.25rem 1.35rem;
+            border-radius: var(--radius-md);
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #a7f3d0;
+            margin-top: 0.5rem;
+        }
+
+        .connected-banner.active {
+            display: flex;
+        }
+
         .card-head {
             display: flex;
             align-items: center;
@@ -920,7 +938,23 @@
             <section>
                 <!-- Tab 1: Tautkan WA -->
                 <div id="panel-tautkan" class="panel active">
-                    <div class="card">
+                    <div id="connectedStatusCard" class="card" style="display: none;">
+                        <div class="card-head">
+                            <h3>Status Koneksi WhatsApp</h3>
+                            <span class="tag-pill">Terhubung</span>
+                        </div>
+                        <div id="connectedBanner" class="connected-banner active">
+                            <div>
+                                <div style="font-weight: 800; font-size: 0.95rem;"><i class="fas fa-circle-check"></i> Terhubung</div>
+                                <div id="connectedDetailText" style="font-size: 0.82rem; opacity: 0.9;">Sesi WhatsApp aktif dan siap digunakan.</div>
+                            </div>
+                            <button id="connectedLogoutBtn" type="button" class="btn btn-danger-soft btn-small">
+                                <i class="fas fa-power-off"></i> Logout Sesi
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="qrCard" class="card">
                         <div class="card-head">
                             <h3>Kode QR WhatsApp</h3>
                             <span class="tag-pill">Otomatis</span>
@@ -933,14 +967,14 @@
                         <button id="autoPollBtn" type="button" class="btn btn-outline btn-full">Auto-Sinkron: ON (2d)</button>
                     </div>
 
-                    <div class="card">
+                    <div id="pairingCard" class="card">
                         <div class="card-head">
                             <h3>Tautkan via Nomor HP</h3>
                             <span class="tag-pill">Pairing Code</span>
                         </div>
-                        <p class="hint">Masukkan nomor internasional tanpa tanda <code>+</code> (contoh: <code>6281234567890</code>).</p>
+                        <p class="hint">Ketik nomor dengan format <code>8xxx xxx xxx</code> (awalan <code>+</code>, <code>-</code>, <code>62</code>, atau <code>0</code> otomatis disesuaikan).</p>
                         <label for="pairPhone">Nomor WhatsApp</label>
-                        <input id="pairPhone" type="text" placeholder="6281234567890" />
+                        <input id="pairPhone" type="text" placeholder="812 345 6789" />
                         <button id="pairBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.85rem;">
                             <i class="fas fa-link"></i> Minta Pairing Code
                         </button>
@@ -964,7 +998,7 @@
                     <p class="hint">Kosongkan <strong>Kode OTP Kustom</strong> bila ingin digenerate otomatis, atau isi kode dari web asal agar dikirim persis sesuai kode tersebut.</p>
 
                     <label for="otpPhone">Nomor WA Tujuan</label>
-                    <input id="otpPhone" type="text" placeholder="081234567890" />
+                    <input id="otpPhone" type="text" placeholder="812 345 6789" />
 
                     <label for="otpCustomCode">Kode OTP Kustom / Dari Web Asal (Opsional)</label>
                     <input id="otpCustomCode" type="text" placeholder="Kosongkan untuk acak, atau isi misal: 839201" />
@@ -1067,7 +1101,7 @@
                         <p class="hint">Pisahkan nomor dengan baris baru atau koma. Atur jeda agar pengiriman lebih terkendali.</p>
 
                         <label for="blastNumbers">Daftar Nomor Tujuan</label>
-                        <textarea id="blastNumbers" placeholder="081234567890&#10;085678901234"></textarea>
+                        <textarea id="blastNumbers" placeholder="812 345 6789&#10;856 789 0123"></textarea>
 
                         <div class="grid-2">
                             <div>
@@ -1096,7 +1130,7 @@
                         <p class="hint">Jadwalkan pesan sekali pada jam tertentu (<code>HH:MM</code>) atau berulang per interval menit.</p>
 
                         <label for="schedPhone">Nomor Tujuan</label>
-                        <input id="schedPhone" type="text" placeholder="081234567890" />
+                        <input id="schedPhone" type="text" placeholder="812 345 6789" />
 
                         <div class="grid-2">
                             <div>
@@ -1183,6 +1217,7 @@
     <script>
         const BASE_URL = 'https://api.sitenexs.com';
         const API_KEY = 'wa-gateway-sitenexs';
+        const STORAGE_KEY = 'sitenexs_wa_console_v1';
 
         const statusLamp = document.getElementById('statusLamp');
         const heroLamp = document.getElementById('heroLamp');
@@ -1192,6 +1227,10 @@
         const connLabel = document.getElementById('connLabel');
         const heroConnLabel = document.getElementById('heroConnLabel');
         const drawerConnLabel = document.getElementById('drawerConnLabel');
+        const connectedStatusCard = document.getElementById('connectedStatusCard');
+        const connectedDetailText = document.getElementById('connectedDetailText');
+        const qrCard = document.getElementById('qrCard');
+        const pairingCard = document.getElementById('pairingCard');
         const qrCanvas = document.getElementById('qrCanvas');
         const qrText = document.getElementById('qrText');
         const pairingWrap = document.getElementById('pairingWrap');
@@ -1202,11 +1241,27 @@
         const copyCurlStatus = document.getElementById('copyCurlStatus');
         const logBox = document.getElementById('logBox');
 
+        const pairPhoneEl = document.getElementById('pairPhone');
+        const otpPhoneEl = document.getElementById('otpPhone');
+        const otpCustomCodeEl = document.getElementById('otpCustomCode');
+        const otpLengthEl = document.getElementById('otpLength');
+        const otpExpiryEl = document.getElementById('otpExpiry');
+        const otpCodeEl = document.getElementById('otpCode');
+
         const aiToggleEl = document.getElementById('aiAutoReplyToggle');
         const geminiApiKeyEl = document.getElementById('geminiApiKeyInput');
         const geminiModelPresetEl = document.getElementById('geminiModelPreset');
         const geminiModelInputEl = document.getElementById('geminiModelInput');
         const aiPromptEl = document.getElementById('aiSystemPrompt');
+
+        const blastNumbersEl = document.getElementById('blastNumbers');
+        const delayMinEl = document.getElementById('delayMin');
+        const delayMaxEl = document.getElementById('delayMax');
+        const blastMessageEl = document.getElementById('blastMessage');
+        const schedPhoneEl = document.getElementById('schedPhone');
+        const schedModeEl = document.getElementById('schedMode');
+        const schedValueEl = document.getElementById('schedValue');
+        const schedMessageEl = document.getElementById('schedMessage');
 
         let pollTimer = null;
         let fastQrTimer = null;
@@ -1222,6 +1277,124 @@
             'Kamu adalah asisten balasan otomatis WhatsApp resmi dari Sitenexs. Pahami maksud dan riwayat chat pengguna, jawab dengan bahasa Indonesia yang jelas, ramah, ringkas, dan membantu.';
 
         aiPromptEl.value = systemPrompt;
+
+        function extractLocal8Digits(raw) {
+            let digits = String(raw || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('62')) {
+                digits = digits.slice(2);
+            } else if (digits.startsWith('0')) {
+                digits = digits.slice(1);
+            }
+            if (digits && !digits.startsWith('8')) {
+                digits = '8' + digits;
+            }
+            return digits.slice(0, 15);
+        }
+
+        function format8xxx(raw) {
+            const local = extractLocal8Digits(raw);
+            if (!local) return '';
+            const first = local.slice(0, 4);
+            const rest = local.slice(4);
+            const groups = rest.match(/.{1,3}/g) || [];
+            return [first, ...groups].filter(Boolean).join(' ');
+        }
+
+        function toApiPhone(raw) {
+            const local = extractLocal8Digits(raw);
+            return local ? `62${local}` : '';
+        }
+
+        function attachPhoneFormatter(inputEl) {
+            inputEl.addEventListener('input', () => {
+                const formatted = format8xxx(inputEl.value);
+                if (inputEl.value !== formatted) {
+                    inputEl.value = formatted;
+                }
+                saveToLocalStorage();
+                updateOtpCurlPreview();
+            });
+            inputEl.addEventListener('blur', () => {
+                inputEl.value = format8xxx(inputEl.value);
+                saveToLocalStorage();
+                updateOtpCurlPreview();
+            });
+        }
+
+        function saveToLocalStorage() {
+            try {
+                const payload = {
+                    pairPhone: pairPhoneEl.value,
+                    otpPhone: otpPhoneEl.value,
+                    otpCustomCode: otpCustomCodeEl.value,
+                    otpLength: otpLengthEl.value,
+                    otpExpiry: otpExpiryEl.value,
+                    otpCode: otpCodeEl.value,
+                    aiEnabled: aiToggleEl.value === 'true',
+                    geminiApiKey: geminiApiKeyEl.value,
+                    geminiModel: geminiModelInputEl.value,
+                    systemPrompt: aiPromptEl.value,
+                    rules,
+                    blastNumbers: blastNumbersEl.value,
+                    delayMin: delayMinEl.value,
+                    delayMax: delayMaxEl.value,
+                    blastMessage: blastMessageEl.value,
+                    schedPhone: schedPhoneEl.value,
+                    schedMode: schedModeEl.value,
+                    schedValue: schedValueEl.value,
+                    schedMessage: schedMessageEl.value,
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch {}
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (!saved || typeof saved !== 'object') return;
+
+                if (typeof saved.pairPhone === 'string') pairPhoneEl.value = format8xxx(saved.pairPhone);
+                if (typeof saved.otpPhone === 'string') otpPhoneEl.value = format8xxx(saved.otpPhone);
+                if (typeof saved.otpCustomCode === 'string') otpCustomCodeEl.value = saved.otpCustomCode;
+                if (typeof saved.otpLength === 'string') otpLengthEl.value = saved.otpLength;
+                if (typeof saved.otpExpiry === 'string' || typeof saved.otpExpiry === 'number') otpExpiryEl.value = String(saved.otpExpiry);
+                if (typeof saved.otpCode === 'string') otpCodeEl.value = saved.otpCode;
+
+                if (typeof saved.aiEnabled === 'boolean') {
+                    aiEnabled = saved.aiEnabled;
+                    aiToggleEl.value = String(aiEnabled);
+                }
+                if (typeof saved.geminiApiKey === 'string') {
+                    geminiApiKeyEl.value = saved.geminiApiKey;
+                }
+                if (typeof saved.geminiModel === 'string' && saved.geminiModel.trim()) {
+                    geminiModel = saved.geminiModel.trim();
+                    geminiModelInputEl.value = geminiModel;
+                    const matched = Array.from(geminiModelPresetEl.options).find((o) => o.value === geminiModel);
+                    geminiModelPresetEl.value = matched ? matched.value : 'custom';
+                }
+                if (typeof saved.systemPrompt === 'string' && saved.systemPrompt.trim()) {
+                    systemPrompt = saved.systemPrompt.trim();
+                    aiPromptEl.value = systemPrompt;
+                }
+                if (Array.isArray(saved.rules)) {
+                    rules = saved.rules;
+                    renderRuleList();
+                }
+
+                if (typeof saved.blastNumbers === 'string') blastNumbersEl.value = saved.blastNumbers;
+                if (typeof saved.delayMin === 'string' || typeof saved.delayMin === 'number') delayMinEl.value = String(saved.delayMin);
+                if (typeof saved.delayMax === 'string' || typeof saved.delayMax === 'number') delayMaxEl.value = String(saved.delayMax);
+                if (typeof saved.blastMessage === 'string') blastMessageEl.value = saved.blastMessage;
+                if (typeof saved.schedPhone === 'string') schedPhoneEl.value = format8xxx(saved.schedPhone);
+                if (typeof saved.schedMode === 'string') schedModeEl.value = saved.schedMode;
+                if (typeof saved.schedValue === 'string') schedValueEl.value = saved.schedValue;
+                if (typeof saved.schedMessage === 'string') schedMessageEl.value = saved.schedMessage;
+            } catch {}
+        }
 
         const hamburgerBtn = document.getElementById('hamburgerBtn');
         const sidebarClose = document.getElementById('sidebarClose');
@@ -1275,10 +1448,10 @@
         }
 
         function updateOtpCurlPreview() {
-            const phone = document.getElementById('otpPhone').value.trim() || '081234567890';
-            const customCode = document.getElementById('otpCustomCode').value.trim();
-            const length = Number(document.getElementById('otpLength').value) || 6;
-            const expiryMinutes = Number(document.getElementById('otpExpiry').value) || 5;
+            const phone = toApiPhone(otpPhoneEl.value) || '628123456789';
+            const customCode = otpCustomCodeEl.value.trim();
+            const length = Number(otpLengthEl.value) || 6;
+            const expiryMinutes = Number(otpExpiryEl.value) || 5;
 
             const payload = customCode
                 ? `{"phone":"${phone}","code":"${customCode}","expiryMinutes":${expiryMinutes}}`
@@ -1315,10 +1488,25 @@
             logBox.textContent = 'Log dibersihkan.';
         });
 
-        ['otpPhone', 'otpCustomCode', 'otpLength', 'otpExpiry'].forEach((id) => {
-            document.getElementById(id).addEventListener('input', updateOtpCurlPreview);
-            document.getElementById(id).addEventListener('change', updateOtpCurlPreview);
+        [
+            otpCustomCodeEl, otpLengthEl, otpExpiryEl, otpCodeEl,
+            geminiApiKeyEl, geminiModelInputEl, aiPromptEl,
+            blastNumbersEl, delayMinEl, delayMaxEl, blastMessageEl,
+            schedModeEl, schedValueEl, schedMessageEl
+        ].forEach((el) => {
+            el.addEventListener('input', () => {
+                saveToLocalStorage();
+                updateOtpCurlPreview();
+            });
+            el.addEventListener('change', () => {
+                saveToLocalStorage();
+                updateOtpCurlPreview();
+            });
         });
+
+        attachPhoneFormatter(pairPhoneEl);
+        attachPhoneFormatter(otpPhoneEl);
+        attachPhoneFormatter(schedPhoneEl);
 
         async function callApi(path, method = 'GET', body = null) {
             const headers = {
@@ -1340,7 +1528,7 @@
             return data;
         }
 
-        function setConnectedState(connected, text) {
+        function setConnectedState(connected, text, userDetailText = '') {
             const isConn = Boolean(connected);
             const label = text || (isConn ? 'Terhubung' : 'Belum terhubung');
 
@@ -1352,6 +1540,16 @@
             connLabel.textContent = label;
             heroConnLabel.textContent = label;
             drawerConnLabel.textContent = label;
+
+            connectedStatusCard.style.display = isConn ? 'block' : 'none';
+            qrCard.style.display = isConn ? 'none' : 'block';
+            pairingCard.style.display = isConn ? 'none' : 'block';
+
+            if (isConn) {
+                connectedDetailText.textContent = userDetailText
+                    ? `Terhubung • ${userDetailText}`
+                    : 'Terhubung • Sesi WhatsApp aktif dan siap digunakan.';
+            }
         }
 
         function setPairingCodeDisplay(code, { notifyChange = false } = {}) {
@@ -1457,7 +1655,7 @@
         }
 
         async function fetchAndRenderQr({ verboseLog = false, retryIfPending = true } = {}) {
-            if (isFetchingQr) return;
+            if (isFetchingQr || lastConnectedState === true) return;
             isFetchingQr = true;
             try {
                 const res = await fetch(`${BASE_URL}/qr`, {
@@ -1474,7 +1672,8 @@
 
                 if (qrData.connected) {
                     stopFastQrRetry();
-                    await renderQr(null, 'WhatsApp sudah terhubung.');
+                    setConnectedState(true, 'Terhubung');
+                    await renderQr(null, 'Terhubung');
                     return;
                 }
 
@@ -1510,11 +1709,12 @@
                 const userLabel =
                     typeof statusData.user === 'string'
                         ? statusData.user
-                        : (statusData.user?.id || statusData.user?.name || 'WA');
+                        : (statusData.user?.id || statusData.user?.name || '');
 
                 setConnectedState(
                     isConn,
-                    isConn ? `Terhubung (${userLabel})` : 'Menunggu tautan'
+                    isConn ? 'Terhubung' : 'Menunggu tautan',
+                    userLabel
                 );
 
                 const statusCode = statusData.pairingCode || statusData.code || '';
@@ -1527,7 +1727,7 @@
                 if (isConn) {
                     stopFastQrRetry();
                     setPairingCodeDisplay('');
-                    await renderQr(null, 'WhatsApp sudah terhubung.');
+                    await renderQr(null, 'Terhubung');
                     if (lastConnectedState !== true || verboseLog) {
                         logMsg('Status WA Terhubung', statusData);
                     }
@@ -1577,6 +1777,7 @@
         async function handleLogoutSession() {
             try {
                 const data = await callApi('/logout', 'POST');
+                lastConnectedState = false;
                 setConnectedState(false, 'Belum terhubung');
                 setPairingCodeDisplay('');
                 await renderQr(null, 'Sesi di-logout. Menyiapkan QR baru...');
@@ -1590,14 +1791,16 @@
         }
 
         document.getElementById('logoutBtn').addEventListener('click', handleLogoutSession);
+        document.getElementById('connectedLogoutBtn').addEventListener('click', handleLogoutSession);
         document.getElementById('mobileLogoutBtn').addEventListener('click', async () => {
             await handleLogoutSession();
             if (mobileSidebar.classList.contains('active')) toggleSidebar();
         });
 
         document.getElementById('pairBtn').addEventListener('click', async () => {
-            const phone = document.getElementById('pairPhone').value.trim();
+            const phone = toApiPhone(pairPhoneEl.value);
             if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA untuk pairing code.');
+            saveToLocalStorage();
             setPairingCodeDisplay('');
             try {
                 const data = await callApi('/pairing-code', 'POST', { phone });
@@ -1613,19 +1816,21 @@
         });
 
         document.getElementById('sendOtpBtn').addEventListener('click', async () => {
-            const phone = document.getElementById('otpPhone').value.trim();
-            const customCode = document.getElementById('otpCustomCode').value.trim();
-            const length = Number(document.getElementById('otpLength').value);
-            const expiryMinutes = Number(document.getElementById('otpExpiry').value);
+            const phone = toApiPhone(otpPhoneEl.value);
+            const customCode = otpCustomCodeEl.value.trim();
+            const length = Number(otpLengthEl.value);
+            const expiryMinutes = Number(otpExpiryEl.value);
             if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA tujuan OTP.');
+            saveToLocalStorage();
             try {
                 const payload = customCode
                     ? { phone, code: customCode, expiryMinutes }
                     : { phone, length, expiryMinutes };
                 const data = await callApi('/otp/send', 'POST', payload);
-                if (customCode && !document.getElementById('otpCode').value.trim()) {
-                    document.getElementById('otpCode').value = customCode;
+                if (customCode && !otpCodeEl.value.trim()) {
+                    otpCodeEl.value = customCode;
                 }
+                saveToLocalStorage();
                 logMsg('Kirim OTP', data);
             } catch (err) {
                 logMsg('Error Kirim OTP', err.message);
@@ -1633,9 +1838,10 @@
         });
 
         document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
-            const phone = document.getElementById('otpPhone').value.trim();
-            const otp = document.getElementById('otpCode').value.trim();
+            const phone = toApiPhone(otpPhoneEl.value);
+            const otp = otpCodeEl.value.trim();
             if (!phone || !otp) return logMsg('Peringatan', 'Nomor WA dan kode OTP wajib diisi.');
+            saveToLocalStorage();
             try {
                 const data = await callApi('/otp/verify', 'POST', { phone, otp });
                 logMsg('Verifikasi OTP', data);
@@ -1647,6 +1853,7 @@
         geminiModelPresetEl.addEventListener('change', async () => {
             if (geminiModelPresetEl.value !== 'custom') {
                 geminiModelInputEl.value = geminiModelPresetEl.value;
+                saveToLocalStorage();
                 try {
                     await pushAutoReplyConfig('Update Model Gemini');
                 } catch (err) {
@@ -1661,6 +1868,7 @@
                 (opt) => opt.value === val
             );
             geminiModelPresetEl.value = matchedOption ? matchedOption.value : 'custom';
+            saveToLocalStorage();
         });
 
         function renderRuleList() {
@@ -1680,6 +1888,7 @@
             aiEnabled = aiToggleEl.value === 'true';
             geminiModel = geminiModelInputEl.value.trim() || 'gemini-3.5-flash-lite';
             systemPrompt = aiPromptEl.value.trim() || systemPrompt;
+            saveToLocalStorage();
 
             const payload = {
                 aiEnabled,
@@ -1716,10 +1925,11 @@
                     systemPrompt = data.systemPrompt.trim();
                     aiPromptEl.value = systemPrompt;
                 }
-                if (Array.isArray(data.rules)) {
+                if (Array.isArray(data.rules) && data.rules.length > 0) {
                     rules = data.rules;
                     renderRuleList();
                 }
+                saveToLocalStorage();
             } catch (err) {
                 logMsg('Info Auto-Reply', `Belum memuat konfigurasi tersimpan: ${err.message}`);
             }
@@ -1729,6 +1939,7 @@
             if (!e.target.dataset.idx) return;
             rules.splice(Number(e.target.dataset.idx), 1);
             renderRuleList();
+            saveToLocalStorage();
             try {
                 await pushAutoReplyConfig('Update Aturan Auto-Reply');
             } catch (err) {
@@ -1737,6 +1948,7 @@
         });
 
         aiToggleEl.addEventListener('change', async () => {
+            saveToLocalStorage();
             try {
                 await pushAutoReplyConfig('Ubah Status Auto-Reply');
             } catch (err) {
@@ -1761,6 +1973,7 @@
                 document.getElementById('replyText').value = '';
             }
 
+            saveToLocalStorage();
             try {
                 await pushAutoReplyConfig('Simpan Konfigurasi AI & Aturan');
             } catch (err) {
@@ -1769,17 +1982,18 @@
         });
 
         document.getElementById('sendBlastBtn').addEventListener('click', async () => {
-            const numbers = document.getElementById('blastNumbers').value
+            const numbers = blastNumbersEl.value
                 .split(/[\n,]+/)
-                .map((n) => n.trim())
+                .map((n) => toApiPhone(n))
                 .filter(Boolean);
-            const delayMinSec = Number(document.getElementById('delayMin').value);
-            const delayMaxSec = Number(document.getElementById('delayMax').value);
-            const message = document.getElementById('blastMessage').value.trim();
+            const delayMinSec = Number(delayMinEl.value);
+            const delayMaxSec = Number(delayMaxEl.value);
+            const message = blastMessageEl.value.trim();
 
             if (!numbers.length || !message) {
                 return logMsg('Peringatan', 'Daftar nomor dan pesan blast wajib diisi.');
             }
+            saveToLocalStorage();
             try {
                 const data = await callApi('/blast/send', 'POST', {
                     numbers,
@@ -1794,14 +2008,15 @@
         });
 
         document.getElementById('createSchedBtn').addEventListener('click', async () => {
-            const phone = document.getElementById('schedPhone').value.trim();
-            const mode = document.getElementById('schedMode').value;
-            const scheduleValue = document.getElementById('schedValue').value.trim();
-            const message = document.getElementById('schedMessage').value.trim();
+            const phone = toApiPhone(schedPhoneEl.value);
+            const mode = schedModeEl.value;
+            const scheduleValue = schedValueEl.value.trim();
+            const message = schedMessageEl.value.trim();
 
             if (!phone || !scheduleValue || !message) {
                 return logMsg('Peringatan', 'Nomor, jadwal, dan pesan wajib diisi.');
             }
+            saveToLocalStorage();
             try {
                 const data = await callApi('/schedule/create', 'POST', {
                     phone,
@@ -1815,6 +2030,7 @@
             }
         });
 
+        loadFromLocalStorage();
         setConnectedState(false, 'Belum terhubung');
         renderQr(null, 'Memuat QR otomatis...');
         updateOtpCurlPreview();
