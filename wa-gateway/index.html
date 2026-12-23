@@ -238,6 +238,13 @@
             width: 100%;
         }
 
+        .btn-row {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-top: 0.65rem;
+        }
+
         /* Hamburger & Mobile Sidebar */
         .hamburger {
             display: none;
@@ -972,9 +979,9 @@
                             <h3>Tautkan via Nomor HP</h3>
                             <span class="tag-pill">Pairing Code</span>
                         </div>
-                        <p class="hint">Ketik nomor dengan format <code>8xxx xxx xxx</code> (awalan <code>+</code>, <code>-</code>, <code>62</code>, atau <code>0</code> otomatis disesuaikan).</p>
+                        <p class="hint">Ketik nomor dengan format <code>08xx xxxx xxxx</code> (awalan <code>+</code>, <code>-</code>, <code>62</code>, atau <code>8</code> otomatis disesuaikan menjadi <code>08xx xxxx xxxx</code>).</p>
                         <label for="pairPhone">Nomor WhatsApp</label>
-                        <input id="pairPhone" type="text" placeholder="812 345 6789" />
+                        <input id="pairPhone" type="text" placeholder="0812 3456 7890" />
                         <button id="pairBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.85rem;">
                             <i class="fas fa-link"></i> Minta Pairing Code
                         </button>
@@ -998,7 +1005,7 @@
                     <p class="hint">Kosongkan <strong>Kode OTP Kustom</strong> bila ingin digenerate otomatis, atau isi kode dari web asal agar dikirim persis sesuai kode tersebut.</p>
 
                     <label for="otpPhone">Nomor WA Tujuan</label>
-                    <input id="otpPhone" type="text" placeholder="812 345 6789" />
+                    <input id="otpPhone" type="text" placeholder="0812 3456 7890" />
 
                     <label for="otpCustomCode">Kode OTP Kustom / Dari Web Asal (Opsional)</label>
                     <input id="otpCustomCode" type="text" placeholder="Kosongkan untuk acak, atau isi misal: 839201" />
@@ -1049,7 +1056,31 @@
                         <h3>Auto-Reply Cerdas (AI OpenRouter)</h3>
                         <span class="tag-pill" id="aiKeyBadge">OPENROUTER Key</span>
                     </div>
-                    <p class="hint">API key OpenRouter dikonfigurasi di server. Atur status AI, model, instruksi, dan aturan balasan di bawah ini.</p>
+                    <p class="hint">Masukkan <strong>API Key</strong> dan <strong>Model AI</strong> secara kustom (bisa disimpan ke <code>localStorage</code> browser agar mudah dipilih kembali).</p>
+
+                    <div class="grid-2">
+                        <div>
+                            <label for="aiApiKeyInput">API Key AI (Kustom / OpenRouter)</label>
+                            <input id="aiApiKeyInput" type="password" list="savedApiKeysDatalist" placeholder="sk-or-v1-... (atau pilih dari daftar)" autocomplete="off" />
+                            <datalist id="savedApiKeysDatalist"></datalist>
+                        </div>
+                        <div>
+                            <label for="aiApiKeyLabel">Label API Key (Opsional)</label>
+                            <input id="aiApiKeyLabel" type="text" placeholder="contoh: Key Utama" />
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button id="toggleApiKeyVisBtn" type="button" class="btn btn-outline btn-small">
+                            <i class="fas fa-eye"></i> Tampilkan Key
+                        </button>
+                        <button id="saveApiKeyBtn" type="button" class="btn btn-outline btn-small">
+                            <i class="fas fa-bookmark"></i> Simpan Key ke localStorage
+                        </button>
+                        <button id="deleteApiKeyBtn" type="button" class="btn btn-danger-soft btn-small">
+                            <i class="fas fa-trash"></i> Hapus Key Ini
+                        </button>
+                    </div>
 
                     <div class="grid-2">
                         <div>
@@ -1060,19 +1091,25 @@
                             </select>
                         </div>
                         <div>
-                            <label for="aiModelPreset">Pilihan Model OpenRouter</label>
-                            <select id="aiModelPreset">
-                                <option value="openrouter/free" selected>openrouter/free (Router Gratis)</option>
-                                <option value="meta-llama/llama-3.3-70b-instruct:free">meta-llama/llama-3.3-70b-instruct:free</option>
-                                <option value="google/gemma-3-27b-it:free">google/gemma-3-27b-it:free</option>
-                                <option value="qwen/qwen3-next-80b-a3b-instruct:free">qwen/qwen3-next-80b-a3b-instruct:free</option>
-                                <option value="custom">Kustom (Isi Manual di Bawah)</option>
-                            </select>
+                            <label for="aiModelInput">Model AI (Input Bebas / Pilih Saran)</label>
+                            <input id="aiModelInput" type="text" list="aiModelSuggestions" value="openrouter/free" placeholder="Ketik model kustom, misal: openai/gpt-4o-mini" />
+                            <datalist id="aiModelSuggestions">
+                                <option value="openrouter/free">Router Gratis OpenRouter</option>
+                                <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B Free</option>
+                                <option value="google/gemma-3-27b-it:free">Gemma 3 27B Free</option>
+                                <option value="qwen/qwen3-next-80b-a3b-instruct:free">Qwen 3 80B Free</option>
+                            </datalist>
                         </div>
                     </div>
 
-                    <label for="aiModelInput">Nama Model AI Aktif</label>
-                    <input id="aiModelInput" type="text" value="openrouter/free" placeholder="contoh: openrouter/free" />
+                    <div class="btn-row">
+                        <button id="saveModelBtn" type="button" class="btn btn-outline btn-small">
+                            <i class="fas fa-plus"></i> Simpan Model ke Pilihan
+                        </button>
+                        <button id="deleteModelBtn" type="button" class="btn btn-danger-soft btn-small">
+                            <i class="fas fa-trash"></i> Hapus Model Kustom
+                        </button>
+                    </div>
 
                     <label for="aiSystemPrompt">Instruksi / Peran AI</label>
                     <textarea id="aiSystemPrompt" placeholder="Instruksi perilaku AI saat membalas chat WhatsApp..."></textarea>
@@ -1096,10 +1133,10 @@
                             <h3>WA Blast Berjeda</h3>
                             <span class="tag-pill">Broadcast</span>
                         </div>
-                        <p class="hint">Pisahkan nomor dengan baris baru atau koma. Atur jeda agar pengiriman lebih terkendali.</p>
+                        <p class="hint">Pisahkan nomor dengan baris baru atau koma (format <code>08xx xxxx xxxx</code>). Atur jeda agar pengiriman lebih terkendali.</p>
 
                         <label for="blastNumbers">Daftar Nomor Tujuan</label>
-                        <textarea id="blastNumbers" placeholder="812 345 6789&#10;856 789 0123"></textarea>
+                        <textarea id="blastNumbers" placeholder="0812 3456 7890&#10;0856 7890 1234"></textarea>
 
                         <div class="grid-2">
                             <div>
@@ -1128,7 +1165,7 @@
                         <p class="hint">Jadwalkan pesan sekali pada jam tertentu (<code>HH:MM</code>) atau berulang per interval menit.</p>
 
                         <label for="schedPhone">Nomor Tujuan</label>
-                        <input id="schedPhone" type="text" placeholder="812 345 6789" />
+                        <input id="schedPhone" type="text" placeholder="0812 3456 7890" />
 
                         <div class="grid-2">
                             <div>
@@ -1215,7 +1252,7 @@
     <script>
         const BASE_URL = 'https://api.sitenexs.com';
         const API_KEY = 'wa-gateway-sitenexs';
-        const STORAGE_KEY = 'sitenexs_wa_console_openrouter_v1';
+        const STORAGE_KEY = 'sitenexs_wa_console_openrouter_v3';
 
         const statusLamp = document.getElementById('statusLamp');
         const heroLamp = document.getElementById('heroLamp');
@@ -1247,9 +1284,18 @@
         const otpExpiryEl = document.getElementById('otpExpiry');
         const otpCodeEl = document.getElementById('otpCode');
 
+        const savedApiKeysDatalist = document.getElementById('savedApiKeysDatalist');
+        const aiApiKeyLabelEl = document.getElementById('aiApiKeyLabel');
+        const aiApiKeyInputEl = document.getElementById('aiApiKeyInput');
+        const toggleApiKeyVisBtn = document.getElementById('toggleApiKeyVisBtn');
+        const saveApiKeyBtnEl = document.getElementById('saveApiKeyBtn');
+        const deleteApiKeyBtnEl = document.getElementById('deleteApiKeyBtn');
+
         const aiToggleEl = document.getElementById('aiAutoReplyToggle');
-        const aiModelPresetEl = document.getElementById('aiModelPreset');
         const aiModelInputEl = document.getElementById('aiModelInput');
+        const aiModelSuggestions = document.getElementById('aiModelSuggestions');
+        const saveModelBtn = document.getElementById('saveModelBtn');
+        const deleteModelBtn = document.getElementById('deleteModelBtn');
         const aiPromptEl = document.getElementById('aiSystemPrompt');
 
         const blastNumbersEl = document.getElementById('blastNumbers');
@@ -1261,10 +1307,20 @@
         const schedValueEl = document.getElementById('schedValue');
         const schedMessageEl = document.getElementById('schedMessage');
 
+        const DEFAULT_MODELS = [
+            { value: 'openrouter/free', label: 'Router Gratis OpenRouter' },
+            { value: 'meta-llama/llama-3.3-70b-instruct:free', label: 'Llama 3.3 70B Free' },
+            { value: 'google/gemma-3-27b-it:free', label: 'Gemma 3 27B Free' },
+            { value: 'qwen/qwen3-next-80b-a3b-instruct:free', label: 'Qwen 3 80B Free' },
+        ];
+
         let pollTimer = null;
         let fastQrTimer = null;
         let isFetchingQr = false;
         let rules = [];
+        let savedApiKeys = [];
+        let selectedApiKeyId = '';
+        let customModels = [];
         let lastRenderedQr = '';
         let lastRenderedCode = '';
         let lastConnectedState = null;
@@ -1276,12 +1332,50 @@
 
         aiPromptEl.value = systemPrompt;
 
+        function maskKey(k) {
+            const clean = String(k || '').trim();
+            if (!clean) return '';
+            if (clean.length <= 8) return '********';
+            return `${clean.slice(0, 6)}...${clean.slice(-4)}`;
+        }
+
+        function getActiveAiApiKey() {
+            return String(aiApiKeyInputEl.value || '').trim();
+        }
+
+        function renderSavedApiKeysSelect() {
+            savedApiKeysDatalist.innerHTML = '';
+            savedApiKeys.forEach((item, idx) => {
+                const opt = document.createElement('option');
+                opt.value = item.key;
+                opt.label = item.label || `Key #${idx + 1}`;
+                savedApiKeysDatalist.appendChild(opt);
+            });
+            updateAiKeyBadge(Boolean(getActiveAiApiKey()), 'OpenRouter');
+        }
+
+        function renderModelSuggestions() {
+            aiModelSuggestions.innerHTML = '';
+            const allModels = [...DEFAULT_MODELS];
+            customModels.forEach((m) => {
+                if (!allModels.some((d) => d.value === m)) {
+                    allModels.push({ value: m, label: 'Kustom' });
+                }
+            });
+            allModels.forEach((m) => {
+                const opt = document.createElement('option');
+                opt.value = m.value;
+                opt.label = m.label;
+                aiModelSuggestions.appendChild(opt);
+            });
+        }
+
         function updateAiKeyBadge(hasKey, provider = 'OpenRouter') {
             const labelProvider = String(provider || 'OpenRouter').toUpperCase();
             if (hasKey) {
                 aiKeyBadge.textContent = `${labelProvider} Key Aktif`;
             } else {
-                aiKeyBadge.textContent = `${labelProvider} Key Belum Diatur`;
+                aiKeyBadge.textContent = `${labelProvider} Key Server / Kosong`;
             }
         }
 
@@ -1299,13 +1393,27 @@
             return digits.slice(0, 15);
         }
 
-        function format8xxx(raw) {
+        function format08xx(raw) {
             const local = extractLocal8Digits(raw);
             if (!local) return '';
-            const first = local.slice(0, 4);
-            const rest = local.slice(4);
-            const groups = rest.match(/.{1,3}/g) || [];
-            return [first, ...groups].filter(Boolean).join(' ');
+            const full = `0${local}`;
+            const p1 = full.slice(0, 4);
+            const p2 = full.slice(4, 8);
+            const rest = full.slice(8);
+            const extraGroups = rest.match(/.{1,4}/g) || [];
+            return [p1, p2, ...extraGroups].filter(Boolean).join(' ');
+        }
+
+        function formatMulti08xx(raw) {
+            const str = String(raw || '');
+            if (!str.trim()) return '';
+            return str
+                .split(/(\s*[\n,]\s*)/)
+                .map((part) => {
+                    if (/^\s*[\n,]\s*$/.test(part) || !part.trim()) return part;
+                    return format08xx(part);
+                })
+                .join('');
         }
 
         function toApiPhone(raw) {
@@ -1315,7 +1423,7 @@
 
         function attachPhoneFormatter(inputEl) {
             inputEl.addEventListener('input', () => {
-                const formatted = format8xxx(inputEl.value);
+                const formatted = format08xx(inputEl.value);
                 if (inputEl.value !== formatted) {
                     inputEl.value = formatted;
                 }
@@ -1323,7 +1431,7 @@
                 updateOtpCurlPreview();
             });
             inputEl.addEventListener('blur', () => {
-                inputEl.value = format8xxx(inputEl.value);
+                inputEl.value = format08xx(inputEl.value);
                 saveToLocalStorage();
                 updateOtpCurlPreview();
             });
@@ -1338,8 +1446,13 @@
                     otpLength: otpLengthEl.value,
                     otpExpiry: otpExpiryEl.value,
                     otpCode: otpCodeEl.value,
+                    savedApiKeys,
+                    selectedApiKeyId,
+                    aiApiKeyLabel: aiApiKeyLabelEl.value,
+                    aiApiKeyInput: aiApiKeyInputEl.value,
                     aiEnabled: aiToggleEl.value === 'true',
                     aiModel: aiModelInputEl.value,
+                    customModels,
                     systemPrompt: aiPromptEl.value,
                     rules,
                     blastNumbers: blastNumbersEl.value,
@@ -1357,17 +1470,36 @@
 
         function loadFromLocalStorage() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sitenexs_wa_console_openrouter_v2');
                 if (!raw) return;
                 const saved = JSON.parse(raw);
                 if (!saved || typeof saved !== 'object') return;
 
-                if (typeof saved.pairPhone === 'string') pairPhoneEl.value = format8xxx(saved.pairPhone);
-                if (typeof saved.otpPhone === 'string') otpPhoneEl.value = format8xxx(saved.otpPhone);
+                if (typeof saved.pairPhone === 'string') pairPhoneEl.value = format08xx(saved.pairPhone);
+                if (typeof saved.otpPhone === 'string') otpPhoneEl.value = format08xx(saved.otpPhone);
                 if (typeof saved.otpCustomCode === 'string') otpCustomCodeEl.value = saved.otpCustomCode;
                 if (typeof saved.otpLength === 'string') otpLengthEl.value = saved.otpLength;
                 if (typeof saved.otpExpiry === 'string' || typeof saved.otpExpiry === 'number') otpExpiryEl.value = String(saved.otpExpiry);
                 if (typeof saved.otpCode === 'string') otpCodeEl.value = saved.otpCode;
+
+                if (Array.isArray(saved.savedApiKeys)) {
+                    savedApiKeys = saved.savedApiKeys.filter((k) => k && k.key);
+                }
+                if (typeof saved.selectedApiKeyId === 'string') {
+                    selectedApiKeyId = saved.selectedApiKeyId;
+                }
+                if (typeof saved.aiApiKeyLabel === 'string') {
+                    aiApiKeyLabelEl.value = saved.aiApiKeyLabel;
+                }
+                if (typeof saved.aiApiKeyInput === 'string') {
+                    aiApiKeyInputEl.value = saved.aiApiKeyInput;
+                }
+                renderSavedApiKeysSelect();
+
+                if (Array.isArray(saved.customModels)) {
+                    customModels = saved.customModels.filter((m) => typeof m === 'string' && m.trim());
+                }
+                renderModelSuggestions();
 
                 if (typeof saved.aiEnabled === 'boolean') {
                     aiEnabled = saved.aiEnabled;
@@ -1377,8 +1509,6 @@
                 if (typeof savedModel === 'string' && savedModel.trim()) {
                     aiModel = savedModel.trim();
                     aiModelInputEl.value = aiModel;
-                    const matched = Array.from(aiModelPresetEl.options).find((o) => o.value === aiModel);
-                    aiModelPresetEl.value = matched ? matched.value : 'custom';
                 }
                 if (typeof saved.systemPrompt === 'string' && saved.systemPrompt.trim()) {
                     systemPrompt = saved.systemPrompt.trim();
@@ -1389,16 +1519,95 @@
                     renderRuleList();
                 }
 
-                if (typeof saved.blastNumbers === 'string') blastNumbersEl.value = saved.blastNumbers;
+                if (typeof saved.blastNumbers === 'string') blastNumbersEl.value = formatMulti08xx(saved.blastNumbers);
                 if (typeof saved.delayMin === 'string' || typeof saved.delayMin === 'number') delayMinEl.value = String(saved.delayMin);
                 if (typeof saved.delayMax === 'string' || typeof saved.delayMax === 'number') delayMaxEl.value = String(saved.delayMax);
                 if (typeof saved.blastMessage === 'string') blastMessageEl.value = saved.blastMessage;
-                if (typeof saved.schedPhone === 'string') schedPhoneEl.value = format8xxx(saved.schedPhone);
+                if (typeof saved.schedPhone === 'string') schedPhoneEl.value = format08xx(saved.schedPhone);
                 if (typeof saved.schedMode === 'string') schedModeEl.value = saved.schedMode;
                 if (typeof saved.schedValue === 'string') schedValueEl.value = saved.schedValue;
                 if (typeof saved.schedMessage === 'string') schedMessageEl.value = saved.schedMessage;
             } catch {}
         }
+
+        toggleApiKeyVisBtn.addEventListener('click', () => {
+            const isHidden = aiApiKeyInputEl.type === 'password';
+            aiApiKeyInputEl.type = isHidden ? 'text' : 'password';
+            toggleApiKeyVisBtn.innerHTML = isHidden
+                ? '<i class="fas fa-eye-slash"></i> Sembunyikan Key'
+                : '<i class="fas fa-eye"></i> Tampilkan Key';
+        });
+
+        aiApiKeyInputEl.addEventListener('input', () => {
+            const currentVal = aiApiKeyInputEl.value.trim();
+            const matched = savedApiKeys.find((i) => i.key === currentVal);
+            if (matched) {
+                selectedApiKeyId = matched.id;
+                if (!aiApiKeyLabelEl.value.trim()) {
+                    aiApiKeyLabelEl.value = matched.label || '';
+                }
+            } else {
+                selectedApiKeyId = '';
+            }
+            updateAiKeyBadge(Boolean(currentVal), 'OpenRouter');
+            saveToLocalStorage();
+        });
+
+        saveApiKeyBtnEl.addEventListener('click', () => {
+            const keyVal = aiApiKeyInputEl.value.trim();
+            if (!keyVal) {
+                return logMsg('Peringatan', 'Masukkan API key terlebih dahulu sebelum menyimpan ke localStorage.');
+            }
+            const labelVal = aiApiKeyLabelEl.value.trim();
+            const existingIdx = savedApiKeys.findIndex((i) => i.key === keyVal);
+            if (existingIdx >= 0) {
+                if (labelVal) savedApiKeys[existingIdx].label = labelVal;
+                selectedApiKeyId = savedApiKeys[existingIdx].id;
+            } else {
+                const newId = `key_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+                savedApiKeys.push({
+                    id: newId,
+                    label: labelVal || `OpenRouter Key ${savedApiKeys.length + 1}`,
+                    key: keyVal,
+                });
+                selectedApiKeyId = newId;
+            }
+            renderSavedApiKeysSelect();
+            saveToLocalStorage();
+            logMsg('API Key Tersimpan', { totalSaved: savedApiKeys.length, maskedKey: maskKey(keyVal) });
+        });
+
+        deleteApiKeyBtnEl.addEventListener('click', () => {
+            const keyVal = aiApiKeyInputEl.value.trim();
+            savedApiKeys = savedApiKeys.filter((i) => i.key !== keyVal && i.id !== selectedApiKeyId);
+            selectedApiKeyId = '';
+            aiApiKeyInputEl.value = '';
+            aiApiKeyLabelEl.value = '';
+            renderSavedApiKeysSelect();
+            saveToLocalStorage();
+            logMsg('API Key Dihapus', { remaining: savedApiKeys.length });
+        });
+
+        saveModelBtn.addEventListener('click', () => {
+            const modelVal = aiModelInputEl.value.trim();
+            if (!modelVal) return logMsg('Peringatan', 'Isi nama model terlebih dahulu.');
+            if (!customModels.includes(modelVal) && !DEFAULT_MODELS.some((d) => d.value === modelVal)) {
+                customModels.push(modelVal);
+                renderModelSuggestions();
+                saveToLocalStorage();
+                logMsg('Model Tersimpan', { model: modelVal, customModels });
+            } else {
+                logMsg('Info Model', `Model "${modelVal}" sudah ada di daftar pilihan.`);
+            }
+        });
+
+        deleteModelBtn.addEventListener('click', () => {
+            const modelVal = aiModelInputEl.value.trim();
+            customModels = customModels.filter((m) => m !== modelVal);
+            renderModelSuggestions();
+            saveToLocalStorage();
+            logMsg('Model Kustom Dihapus', { model: modelVal, remaining: customModels.length });
+        });
 
         const hamburgerBtn = document.getElementById('hamburgerBtn');
         const sidebarClose = document.getElementById('sidebarClose');
@@ -1452,7 +1661,7 @@
         }
 
         function updateOtpCurlPreview() {
-            const phone = toApiPhone(otpPhoneEl.value) || '628123456789';
+            const phone = toApiPhone(otpPhoneEl.value) || '6281234567890';
             const customCode = otpCustomCodeEl.value.trim();
             const length = Number(otpLengthEl.value) || 6;
             const expiryMinutes = Number(otpExpiryEl.value) || 5;
@@ -1492,9 +1701,14 @@
             logBox.textContent = 'Log dibersihkan.';
         });
 
+        blastNumbersEl.addEventListener('blur', () => {
+            blastNumbersEl.value = formatMulti08xx(blastNumbersEl.value);
+            saveToLocalStorage();
+        });
+
         [
             otpCustomCodeEl, otpLengthEl, otpExpiryEl, otpCodeEl,
-            aiModelInputEl, aiPromptEl,
+            aiModelInputEl, aiPromptEl, aiApiKeyLabelEl,
             blastNumbersEl, delayMinEl, delayMaxEl, blastMessageEl,
             schedModeEl, schedValueEl, schedMessageEl
         ].forEach((el) => {
@@ -1709,7 +1923,10 @@
         async function syncStatusAndCodes({ forceQrFetch = false, verboseLog = false } = {}) {
             try {
                 const statusData = await callApi('/status');
-                if (typeof statusData.hasAiApiKey === 'boolean') {
+                const activeLocalKey = getActiveAiApiKey();
+                if (activeLocalKey) {
+                    updateAiKeyBadge(true, 'OpenRouter');
+                } else if (typeof statusData.hasAiApiKey === 'boolean') {
                     updateAiKeyBadge(statusData.hasAiApiKey, statusData.aiProvider || 'OpenRouter');
                 }
 
@@ -1807,7 +2024,7 @@
 
         document.getElementById('pairBtn').addEventListener('click', async () => {
             const phone = toApiPhone(pairPhoneEl.value);
-            if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA untuk pairing code.');
+            if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA (08xx xxxx xxxx) untuk pairing code.');
             saveToLocalStorage();
             setPairingCodeDisplay('');
             try {
@@ -1858,27 +2075,6 @@
             }
         });
 
-        aiModelPresetEl.addEventListener('change', async () => {
-            if (aiModelPresetEl.value !== 'custom') {
-                aiModelInputEl.value = aiModelPresetEl.value;
-                saveToLocalStorage();
-                try {
-                    await pushAutoReplyConfig('Update Model AI');
-                } catch (err) {
-                    logMsg('Error Update Model AI', err.message);
-                }
-            }
-        });
-
-        aiModelInputEl.addEventListener('input', () => {
-            const val = aiModelInputEl.value.trim();
-            const matchedOption = Array.from(aiModelPresetEl.options).find(
-                (opt) => opt.value === val
-            );
-            aiModelPresetEl.value = matchedOption ? matchedOption.value : 'custom';
-            saveToLocalStorage();
-        });
-
         function renderRuleList() {
             replyList.innerHTML = '';
             rules.forEach((r, i) => {
@@ -1896,6 +2092,7 @@
             aiEnabled = aiToggleEl.value === 'true';
             aiModel = aiModelInputEl.value.trim() || 'openrouter/free';
             systemPrompt = aiPromptEl.value.trim() || systemPrompt;
+            const activeKey = getActiveAiApiKey();
             saveToLocalStorage();
 
             const payload = {
@@ -1904,9 +2101,14 @@
                 systemPrompt,
                 rules,
             };
+            if (activeKey) {
+                payload.aiApiKey = activeKey;
+            }
 
             const data = await callApi('/auto-reply', 'POST', payload);
-            if (typeof data.hasAiApiKey === 'boolean') {
+            if (activeKey) {
+                updateAiKeyBadge(true, 'OpenRouter');
+            } else if (typeof data.hasAiApiKey === 'boolean') {
                 updateAiKeyBadge(data.hasAiApiKey, data.aiProvider || 'OpenRouter');
             }
             logMsg(logTitle, data);
@@ -1915,7 +2117,10 @@
         async function loadAutoReplyConfig() {
             try {
                 const data = await callApi('/auto-reply', 'GET');
-                if (typeof data.hasAiApiKey === 'boolean') {
+                const activeLocalKey = getActiveAiApiKey();
+                if (activeLocalKey) {
+                    updateAiKeyBadge(true, 'OpenRouter');
+                } else if (typeof data.hasAiApiKey === 'boolean') {
                     updateAiKeyBadge(data.hasAiApiKey, data.aiProvider || 'OpenRouter');
                 }
                 if (typeof data.aiEnabled === 'boolean') {
@@ -1926,10 +2131,6 @@
                 if (typeof serverModel === 'string' && serverModel.trim()) {
                     aiModel = serverModel.trim();
                     aiModelInputEl.value = aiModel;
-                    const matchedOption = Array.from(aiModelPresetEl.options).find(
-                        (opt) => opt.value === aiModel
-                    );
-                    aiModelPresetEl.value = matchedOption ? matchedOption.value : 'custom';
                 }
                 if (typeof data.systemPrompt === 'string' && data.systemPrompt.trim()) {
                     systemPrompt = data.systemPrompt.trim();
@@ -2040,6 +2241,8 @@
             }
         });
 
+        renderSavedApiKeysSelect();
+        renderModelSuggestions();
         loadFromLocalStorage();
         setConnectedState(false, 'Belum terhubung');
         renderQr(null, 'Memuat QR otomatis...');
