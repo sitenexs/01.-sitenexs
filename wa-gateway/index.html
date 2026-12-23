@@ -575,6 +575,13 @@
             gap: 0.85rem;
         }
 
+        .link-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 0.6rem;
+            align-items: center;
+        }
+
         .qr-area {
             min-height: 220px;
             border: 1.5px dashed #2e456e;
@@ -634,7 +641,7 @@
         }
 
         .code-snippet {
-            margin-top: 1rem;
+            margin-top: 0.65rem;
             background-color: #070c16;
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
@@ -791,6 +798,9 @@
                 grid-template-columns: minmax(0, 1fr);
                 gap: 0.65rem;
             }
+            .link-row {
+                grid-template-columns: minmax(0, 1fr);
+            }
             .footer-grid {
                 grid-template-columns: minmax(0, 1fr);
                 gap: 1.5rem;
@@ -867,7 +877,7 @@
                         <i class="fas fa-layer-group"></i> Sitenexs Gateway Console
                     </div>
                     <h1>Kelola Koneksi & Automasi <span>WhatsApp Bisnis</span></h1>
-                    <p>Tautkan akun WhatsApp via QR atau Pairing Code, kirim/verifikasi OTP dari web atau API, atur balasan otomatis, serta jalankan blast berjeda dan pesan terjadwal.</p>
+                    <p>Tautkan akun WhatsApp via QR atau Pairing Code, hubungkan link OTP ke website lain, serta pantau status koneksi dan respons API.</p>
                 </div>
                 <div class="status-pill" id="heroConnBadge">
                     <span id="heroLamp" class="status-lamp"></span>
@@ -936,16 +946,24 @@
                 <!-- Tab 2: OTP API -->
                 <div id="panel-otp" class="card panel">
                     <div class="card-head">
-                        <h3>Kirim & Verifikasi Kode OTP</h3>
-                        <span class="tag-pill">Web & API</span>
+                        <h3>Link OTP API & Pengiriman Kode</h3>
+                        <span class="tag-pill">Link Gateway</span>
                     </div>
-                    <p class="hint">Kosongkan <strong>Kode OTP Kustom</strong> bila ingin digenerate otomatis, atau isi kode dari web asal agar dikirim persis sesuai kode tersebut.</p>
+                    <p class="hint">Pasang <strong>Link OTP API</strong> di website lain. Saat pengguna menekan tombol OTP di web tersebut, web mengirim <code>phone</code> dan kode OTP buatannya (<code>code</code>) ke link ini lalu diteruskan ke WhatsApp yang terhubung.</p>
+
+                    <label for="otpEndpointLink">Link OTP API (Pasang di Website Lain)</label>
+                    <div class="link-row">
+                        <input id="otpEndpointLink" type="text" value="https://api.sitenexs.com/api/otp/send" readonly />
+                        <button id="copyOtpLinkBtn" type="button" class="btn btn-outline btn-small" style="height: 40px;">
+                            <i class="fas fa-copy"></i> Salin Link
+                        </button>
+                    </div>
 
                     <label for="otpPhone">Nomor WA Tujuan</label>
                     <input id="otpPhone" type="text" placeholder="081234567890" />
 
-                    <label for="otpCustomCode">Kode OTP Kustom / Dari Web Asal (Opsional)</label>
-                    <input id="otpCustomCode" type="text" placeholder="Kosongkan untuk acak, atau isi misal: 839201" />
+                    <label for="otpCustomCode">Kode OTP dari Web Asal / Kustom</label>
+                    <input id="otpCustomCode" type="text" placeholder="Misal: 839201 (kosongkan jika ingin acak)" />
 
                     <div class="grid-2">
                         <div>
@@ -963,7 +981,7 @@
                     </div>
 
                     <button id="sendOtpBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
-                        <i class="fas fa-paper-plane"></i> Kirim OTP
+                        <i class="fas fa-paper-plane"></i> Kirim OTP ke WA
                     </button>
 
                     <label for="otpCode">Kode OTP untuk Verifikasi</label>
@@ -972,6 +990,7 @@
                         <i class="fas fa-check-double"></i> Verifikasi OTP
                     </button>
 
+                    <label style="margin-top: 1.05rem;">Contoh Pasang di Website Lain (Saat User Tekan OTP)</label>
                     <div id="otpCurlBox" class="code-snippet"></div>
                 </div>
 
@@ -981,7 +1000,7 @@
                         <h3>Aturan Balas Otomatis</h3>
                         <span class="tag-pill">Auto-Reply</span>
                     </div>
-                    <p class="hint">Atur pasangan kata kunci dan balasan otomatis yang dikirim ke server.</p>
+                    <p class="hint">Atur daftar aturan kata kunci dan balasan otomatis lokal pada konsol ini.</p>
 
                     <label for="replyKeyword">Kata Kunci (Keyword)</label>
                     <input id="replyKeyword" type="text" placeholder="contoh: info, harga, menu" />
@@ -999,10 +1018,10 @@
                 <div id="panel-blast" class="panel">
                     <div class="card">
                         <div class="card-head">
-                            <h3>WA Blast Berjeda</h3>
+                            <h3>Kirim Pesan / Blast Berjeda</h3>
                             <span class="tag-pill">Broadcast</span>
                         </div>
-                        <p class="hint">Pisahkan nomor dengan baris baru atau koma. Atur jeda agar pengiriman lebih terkendali.</p>
+                        <p class="hint">Mengirim pesan ke satu atau beberapa nomor melalui endpoint <code>/send</code> dengan jeda antar nomor.</p>
 
                         <label for="blastNumbers">Daftar Nomor Tujuan</label>
                         <textarea id="blastNumbers" placeholder="081234567890&#10;085678901234"></textarea>
@@ -1018,20 +1037,20 @@
                             </div>
                         </div>
 
-                        <label for="blastMessage">Isi Pesan Blast</label>
-                        <textarea id="blastMessage" placeholder="Tulis pesan blast..."></textarea>
+                        <label for="blastMessage">Isi Pesan</label>
+                        <textarea id="blastMessage" placeholder="Tulis pesan yang ingin dikirim..."></textarea>
 
                         <button id="sendBlastBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.9rem;">
-                            <i class="fas fa-paper-plane"></i> Kirim Blast
+                            <i class="fas fa-paper-plane"></i> Kirim Pesan
                         </button>
                     </div>
 
                     <div class="card">
                         <div class="card-head">
-                            <h3>Pesan Otomatis / Terjadwal</h3>
+                            <h3>Pesan Terjadwal (Browser)</h3>
                             <span class="tag-pill">Scheduler</span>
                         </div>
-                        <p class="hint">Jadwalkan pesan sekali pada jam tertentu (<code>HH:MM</code>) atau berulang per interval menit.</p>
+                        <p class="hint">Menjalankan pengiriman melalui <code>/send</code> sesuai jam (<code>HH:MM</code>) atau interval menit selama tab terbuka.</p>
 
                         <label for="schedPhone">Nomor Tujuan</label>
                         <input id="schedPhone" type="text" placeholder="081234567890" />
@@ -1054,8 +1073,9 @@
                         <textarea id="schedMessage" placeholder="Pesan otomatis..."></textarea>
 
                         <button id="createSchedBtn" type="button" class="btn btn-outline btn-full" style="margin-top: 0.9rem;">
-                            <i class="fas fa-clock"></i> Simpan Jadwal
+                            <i class="fas fa-clock"></i> Aktifkan Jadwal
                         </button>
+                        <div id="scheduleList"></div>
                     </div>
                 </div>
 
@@ -1121,6 +1141,7 @@
     <script>
         const BASE_URL = 'https://api.sitenexs.com';
         const API_KEY = 'wa-gateway-sitenexs';
+        const OTP_LINK = `${BASE_URL}/api/otp/send`;
 
         const statusLamp = document.getElementById('statusLamp');
         const heroLamp = document.getElementById('heroLamp');
@@ -1136,6 +1157,7 @@
         const pairingBox = document.getElementById('pairingBox');
         const copyHint = document.getElementById('copyHint');
         const replyList = document.getElementById('replyList');
+        const scheduleList = document.getElementById('scheduleList');
         const otpCurlBox = document.getElementById('otpCurlBox');
         const logBox = document.getElementById('logBox');
 
@@ -1143,6 +1165,7 @@
         let fastQrTimer = null;
         let isFetchingQr = false;
         let rules = [];
+        let schedules = [];
         let lastRenderedQr = '';
         let lastRenderedCode = '';
         let lastConnectedState = null;
@@ -1200,20 +1223,35 @@
 
         function updateOtpCurlPreview() {
             const phone = document.getElementById('otpPhone').value.trim() || '081234567890';
-            const customCode = document.getElementById('otpCustomCode').value.trim();
-            const length = Number(document.getElementById('otpLength').value) || 6;
+            const customCode = document.getElementById('otpCustomCode').value.trim() || '839201';
             const expiryMinutes = Number(document.getElementById('otpExpiry').value) || 5;
 
-            const payload = customCode
-                ? `{"phone":"${phone}","code":"${customCode}","expiryMinutes":${expiryMinutes}}`
-                : `{"phone":"${phone}","length":${length},"expiryMinutes":${expiryMinutes}}`;
-
             otpCurlBox.textContent =
-`curl -X POST "${BASE_URL}/otp/send" \\
-  -H "Content-Type: application/json" \\
-  -H "x-api-key: ${API_KEY}" \\
-  -d '${payload}'`;
+`// Dipanggil saat user menekan tombol "Kirim OTP" di website lain
+await fetch("${OTP_LINK}", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "x-api-key": "${API_KEY}"
+  },
+  body: JSON.stringify({
+    phone: "${phone}",
+    code: "${customCode}",
+    expiryMinutes: ${expiryMinutes}
+  })
+});`;
         }
+
+        document.getElementById('copyOtpLinkBtn').addEventListener('click', async () => {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(OTP_LINK);
+                }
+                logMsg('Link OTP Disalin', OTP_LINK);
+            } catch {
+                logMsg('Link OTP API', OTP_LINK);
+            }
+        });
 
         document.getElementById('clearLogBtn').addEventListener('click', () => {
             logBox.textContent = 'Log dibersihkan.';
@@ -1526,7 +1564,7 @@
                 const payload = customCode
                     ? { phone, code: customCode, expiryMinutes }
                     : { phone, length, expiryMinutes };
-                const data = await callApi('/otp/send', 'POST', payload);
+                const data = await callApi('/api/otp/send', 'POST', payload);
                 if (customCode && !document.getElementById('otpCode').value.trim()) {
                     document.getElementById('otpCode').value = customCode;
                 }
@@ -1541,7 +1579,7 @@
             const otp = document.getElementById('otpCode').value.trim();
             if (!phone || !otp) return logMsg('Peringatan', 'Nomor WA dan kode OTP wajib diisi.');
             try {
-                const data = await callApi('/otp/verify', 'POST', { phone, otp });
+                const data = await callApi('/api/otp/verify', 'POST', { phone, otp });
                 logMsg('Verifikasi OTP', data);
             } catch (err) {
                 logMsg('Error Verifikasi OTP', err.message);
@@ -1561,19 +1599,14 @@
             });
         }
 
-        replyList.addEventListener('click', async (e) => {
+        replyList.addEventListener('click', (e) => {
             if (!e.target.dataset.idx) return;
             rules.splice(Number(e.target.dataset.idx), 1);
             renderRuleList();
-            try {
-                const data = await callApi('/auto-reply', 'POST', { rules });
-                logMsg('Update Auto-Reply', data);
-            } catch (err) {
-                logMsg('Error Update Auto-Reply', err.message);
-            }
+            logMsg('Info Auto-Reply', 'Aturan dihapus dari daftar lokal.');
         });
 
-        document.getElementById('saveReplyBtn').addEventListener('click', async () => {
+        document.getElementById('saveReplyBtn').addEventListener('click', () => {
             const keyword = document.getElementById('replyKeyword').value.trim().toLowerCase();
             const reply = document.getElementById('replyText').value.trim();
             if (!keyword || !reply) return logMsg('Peringatan', 'Kata kunci dan balasan wajib diisi.');
@@ -1585,41 +1618,64 @@
             renderRuleList();
             document.getElementById('replyKeyword').value = '';
             document.getElementById('replyText').value = '';
-
-            try {
-                const data = await callApi('/auto-reply', 'POST', { rules });
-                logMsg('Simpan Auto-Reply', data);
-            } catch (err) {
-                logMsg('Error Simpan Auto-Reply', err.message);
-            }
+            logMsg('Simpan Auto-Reply', { totalRules: rules.length, latest: { keyword, reply } });
         });
+
+        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
         document.getElementById('sendBlastBtn').addEventListener('click', async () => {
             const numbers = document.getElementById('blastNumbers').value
                 .split(/[\n,]+/)
                 .map((n) => n.trim())
                 .filter(Boolean);
-            const delayMinSec = Number(document.getElementById('delayMin').value);
-            const delayMaxSec = Number(document.getElementById('delayMax').value);
+            const delayMinSec = Math.max(1, Number(document.getElementById('delayMin').value) || 1);
+            const delayMaxSec = Math.max(delayMinSec, Number(document.getElementById('delayMax').value) || delayMinSec);
             const message = document.getElementById('blastMessage').value.trim();
 
             if (!numbers.length || !message) {
-                return logMsg('Peringatan', 'Daftar nomor dan pesan blast wajib diisi.');
+                return logMsg('Peringatan', 'Daftar nomor dan pesan wajib diisi.');
             }
-            try {
-                const data = await callApi('/blast/send', 'POST', {
-                    numbers,
-                    message,
-                    delayMinSec,
-                    delayMaxSec
-                });
-                logMsg('WA Blast', data);
-            } catch (err) {
-                logMsg('Error WA Blast', err.message);
+
+            for (let i = 0; i < numbers.length; i++) {
+                const to = numbers[i];
+                try {
+                    const data = await callApi('/send', 'POST', { to, message });
+                    logMsg(`Kirim Pesan (${i + 1}/${numbers.length})`, data);
+                } catch (err) {
+                    logMsg(`Error Kirim (${to})`, err.message);
+                }
+
+                if (i < numbers.length - 1) {
+                    const waitSec = delayMinSec + Math.random() * (delayMaxSec - delayMinSec);
+                    await sleep(Math.round(waitSec * 1000));
+                }
             }
         });
 
-        document.getElementById('createSchedBtn').addEventListener('click', async () => {
+        function renderSchedules() {
+            scheduleList.innerHTML = '';
+            schedules.forEach((s, i) => {
+                const div = document.createElement('div');
+                div.className = 'rule-item';
+                div.innerHTML = `
+                    <div><strong>${s.phone}</strong> (${s.mode}: ${s.scheduleValue}) → ${s.message}</div>
+                    <button type="button" class="btn btn-outline btn-small" data-sched-idx="${i}">Hapus</button>
+                `;
+                scheduleList.appendChild(div);
+            });
+        }
+
+        scheduleList.addEventListener('click', (e) => {
+            const idx = e.target.dataset.schedIdx;
+            if (idx === undefined) return;
+            const item = schedules[Number(idx)];
+            if (item?.timerId) clearInterval(item.timerId);
+            schedules.splice(Number(idx), 1);
+            renderSchedules();
+            logMsg('Jadwal Dihapus', item ? { phone: item.phone, scheduleValue: item.scheduleValue } : 'OK');
+        });
+
+        document.getElementById('createSchedBtn').addEventListener('click', () => {
             const phone = document.getElementById('schedPhone').value.trim();
             const mode = document.getElementById('schedMode').value;
             const scheduleValue = document.getElementById('schedValue').value.trim();
@@ -1628,17 +1684,40 @@
             if (!phone || !scheduleValue || !message) {
                 return logMsg('Peringatan', 'Nomor, jadwal, dan pesan wajib diisi.');
             }
-            try {
-                const data = await callApi('/schedule/create', 'POST', {
-                    phone,
-                    mode,
-                    scheduleValue,
-                    message
-                });
-                logMsg('Jadwal Kirim Otomatis', data);
-            } catch (err) {
-                logMsg('Error Jadwal', err.message);
+
+            let timerId = null;
+            if (mode === 'interval') {
+                const minutes = Math.max(1, Number(scheduleValue) || 1);
+                timerId = setInterval(async () => {
+                    try {
+                        const data = await callApi('/send', 'POST', { to: phone, message });
+                        logMsg('Jadwal Interval Terkirim', data);
+                    } catch (err) {
+                        logMsg('Error Jadwal Interval', err.message);
+                    }
+                }, minutes * 60 * 1000);
+            } else {
+                let lastSentMinute = '';
+                timerId = setInterval(async () => {
+                    const now = new Date();
+                    const hh = String(now.getHours()).padStart(2, '0');
+                    const mm = String(now.getMinutes()).padStart(2, '0');
+                    const currentHHMM = `${hh}:${mm}`;
+                    if (currentHHMM === scheduleValue && lastSentMinute !== currentHHMM) {
+                        lastSentMinute = currentHHMM;
+                        try {
+                            const data = await callApi('/send', 'POST', { to: phone, message });
+                            logMsg('Jadwal Harian Terkirim', data);
+                        } catch (err) {
+                            logMsg('Error Jadwal Harian', err.message);
+                        }
+                    }
+                }, 15000);
             }
+
+            schedules.push({ phone, mode, scheduleValue, message, timerId });
+            renderSchedules();
+            logMsg('Jadwal Aktif', { phone, mode, scheduleValue });
         });
 
         setConnectedState(false, 'Belum terhubung');
