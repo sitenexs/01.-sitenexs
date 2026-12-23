@@ -1163,7 +1163,7 @@
                     </a>
                 </div>
                 
-                <button id="mobile-menu-btn" class="mobile-toggle" aria-label="Buka Menu Navigasi">
+                <button type="button" id="mobile-menu-btn" class="mobile-toggle" aria-label="Buka Menu Navigasi" aria-expanded="false">
                     <i class="fas fa-bars"></i>
                 </button>
             </div>
@@ -1178,7 +1178,7 @@
             <a href="#pengembang" class="nav-item">Tim Pengembang <i class="fas fa-chevron-right text-muted" style="font-size: 0.8rem;"></i></a>
             <a href="#mitra" class="nav-item">Mitra Bergabung <i class="fas fa-chevron-right text-muted" style="font-size: 0.8rem;"></i></a>
             <a href="https://sitenexs.com/community" class="nav-item">Komunitas Sitenexs <i class="fas fa-chevron-right text-muted" style="font-size: 0.8rem;"></i></a>
-            <a class="nav-item open-founder-modal">Profil Pendiri <i class="fas fa-chevron-right text-muted" style="font-size: 0.8rem;"></i></a>
+            <a href="#profil-pendiri" class="nav-item open-founder-modal">Profil Pendiri <i class="fas fa-chevron-right text-muted" style="font-size: 0.8rem;"></i></a>
             <a href="https://layanan.sitenexs.com" target="_blank" rel="noopener noreferrer" class="nav-item">
                 <span><i class="fas fa-layer-group text-primary" style="margin-right: 0.5rem;"></i> Layanan Sitenexs</span> 
                 <i class="fas fa-external-link-alt text-muted" style="font-size: 0.8rem;"></i>
@@ -1307,16 +1307,16 @@
 
             <!-- TAB PRODUK -->
             <div class="demo-tabs reveal active" role="tablist" aria-label="Pilih Mockup Produk">
-                <button type="button" class="demo-tab-btn active" id="tabOrderQr" data-product="qr">
+                <button type="button" role="tab" aria-selected="true" class="demo-tab-btn active" id="tabOrderQr" data-product="qr">
                     <i class="fas fa-qrcode"></i> Order Via QR
                 </button>
-                <button type="button" class="demo-tab-btn" data-product="website">
+                <button type="button" role="tab" aria-selected="false" class="demo-tab-btn" data-product="website">
                     <i class="fas fa-globe"></i> Website Bisnis
                 </button>
-                <button type="button" class="demo-tab-btn" data-product="keuangan">
+                <button type="button" role="tab" aria-selected="false" class="demo-tab-btn" data-product="keuangan">
                     <i class="fas fa-file-invoice-dollar"></i> Laporan Keuangan
                 </button>
-                <button type="button" class="demo-tab-btn" data-product="kasir">
+                <button type="button" role="tab" aria-selected="false" class="demo-tab-btn" data-product="kasir">
                     <i class="fas fa-cash-register"></i> Aplikasi Kasir (POS)
                 </button>
             </div>
@@ -1427,7 +1427,7 @@
     </section>
 
     <!-- KEUNGGULAN SITENEXS -->
-    <section id="kegunaan" class="page-section bg-gradient-section">
+    <section id="kegunaan" class="page-section bg-gradient-soft">
         <div class="container">
             <div class="section-header reveal active">
                 <span class="section-subtitle">Nilai Tambah</span>
@@ -1640,7 +1640,7 @@
                             <li><a href="#kegunaan">Keunggulan Bisnis</a></li>
                             <li><a href="#tentang">Tentang Perusahaan</a></li>
                             <li><a href="/digitalisasi-bisnis-bengkulu/">Digitalisasi Bisnis &amp; UMKM Bengkulu</a></li>
-                            <li><a class="open-founder-modal">Profil Pendiri</a></li>
+                            <li><a href="#profil-pendiri" class="open-founder-modal">Profil Pendiri</a></li>
                             <li><a href="#mitra">Mitra Bergabung</a></li>
                         </ul>
                     </div>
@@ -1663,7 +1663,7 @@
                 </div>
                 
                 <div style="border-top: 1px solid var(--border-subtle); padding-top: 2rem; text-align: center; font-size: 0.9rem; color: var(--text-muted); margin-top: 1rem;">
-                    &copy; 2026 Sitenexs. Didirikan oleh <a href="#" class="open-founder-modal" style="color: var(--primary); font-weight: 700;" id="footerFounderName">Syafaat Nuryadi</a>. All rights reserved.
+                    &copy; 2026 Sitenexs. Didirikan oleh <a href="#profil-pendiri" class="open-founder-modal" style="color: var(--primary); font-weight: 700;" id="footerFounderName">Syafaat Nuryadi</a>. All rights reserved.
                 </div>
             </footer>
         </div>
@@ -1677,9 +1677,9 @@
     </div>
 
     <!-- MODAL PROFIL PENDIRI -->
-    <div id="founderModal" class="modal-overlay">
+    <div id="founderModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalFounderName">
         <div class="modal-content">
-            <button class="modal-close-btn" id="closeFounderModal" aria-label="Tutup Profil"><i class="fas fa-times"></i></button>
+            <button type="button" class="modal-close-btn" id="closeFounderModal" aria-label="Tutup Profil"><i class="fas fa-times"></i></button>
             
             <div class="founder-card">
                 <div class="founder-media">
@@ -1719,8 +1719,16 @@
             const mobileNavItems = document.querySelectorAll('#mobile-menu a.nav-item');
 
             if (mobileMenuBtn && mobileMenu) {
-                mobileMenuBtn.addEventListener('click', () => { mobileMenu.classList.toggle('show'); });
-                mobileNavItems.forEach(item => { item.addEventListener('click', () => { mobileMenu.classList.remove('show'); }); });
+                mobileMenuBtn.addEventListener('click', () => {
+                    const isOpen = mobileMenu.classList.toggle('show');
+                    mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+                });
+                mobileNavItems.forEach(item => {
+                    item.addEventListener('click', () => {
+                        mobileMenu.classList.remove('show');
+                        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                    });
+                });
             }
 
             // JAM REALTIME UNTUK STATUS BAR MOCKUP HP
@@ -1781,7 +1789,9 @@
             function renderDemoState() {
                 demoTabBtns.forEach(btn => {
                     const key = btn.getAttribute('data-product');
-                    btn.classList.toggle('active', key === currentProduct);
+                    const isActive = key === currentProduct;
+                    btn.classList.toggle('active', isActive);
+                    btn.setAttribute('aria-selected', String(isActive));
                 });
 
                 const data = demoProducts[currentProduct];
@@ -1811,10 +1821,12 @@
                 const windowHeight = window.innerHeight;
                 reveals.forEach(element => {
                     const elementTop = element.getBoundingClientRect().top;
-                    if (elementTop < windowHeight - 60) { element.classList.add('active'); }
+                    if (elementTop < windowHeight - 60) {
+                        element.classList.add('active');
+                    }
                 });
             }
-            window.addEventListener('scroll', revealOnScroll);
+            window.addEventListener('scroll', revealOnScroll, { passive: true });
             revealOnScroll();
 
             const contactForm = document.getElementById('contact-form');
@@ -1826,19 +1838,45 @@
                     const subject = document.getElementById('wa-subject').value;
                     const note = document.getElementById('wa-note').value.trim();
                     const message = `Halo Sitenexs,\n\nNama/Usaha: ${name}\nNo. WA: ${phone}\nSubjek: ${subject}\nPesan: ${note || '-'}`;
-                    window.open(`https://wa.me/6285177137899?text=${encodeURIComponent(message)}`, '_blank');
+                    window.open(`https://wa.me/6285177137899?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
                 });
             }
 
             const founderModal = document.getElementById('founderModal');
-            const openModalBtns = document.querySelectorAll('.open-founder-modal');
             const closeModalBtn = document.getElementById('closeFounderModal');
 
-            openModalBtns.forEach(btn => {
-                btn.addEventListener('click', (e) => { e.preventDefault(); founderModal.classList.add('active'); });
+            function openFounderModalHandler(e) {
+                if (e) e.preventDefault();
+                if (founderModal) founderModal.classList.add('active');
+            }
+
+            function closeFounderModalHandler() {
+                if (founderModal) founderModal.classList.remove('active');
+            }
+
+            // Delegasi klik modal pendiri agar tidak duplikat event listener saat render ulang
+            document.addEventListener('click', (e) => {
+                const trigger = e.target.closest('.open-founder-modal');
+                if (trigger) {
+                    openFounderModalHandler(e);
+                }
             });
-            if(closeModalBtn) { closeModalBtn.addEventListener('click', () => { founderModal.classList.remove('active'); }); }
-            founderModal.addEventListener('click', (e) => { if (e.target === founderModal) { founderModal.classList.remove('active'); } });
+
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', closeFounderModalHandler);
+            }
+            if (founderModal) {
+                founderModal.addEventListener('click', (e) => {
+                    if (e.target === founderModal) {
+                        closeFounderModalHandler();
+                    }
+                });
+            }
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && founderModal && founderModal.classList.contains('active')) {
+                    closeFounderModalHandler();
+                }
+            });
         });
     </script>
 
@@ -1864,6 +1902,30 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
 
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeUrl(url, fallback = '#kontak') {
+            if (!url || typeof url !== 'string') return fallback;
+            const trimmed = url.trim();
+            if (trimmed.startsWith('#') || trimmed.startsWith('/')) return trimmed;
+            try {
+                const parsed = new URL(trimmed);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                    return parsed.href;
+                }
+            } catch (_) {
+                // URL tidak valid
+            }
+            return fallback;
+        }
+
         // Fetch & Render Ads Full Width Photo Banner - Tema Oranye
         async function fetchAndRenderAds() {
             const track = document.getElementById('adsTrack');
@@ -1885,17 +1947,20 @@
                 querySnapshot.forEach((docSnap) => {
                     const ad = docSnap.data();
                     const activeClass = index === 0 ? 'active' : '';
+                    const safeTitle = escapeHTML(ad.judul || 'Info Sitenexs');
+                    const safeLink = escapeHTML(sanitizeUrl(ad.linkUrl, '#kontak'));
                     const fallbackImg = `https://ui-avatars.com/api/?name=${encodeURIComponent(ad.judul || 'Info')}&background=ffedd5&color=c2410c&size=800`;
+                    const safeImg = escapeHTML(sanitizeUrl(ad.imageUrl, fallbackImg));
                     
                     slidesHTML += `
                         <div class="ads-slide-item">
-                            <a href="${ad.linkUrl || '#kontak'}" class="ads-banner-card" target="_blank" rel="noopener noreferrer">
-                                <img src="${ad.imageUrl || fallbackImg}" alt="${ad.judul || 'Info Sitenexs'}" class="ads-banner-full-img" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                            <a href="${safeLink}" class="ads-banner-card" target="_blank" rel="noopener noreferrer">
+                                <img src="${safeImg}" alt="${safeTitle}" class="ads-banner-full-img" onerror="this.onerror=null; this.src='${escapeHTML(fallbackImg)}';">
                             </a>
                         </div>
                     `;
 
-                    dotsHTML += `<span class="ads-dot ${activeClass}" data-index="${index}"></span>`;
+                    dotsHTML += `<button type="button" class="ads-dot ${activeClass}" data-index="${index}" aria-label="Slide ${index + 1}" style="border:none;padding:0;"></button>`;
                     index++;
                 });
 
@@ -1903,21 +1968,26 @@
                 dotsContainer.innerHTML = dotsHTML;
 
                 initAdsSliderScript();
-
             } catch (error) {
                 console.error("Gagal memuat iklan:", error);
                 if (wrapper) wrapper.style.display = 'none';
             }
         }
 
+        let adsAutoplayInterval = null;
+
         function initAdsSliderScript() {
+            if (adsAutoplayInterval) {
+                clearInterval(adsAutoplayInterval);
+                adsAutoplayInterval = null;
+            }
+
             let currentAdIndex = 0;
             const track = document.getElementById('adsTrack');
             const slides = document.querySelectorAll('.ads-slide-item');
             const dots = document.querySelectorAll('.ads-dot');
             const prevBtn = document.getElementById('adsPrevBtn');
             const nextBtn = document.getElementById('adsNextBtn');
-            let adsInterval;
 
             function updateAdsSlider() {
                 if (!track || !slides.length) return;
@@ -1938,41 +2008,43 @@
             }
 
             function startAdsAutoplay() {
+                if (adsAutoplayInterval) clearInterval(adsAutoplayInterval);
                 if (slides.length <= 1) return;
-                adsInterval = setInterval(nextAdSlide, 4500);
+                adsAutoplayInterval = setInterval(nextAdSlide, 4500);
             }
 
             function stopAdsAutoplay() {
-                clearInterval(adsInterval);
+                if (adsAutoplayInterval) {
+                    clearInterval(adsAutoplayInterval);
+                    adsAutoplayInterval = null;
+                }
             }
 
             if (slides.length > 0) {
                 if (prevBtn) {
-                    prevBtn.addEventListener('click', () => {
+                    prevBtn.onclick = () => {
                         prevAdSlide();
-                        stopAdsAutoplay();
                         startAdsAutoplay();
-                    });
+                    };
                 }
                 if (nextBtn) {
-                    nextBtn.addEventListener('click', () => {
+                    nextBtn.onclick = () => {
                         nextAdSlide();
-                        stopAdsAutoplay();
                         startAdsAutoplay();
-                    });
+                    };
                 }
 
                 dots.forEach(dot => {
-                    dot.addEventListener('click', (e) => {
-                        currentAdIndex = Number(e.target.getAttribute('data-index'));
+                    dot.onclick = (e) => {
+                        currentAdIndex = Number(e.currentTarget.getAttribute('data-index')) || 0;
                         updateAdsSlider();
-                        stopAdsAutoplay();
                         startAdsAutoplay();
-                    });
+                    };
                 });
 
                 const sliderWrapper = document.getElementById('adsSliderWrapper');
-                if (sliderWrapper) {
+                if (sliderWrapper && !sliderWrapper.dataset.touchBound) {
+                    sliderWrapper.dataset.touchBound = 'true';
                     sliderWrapper.addEventListener('mouseenter', stopAdsAutoplay);
                     sliderWrapper.addEventListener('mouseleave', startAdsAutoplay);
 
@@ -1982,7 +2054,7 @@
                     sliderWrapper.addEventListener('touchstart', e => {
                         touchStartX = e.changedTouches[0].screenX;
                         stopAdsAutoplay();
-                    }, {passive: true});
+                    }, { passive: true });
 
                     sliderWrapper.addEventListener('touchend', e => {
                         touchEndX = e.changedTouches[0].screenX;
@@ -1992,7 +2064,7 @@
                             prevAdSlide();
                         }
                         startAdsAutoplay();
-                    }, {passive: true});
+                    }, { passive: true });
                 }
 
                 startAdsAutoplay();
@@ -2019,6 +2091,7 @@
         }
           
         window.addEventListener('message', (event) => {
+            if (event.origin !== 'https://account.sitenexs.com' && event.origin !== window.location.origin) return;
             if (event.data && event.data.type === 'sitenexs-auth-state') {
                 if (event.data.signedIn) {
                     localStorage.setItem('sitenexs_logged_in', 'true');
@@ -2047,6 +2120,9 @@
             const nama = userData?.namaLengkap || userData?.namaDepan || user?.displayName || 'Mitra Sitenexs';
             const paket = userData?.paketLangganan || 'Basic';
             const pkgLower = paket.toLowerCase();
+            const safeNama = escapeHTML(nama);
+            const safeFirstName = escapeHTML(nama.split(' ')[0]);
+            const safePaket = escapeHTML(paket);
             
             let themeCategory = 'basic';
             let badgeIcon = 'fa-user';
@@ -2056,11 +2132,11 @@
             const avatarUrl = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(user.uid)}/profile-photo?t=${Date.now()}`;
             const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(nama)}&background=2563eb&color=fff&size=32`;
 
-            const userBadgeHTML = `<span class="user-package-badge ${themeCategory}"><i class="fas ${badgeIcon}"></i> ${paket}</span>`;
+            const userBadgeHTML = `<span class="user-package-badge ${themeCategory}"><i class="fas ${badgeIcon}"></i> ${safePaket}</span>`;
             
             const profileButtonContent = `
-                <img src="${avatarUrl}" alt="${nama}" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-medium); flex-shrink: 0;" onerror="this.src='${fallbackAvatar}';">
-                <span style="font-weight: 700; max-width: 95px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${nama.split(' ')[0]}</span>
+                <img src="${escapeHTML(avatarUrl)}" alt="${safeNama}" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-medium); flex-shrink: 0;" onerror="this.onerror=null; this.src='${escapeHTML(fallbackAvatar)}';">
+                <span style="font-weight: 700; max-width: 95px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${safeFirstName}</span>
                 ${userBadgeHTML}
             `;
 
@@ -2119,9 +2195,10 @@
                         const userDocRef = doc(db, "users", savedUid);
                         const userSnap = await getDoc(userDocRef);
                         let userData = userSnap.exists() ? userSnap.data() : null;
+                        if (userData?.paketLangganan) applyUserPackageTheme(userData.paketLangganan);
                         updateNavUserUI({ uid: savedUid }, userData);
                         checkAndShowWelcomeToast(userData?.namaLengkap || 'Mitra');
-                    } catch(e) {
+                    } catch (e) {
                         resetAuthUI();
                     }
                 } else {
@@ -2174,8 +2251,8 @@
         }
 
         function checkAndShowWelcomeToast(userName) {
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('welcome') === 'true' || localStorage.getItem('sitenexs_show_welcome') === 'true') {
+            const currentParams = new URLSearchParams(window.location.search);
+            if (currentParams.get('welcome') === 'true' || localStorage.getItem('sitenexs_show_welcome') === 'true') {
                 localStorage.removeItem('sitenexs_show_welcome');
                 showWelcomeToast(userName);
                 window.history.replaceState({}, document.title, window.location.pathname);
@@ -2188,7 +2265,7 @@
             toast.innerHTML = `
                 <div class="sitenexs-toast-icon"><i class="fas fa-check"></i></div>
                 <div class="sitenexs-toast-text">
-                    <h4>Selamat Datang, ${userName}!</h4>
+                    <h4>Selamat Datang, ${escapeHTML(userName)}!</h4>
                     <p>Anda berhasil masuk ke akun Sitenexs.</p>
                 </div>
             `;
@@ -2201,14 +2278,17 @@
         }
 
         function formatRupiah(angka) {
-            if(angka === 0) return 'Gratis';
+            if (angka === 0) return 'Gratis';
             return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
 
         function parseFeatureText(rawText) {
+            const escapedText = escapeHTML(rawText);
             const urlRegex = /(https?:\/\/[^\s)]+)/g;
-            let formatted = rawText.replace(urlRegex, (url) => {
-                return `<img src="${url}" alt="Badge">`;
+            let formatted = escapedText.replace(urlRegex, (url) => {
+                const safeImgUrl = sanitizeUrl(url, '');
+                if (!safeImgUrl) return '';
+                return `<img src="${escapeHTML(safeImgUrl)}" alt="Badge">`;
             });
             formatted = formatted.replace(/\(\s*(<img[^>]+>)\s*\)/g, '$1');
             return formatted;
@@ -2274,18 +2354,18 @@
                     const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
                     let timeStr = `${hours}j ${minutes}m ${seconds}d`;
-                    if(days > 0) {
+                    if (days > 0) {
                         timeStr = `${days}hari ${hours}j ${minutes}m`;
                     }
                     el.innerHTML = `<i class="fas fa-clock"></i> Berakhir: ${timeStr}`;
                 }
             });
-        }
+        };
         setInterval(window.updateCountdowns, 1000);
 
         async function fetchPricing() {
             const pricingContainer = document.getElementById('pricing-container');
-            if(!pricingContainer) return;
+            if (!pricingContainer) return;
 
             try {
                 const querySnapshot = await getDocs(collection(db, "packages"));
@@ -2295,7 +2375,7 @@
                 }
 
                 let packages = [];
-                querySnapshot.forEach((doc) => { packages.push(doc.data()); });
+                querySnapshot.forEach((docSnap) => { packages.push(docSnap.data()); });
                 packages.sort((a, b) => (Number(a.hargaAsli) || 0) - (Number(b.hargaAsli) || 0));
                 pricingContainer.innerHTML = '';
 
@@ -2329,9 +2409,10 @@
                         `;
                     }
 
-                    const nameBadgeHTML = pkg.namaBadgeUrl ? `<img src="${pkg.namaBadgeUrl}" class="pkg-name-badge" alt="Badge" title="Lencana Paket">` : '';
+                    const safeBadgeUrl = sanitizeUrl(pkg.namaBadgeUrl, '');
+                    const nameBadgeHTML = safeBadgeUrl ? `<img src="${escapeHTML(safeBadgeUrl)}" class="pkg-name-badge" alt="Badge" title="Lencana Paket">` : '';
 
-                    const featureLines = pkg.fitur ? pkg.fitur.split('\n') : [];
+                    const featureLines = pkg.fitur ? String(pkg.fitur).split('\n') : [];
                     let featureHTML = '<ul class="pricing-features">';
                     featureLines.forEach(line => {
                         const trimmed = line.trim();
@@ -2343,7 +2424,7 @@
                             const rawContent = trimmed.substring(1).trim();
                             const parsedContent = parseFeatureText(rawContent);
                             featureHTML += `<li class="disabled"><i class="fas fa-times text-muted" style="flex-shrink: 0;"></i> <del>${parsedContent}</del></li>`;
-                        } else if(trimmed !== '') {
+                        } else if (trimmed !== '') {
                             featureHTML += `<li><span>${parseFeatureText(trimmed)}</span></li>`;
                         }
                     });
@@ -2354,26 +2435,29 @@
                     const titleStyle = pkg.isPopuler ? 'color: var(--primary);' : '';
                     const btnClass = pkg.isPopuler ? 'btn-primary' : 'btn-outline-primary';
                     
+                    const safePkgName = escapeHTML(pkg.namaPaket || 'Paket');
+                    const safePkgDesc = escapeHTML(pkg.deskripsi || '');
                     const isFreePackage = hargaAsli === 0;
-                    const waFreeMessage = `Halo Sitenexs, saya tertarik untuk mulai menggunakan paket gratis (${pkg.namaPaket}).`;
+                    const waFreeMessage = `Halo Sitenexs, saya tertarik untuk mulai menggunakan paket gratis (${pkg.namaPaket || 'Paket'}).`;
                     const linkUrl = isFreePackage
                         ? `https://wa.me/6285177137899?text=${encodeURIComponent(waFreeMessage)}`
-                        : `subscriber/?paket=${encodeURIComponent(pkg.namaPaket)}&harga=${finalPrice}`;
+                        : `subscriber/?paket=${encodeURIComponent(pkg.namaPaket || '')}&harga=${finalPrice}`;
                     const targetAttr = isFreePackage ? 'target="_blank" rel="noopener noreferrer"' : '';
-                    const iconClass = pkg.icon || 'fa-box';
+                    const rawIcon = String(pkg.icon || 'fa-box').replace(/[^a-zA-Z0-9-\s]/g, '');
+                    const iconClass = rawIcon || 'fa-box';
 
                     const cardHTML = `
-                        <div class="pricing-card reveal active" data-original-price="${hargaAsli}" data-package-name="${pkg.namaPaket}" style="${borderStyle}">
+                        <div class="pricing-card reveal active" data-original-price="${hargaAsli}" data-package-name="${safePkgName}" style="${borderStyle}">
                             ${badgePopuler}
                             <div class="pricing-icon"><i class="fas ${iconClass}"></i></div>
-                            <h3 class="pricing-title" style="${titleStyle}">${pkg.namaPaket} ${nameBadgeHTML}</h3>
-                            <p class="pricing-desc">${pkg.deskripsi}</p>
+                            <h3 class="pricing-title" style="${titleStyle}">${safePkgName} ${nameBadgeHTML}</h3>
+                            <p class="pricing-desc">${safePkgDesc}</p>
                             <div class="pricing-price-box">
                                 ${priceHTML}
                                 ${countdownHTML}
                             </div>
                             ${featureHTML}
-                            <a href="${linkUrl}" ${targetAttr} class="btn ${btnClass} btn-block btn-sm pricing-action-btn" style="margin-top: auto;">
+                            <a href="${escapeHTML(linkUrl)}" ${targetAttr} class="btn ${btnClass} btn-block btn-sm pricing-action-btn" style="margin-top: auto;">
                                 ${isFreePackage ? '<i class="fab fa-whatsapp"></i> Mulai Gratis' : 'Pilih Paket'}
                             </a>
                         </div>
@@ -2382,6 +2466,7 @@
                 });
                 window.updateCountdowns();
             } catch (error) {
+                console.error("Gagal memuat harga:", error);
                 pricingContainer.innerHTML = '<p style="color:red; grid-column: 1 / -1; text-align:center; width:100%;">Gagal memuat harga.</p>';
             }
         }
@@ -2395,10 +2480,10 @@
                 nama: data.namaLengkap || (data.namaDepan ? data.namaDepan + (data.namaBelakang ? ' ' + data.namaBelakang : '') : '') || 'Mitra Sitenexs',
                 bisnisNama: data.bisnis?.nama || 'Bisnis Sitenexs',
                 bisnisBidang: data.bisnis?.bidang || 'Usaha Lokal',
-                isVerified: data.isVerified || false,
+                isVerified: Boolean(data.isVerified),
                 isPro: Boolean(data.isPro) || Boolean(data.lencanaKuning) || Boolean(data.isLencanaKuning),
-                isDeveloper: data.isDeveloper || false,
-                isFounder: data.isFounder || false,
+                isDeveloper: Boolean(data.isDeveloper),
+                isFounder: Boolean(data.isFounder),
                 jabatanPengembang: data.jabatanPengembang || 'Pengembang',
                 createdAt: data.createdAt || new Date(0).toISOString(),
                 paketLangganan: data.paketLangganan || 'Basic'
@@ -2460,6 +2545,9 @@
             founders.forEach((founder, index) => {
                 const photoUrl = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(founder.uid)}/profile-photo`;
                 const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(founder.nama)}&background=2563eb&color=fff&size=256`;
+                const safeNama = escapeHTML(founder.nama);
+                const safeJabatan = escapeHTML(founder.jabatanPengembang || 'Founder');
+                const safeBisnis = escapeHTML(founder.bisnisNama);
                 
                 let badgesHtml = '';
                 if (founder.isVerified) {
@@ -2474,20 +2562,23 @@
                     const modalName = document.getElementById('modalFounderName');
                     const modalRole = document.getElementById('modalFounderRole');
                     const footerName = document.getElementById('footerFounderName');
-                    if (modalImg) { modalImg.src = photoUrl; modalImg.onerror = () => modalImg.src = fallbackUrl; }
-                    if (modalName) modalName.innerHTML = founder.nama;
-                    if (modalRole) modalRole.innerHTML = founder.jabatanPengembang || 'Founder';
-                    if (footerName) footerName.innerHTML = founder.nama;
+                    if (modalImg) {
+                        modalImg.src = photoUrl;
+                        modalImg.onerror = () => { modalImg.onerror = null; modalImg.src = fallbackUrl; };
+                    }
+                    if (modalName) modalName.textContent = founder.nama;
+                    if (modalRole) modalRole.textContent = founder.jabatanPengembang || 'Founder';
+                    if (footerName) footerName.textContent = founder.nama;
                 }
 
                 html += `
-                    <a class="dev-card open-founder-modal" style="cursor: pointer; border: 2px solid var(--primary); background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);">
+                    <a href="#profil-pendiri" class="dev-card open-founder-modal" style="cursor: pointer; border: 2px solid var(--primary); background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);">
                         <div class="dev-avatar-wrapper" style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);">
-                            <img src="${photoUrl}" alt="${founder.nama}" class="dev-avatar" onerror="this.onerror=null; this.src='${fallbackUrl}';">
+                            <img src="${escapeHTML(photoUrl)}" alt="${safeNama}" class="dev-avatar" onerror="this.onerror=null; this.src='${escapeHTML(fallbackUrl)}';">
                         </div>
-                        <h3 class="dev-name">${founder.nama} ${badgesHtml}</h3>
-                        <div class="dev-role" style="background: var(--primary); color: #ffffff;"><i class="fas fa-crown"></i> ${founder.jabatanPengembang || 'Founder'}</div>
-                        <div class="dev-business"><i class="fas fa-building text-muted"></i> ${founder.bisnisNama}</div>
+                        <h3 class="dev-name">${safeNama} ${badgesHtml}</h3>
+                        <div class="dev-role" style="background: var(--primary); color: #ffffff;"><i class="fas fa-crown"></i> ${safeJabatan}</div>
+                        <div class="dev-business"><i class="fas fa-building text-muted"></i> ${safeBisnis}</div>
                     </a>
                 `;
             });
@@ -2495,6 +2586,9 @@
             developers.forEach(dev => {
                 const photoUrl = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(dev.uid)}/profile-photo`;
                 const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(dev.nama)}&background=2563eb&color=fff&size=150`;
+                const safeNama = escapeHTML(dev.nama);
+                const safeJabatan = escapeHTML(dev.jabatanPengembang);
+                const safeBisnis = escapeHTML(dev.bisnisNama);
                 
                 let badgesHtml = '';
                 if (dev.isVerified) {
@@ -2506,10 +2600,10 @@
 
                 html += `
                     <a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(dev.uid)}" class="dev-card">
-                        <div class="dev-avatar-wrapper"><img src="${photoUrl}" alt="Foto ${dev.nama}" class="dev-avatar" onerror="this.onerror=null; this.src='${fallbackUrl}';"></div>
-                        <h3 class="dev-name">${dev.nama} ${badgesHtml}</h3>
-                        <div class="dev-role"><i class="fas fa-code"></i> ${dev.jabatanPengembang}</div>
-                        <div class="dev-business"><i class="fas fa-store text-muted"></i> ${dev.bisnisNama}</div>
+                        <div class="dev-avatar-wrapper"><img src="${escapeHTML(photoUrl)}" alt="Foto ${safeNama}" class="dev-avatar" onerror="this.onerror=null; this.src='${escapeHTML(fallbackUrl)}';"></div>
+                        <h3 class="dev-name">${safeNama} ${badgesHtml}</h3>
+                        <div class="dev-role"><i class="fas fa-code"></i> ${safeJabatan}</div>
+                        <div class="dev-business"><i class="fas fa-store text-muted"></i> ${safeBisnis}</div>
                     </a>
                 `;
             });
@@ -2541,7 +2635,6 @@
             let halfTrackWidth = 0;
             let lastScrollLeft = -1;
 
-            // Cache posisi seluruh kartu sekali saja agar tidak memicu forced reflow saat user menggeser
             function cacheCardGeometry() {
                 halfViewport = devCarousel.clientWidth / 2;
                 halfTrackWidth = devCarousel.scrollWidth / 2;
@@ -2579,7 +2672,6 @@
                 }
             }
 
-            // Hanya wrap infinite loop ketika tidak sedang disentuh/ditarik agar momentum sentuh HP tidak bergetar
             function normalizeInfiniteScroll() {
                 if (isTouching || isDragging || halfTrackWidth <= 0) return;
                 const current = devCarousel.scrollLeft;
@@ -2611,7 +2703,7 @@
             window.addEventListener('resize', () => {
                 cacheCardGeometry();
                 updateSmoothCenterElevation(true);
-            });
+            }, { passive: true });
 
             devCarousel.addEventListener('mouseenter', () => {
                 isPaused = true;
@@ -2699,22 +2791,22 @@
             const halfTrackHTML = baseSetHTML.repeat(repeatFactor);
             devCarousel.innerHTML = halfTrackHTML + halfTrackHTML;
 
-            document.querySelectorAll('.open-founder-modal').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    document.getElementById('founderModal').classList.add('active');
-                });
-            });
-
             initInteractiveDevMarquee(devCarousel);
         }
 
         function filterAndRender() {
             const grid = document.getElementById('members-grid');
-            const searchValue = document.getElementById('searchMitra').value.toLowerCase();
-            const sortValue = document.getElementById('sortMitra').value;
+            const searchEl = document.getElementById('searchMitra');
+            const sortEl = document.getElementById('sortMitra');
+            if (!grid || !searchEl || !sortEl) return;
 
-            let filteredData = allMitraData.filter(user => user.nama.toLowerCase().includes(searchValue) || user.bisnisNama.toLowerCase().includes(searchValue));
+            const searchValue = searchEl.value.toLowerCase();
+            const sortValue = sortEl.value;
+
+            let filteredData = allMitraData.filter(user =>
+                user.nama.toLowerCase().includes(searchValue) ||
+                user.bisnisNama.toLowerCase().includes(searchValue)
+            );
             filteredData.sort((a, b) => {
                 const dateA = new Date(a.createdAt).getTime();
                 const dateB = new Date(b.createdAt).getTime();
@@ -2722,7 +2814,7 @@
             });
 
             grid.innerHTML = '';
-            if(filteredData.length === 0) {
+            if (filteredData.length === 0) {
                 grid.innerHTML = `<p style="text-align:center; grid-column: 1 / -1; width: 100%; color: var(--text-muted);">Tidak ada mitra yang cocok.</p>`;
                 return;
             }
@@ -2736,6 +2828,9 @@
 
                 const photoUrl = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(user.uid)}/profile-photo`;
                 const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.nama)}&background=2563eb&color=fff&size=120`;
+                const safeNama = escapeHTML(user.nama);
+                const safeBisnis = escapeHTML(user.bisnisNama);
+                const safeBidang = escapeHTML(user.bisnisBidang);
                 
                 let badgesHtml = '';
                 if (user.isVerified) {
@@ -2754,17 +2849,17 @@
                         paketBadgeStyle = "background: #e9d5ff; color: #6b21a8;";
                         paketIcon = "fa-gem";
                     }
-                    dynamicBadgeHTML = `<span style="${paketBadgeStyle} font-size: 0.6rem; padding: 0.15rem 0.45rem; border-radius: var(--radius-sm); font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;"><i class="fas ${paketIcon}"></i> ${user.paketLangganan.toUpperCase()}</span>`;
+                    dynamicBadgeHTML = `<span style="${paketBadgeStyle} font-size: 0.6rem; padding: 0.15rem 0.45rem; border-radius: var(--radius-sm); font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;"><i class="fas ${paketIcon}"></i> ${escapeHTML(user.paketLangganan.toUpperCase())}</span>`;
                 }
 
                 const cardHTML = `
                     <a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(user.uid)}" class="member-card reveal active">
-                        <div class="member-avatar-box"><img src="${photoUrl}" alt="Avatar ${user.nama}" onerror="this.onerror=null; this.src='${fallbackUrl}';"></div>
+                        <div class="member-avatar-box"><img src="${escapeHTML(photoUrl)}" alt="Avatar ${safeNama}" onerror="this.onerror=null; this.src='${escapeHTML(fallbackUrl)}';"></div>
                         <div class="member-info">
-                            <h4 class="member-name">${user.nama} ${badgesHtml}</h4>
-                            <div class="member-business">${user.bisnisNama}</div>
+                            <h4 class="member-name">${safeNama} ${badgesHtml}</h4>
+                            <div class="member-business">${safeBisnis}</div>
                             <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.1rem;">
-                                <div class="member-category"><i class="fas ${icon}" style="margin-right: 0.25rem;"></i> ${user.bisnisBidang}</div>
+                                <div class="member-category"><i class="fas ${icon}" style="margin-right: 0.25rem;"></i> ${safeBidang}</div>
                                 ${dynamicBadgeHTML}
                             </div>
                         </div>
