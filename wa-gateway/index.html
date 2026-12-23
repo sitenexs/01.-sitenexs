@@ -3,272 +3,859 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tautkan WA & OTP Tester</title>
+  <title>WA Gateway & Automation Console</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
+    :root {
+      --bg: #080d1a;
+      --surface: #0f172a;
+      --surface-2: #162038;
+      --surface-3: #1d2a48;
+      --border: #253459;
+      --text: #eef3ff;
+      --muted: #93a4ca;
+      --blue: #38bdf8;
+      --blue-glow: rgba(56, 189, 248, 0.65);
+      --ok: #38bdf8;
+      --danger: #fb7185;
+      --radius: 14px;
+    }
+
     * { box-sizing: border-box; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 520px;
-      margin: 32px auto;
-      padding: 0 16px;
-      background: #f8fafc;
-      color: #0f172a;
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 10% 100%, rgba(37, 99, 235, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
     }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Lampu biru utama: mati/redup saat belum terhubung, menyala biru terang saat terhubung */
+    .blue-lamp {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      box-shadow: none;
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .blue-lamp.active {
+      background: var(--blue);
+      border-color: #bae6fd;
+      box-shadow: 0 0 10px var(--blue-glow), 0 0 22px rgba(56, 189, 248, 0.45);
+      transform: scale(1.08);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(251, 113, 133, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(251, 113, 133, 0.32);
+      transition: all 0.25s ease;
+    }
+
+    .status-pill.connected {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 22px auto;
+      padding: 0 18px 48px;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 76px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: #364b7d;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0.05));
+      color: var(--text);
+      border-color: var(--blue);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.2);
+    }
+
+    .auth-box {
+      margin-top: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+
+    .auth-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.18s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
       margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
     }
-    h2 { margin: 0 0 8px; font-size: 1.25rem; }
-    h3 { margin: 0 0 10px; font-size: 1rem; }
-    label { display: block; font-size: 0.9rem; margin-top: 8px; margin-bottom: 4px; }
-    input, button {
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+    }
+
+    .hint {
+      margin: 0 0 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    code {
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #bae6fd;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 11px;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    input, textarea, select {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.95rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    input {
-      border: 1px solid #cbd5e1;
-      margin-bottom: 8px;
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: var(--surface-3);
     }
-    button {
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 9px;
       border: none;
-      background: #0f172a;
-      color: #ffffff;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-    button.secondary {
-      background: #e2e8f0;
-      color: #0f172a;
-    }
-    .row { display: flex; gap: 8px; }
-    .row button { margin-top: 0; }
-    #qrBox {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 220px;
-      border: 1px dashed #cbd5e1;
-      border-radius: 8px;
-      margin: 12px 0;
-      background: #f8fafc;
-      padding: 12px;
-    }
-    .pairing-box {
-      font-size: 1.4rem;
+      background: var(--blue);
+      color: #051120;
       font-weight: 700;
-      letter-spacing: 4px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn:hover { filter: brightness(1.07); }
+    .btn:active { transform: scale(0.99); }
+
+    .btn.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .btn.secondary:hover {
+      background: var(--surface-3);
+    }
+
+    .btn.small {
+      width: auto;
+      margin-top: 0;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+
+    .qr-area {
+      min-height: 225px;
+      border: 1px dashed #374c7e;
+      border-radius: 12px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      margin: 10px 0 4px;
       text-align: center;
-      padding: 12px;
-      background: #f1f5f9;
-      border-radius: 8px;
-      margin-top: 8px;
+    }
+
+    .pairing-code {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--blue);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.14);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 5px;
+      text-align: center;
+      color: #7dd3fc;
       display: none;
     }
-    #log {
-      background: #0f172a;
-      color: #e2e8f0;
+
+    .rule-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      word-break: break-word;
+    }
+
+    .code-snippet {
+      margin-top: 14px;
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #7dd3fc;
       white-space: pre-wrap;
-      max-height: 220px;
+      overflow-x: auto;
+    }
+
+    .log-box {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      max-height: 240px;
       overflow-y: auto;
     }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      background: #e2e8f0;
-      color: #334155;
+
+    .log-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .container {
+        grid-template-columns: minmax(0, 1fr);
+        margin: 16px auto;
+      }
+      .sidebar {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .auth-box {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar-inner { padding: 12px 14px; }
+      .container { padding: 0 14px 36px; gap: 14px; }
+      .card { padding: 16px; }
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .nav-btn { padding: 10px; font-size: 0.84rem; text-align: center; }
     }
   </style>
 </head>
 <body>
-  <h2>Panel Tautkan WA & OTP</h2>
-  <div>Status Koneksi: <span id="connStatus" class="badge">Belum terhubung</span></div>
-
-  <!-- Bagian 1: Kode QR -->
-  <div class="card" style="margin-top: 14px;">
-    <h3>1. Tautkan dengan Kode QR</h3>
-    <div id="qrBox">
-      <canvas id="qrCanvas"></canvas>
-      <span id="qrPlaceholder">Klik "Muat QR" untuk mengambil kode QR dari server.</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div id="headerBlueLamp" class="blue-lamp" title="Lampu indikator koneksi WA"></div>
+        <div>
+          <h1>WA Gateway & Automation</h1>
+          <span>Tautkan WA, API Key, OTP, Auto-Reply & Blast</span>
+        </div>
+      </div>
+      <div id="connBadge" class="status-pill">
+        <span id="pillBlueLamp" class="blue-lamp"></span>
+        <span id="connLabel">Belum terhubung</span>
+      </div>
     </div>
-    <div class="row">
-      <button id="loadQrBtn" type="button">Muat QR</button>
-      <button id="autoPollBtn" type="button" class="secondary">Auto-Cek: OFF</button>
-    </div>
-  </div>
+  </header>
 
-  <!-- Bagian 2: Tautkan dengan Nomor HP (Pairing Code) -->
-  <div class="card">
-    <h3>2. Tautkan dengan Nomor WA (Pairing Code)</h3>
-    <label for="pairPhone">Nomor WA yang ingin ditautkan (contoh: 6281234567890)</label>
-    <input id="pairPhone" type="text" placeholder="6281234567890" />
-    <button id="pairBtn" type="button">Minta Pairing Code</button>
-    <div id="pairingResult" class="pairing-box"></div>
-  </div>
+  <main class="container">
+    <aside class="sidebar">
+      <button type="button" class="nav-btn active" data-tab="tautkan">1. Tautkan WA</button>
+      <button type="button" class="nav-btn" data-tab="otp">2. OTP API</button>
+      <button type="button" class="nav-btn" data-tab="autoreply">3. Auto-Reply</button>
+      <button type="button" class="nav-btn" data-tab="blast">4. Blast & Jadwal</button>
 
-  <!-- Bagian 3: Kirim & Verifikasi OTP -->
-  <div class="card">
-    <h3>3. Uji Kirim & Verifikasi OTP</h3>
-    <label for="otpPhone">Nomor WA Tujuan</label>
-    <input id="otpPhone" type="text" placeholder="081234567890" />
-    <button id="sendOtpBtn" type="button">Kirim OTP</button>
+      <div class="auth-box">
+        <h4>Konfigurasi API</h4>
+        <label for="apiBaseInput">Base URL Backend</label>
+        <input id="apiBaseInput" type="text" placeholder="https://api.domain-anda.com" />
 
-    <label for="otpCode">Kode OTP</label>
-    <input id="otpCode" type="text" placeholder="Masukkan kode OTP" />
-    <button id="verifyOtpBtn" type="button" class="secondary">Verifikasi OTP</button>
-  </div>
+        <label for="apiKeyInput">API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="Masukkan API Key" />
 
-  <!-- Log Respons -->
-  <div class="card">
-    <h3>Log Aktivitas</h3>
-    <div id="log">Siap digunakan. Ganti API_BASE sesuai alamat backend Anda.</div>
-  </div>
+        <div class="grid-2" style="margin-top: 10px; gap: 8px;">
+          <button id="saveConfigBtn" type="button" class="btn small">Simpan</button>
+          <button id="toggleKeyBtn" type="button" class="btn small secondary">Lihat</button>
+        </div>
+      </div>
+    </aside>
+
+    <section>
+      <!-- PANEL 1: TAUTKAN WA -->
+      <div id="panel-tautkan" class="panel active">
+        <div class="card">
+          <h3>Tautkan WhatsApp via QR Code</h3>
+          <p class="hint">Ambil QR dari server lalu pindai lewat menu <strong>Perangkat tertaut</strong> di WhatsApp.</p>
+          <div class="qr-area">
+            <canvas id="qrCanvas"></canvas>
+            <span id="qrText" class="hint" style="margin:0;">QR belum dimuat. Klik "Ambil QR".</span>
+          </div>
+          <div class="grid-2">
+            <button id="loadQrBtn" type="button" class="btn">Ambil QR</button>
+            <button id="autoPollBtn" type="button" class="btn secondary">Auto-Cek Status: OFF</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Tautkan WhatsApp via Nomor HP (Pairing Code)</h3>
+          <p class="hint">Masukkan nomor internasional tanpa tanda <code>+</code> (contoh: <code>6281234567890</code>).</p>
+          <label for="pairPhone">Nomor WhatsApp</label>
+          <input id="pairPhone" type="text" placeholder="6281234567890" />
+          <button id="pairBtn" type="button" class="btn">Minta Pairing Code</button>
+          <div id="pairingBox" class="pairing-code"></div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: OTP -->
+      <div id="panel-otp" class="card panel">
+        <h3>Kirim & Verifikasi Kode OTP</h3>
+        <p class="hint">Uji endpoint OTP dari web atau panggil langsung dari aplikasi/skrip lain memakai <code>x-api-key</code>.</p>
+
+        <label for="otpPhone">Nomor WA Tujuan</label>
+        <input id="otpPhone" type="text" placeholder="081234567890" />
+
+        <div class="grid-2">
+          <div>
+            <label for="otpLength">Panjang Digit</label>
+            <select id="otpLength">
+              <option value="4">4 Digit</option>
+              <option value="6" selected>6 Digit</option>
+              <option value="8">8 Digit</option>
+            </select>
+          </div>
+          <div>
+            <label for="otpExpiry">Masa Berlaku (Menit)</label>
+            <input id="otpExpiry" type="number" value="5" min="1" max="60" />
+          </div>
+        </div>
+
+        <button id="sendOtpBtn" type="button" class="btn">Kirim OTP</button>
+
+        <label for="otpCode">Kode OTP untuk Verifikasi</label>
+        <input id="otpCode" type="text" placeholder="Contoh: 482910" />
+        <button id="verifyOtpBtn" type="button" class="btn secondary">Verifikasi OTP</button>
+
+        <div id="otpCurlBox" class="code-snippet"></div>
+      </div>
+
+      <!-- PANEL 3: AUTO-REPLY -->
+      <div id="panel-autoreply" class="card panel">
+        <h3>Aturan Balas Otomatis (Auto-Reply)</h3>
+        <p class="hint">Atur pasangan kata kunci dan balasan otomatis yang dikirim ke server.</p>
+
+        <label for="replyKeyword">Kata Kunci (Keyword)</label>
+        <input id="replyKeyword" type="text" placeholder="contoh: info, harga, menu" />
+
+        <label for="replyText">Pesan Balasan</label>
+        <textarea id="replyText" placeholder="Tulis balasan otomatis saat kata kunci cocok..."></textarea>
+
+        <button id="saveReplyBtn" type="button" class="btn">Simpan Aturan</button>
+        <div id="replyList"></div>
+      </div>
+
+      <!-- PANEL 4: BLAST & KIRIM OTOMATIS -->
+      <div id="panel-blast" class="panel">
+        <div class="card">
+          <h3>WA Blast Berjeda</h3>
+          <p class="hint">Pisahkan nomor dengan baris baru atau koma. Atur jeda agar pengiriman lebih terkendali.</p>
+
+          <label for="blastNumbers">Daftar Nomor Tujuan</label>
+          <textarea id="blastNumbers" placeholder="081234567890&#10;085678901234"></textarea>
+
+          <div class="grid-2">
+            <div>
+              <label for="delayMin">Jeda Minimal (detik)</label>
+              <input id="delayMin" type="number" value="3" min="1" max="120" />
+            </div>
+            <div>
+              <label for="delayMax">Jeda Maksimal (detik)</label>
+              <input id="delayMax" type="number" value="7" min="1" max="120" />
+            </div>
+          </div>
+
+          <label for="blastMessage">Isi Pesan Blast</label>
+          <textarea id="blastMessage" placeholder="Tulis pesan blast..."></textarea>
+
+          <button id="sendBlastBtn" type="button" class="btn">Kirim Blast</button>
+        </div>
+
+        <div class="card">
+          <h3>Kirim Pesan Otomatis / Terjadwal</h3>
+          <p class="hint">Jadwalkan pesan sekali pada jam tertentu (<code>HH:MM</code>) atau berulang per interval menit.</p>
+
+          <label for="schedPhone">Nomor Tujuan</label>
+          <input id="schedPhone" type="text" placeholder="081234567890" />
+
+          <div class="grid-2">
+            <div>
+              <label for="schedMode">Mode</label>
+              <select id="schedMode">
+                <option value="once">Sekali (Jam HH:MM)</option>
+                <option value="interval">Berulang (Menit)</option>
+              </select>
+            </div>
+            <div>
+              <label for="schedValue">Nilai Jadwal</label>
+              <input id="schedValue" type="text" placeholder="08:00 atau 60" />
+            </div>
+          </div>
+
+          <label for="schedMessage">Isi Pesan Terjadwal</label>
+          <textarea id="schedMessage" placeholder="Pesan otomatis..."></textarea>
+
+          <button id="createSchedBtn" type="button" class="btn secondary">Simpan Jadwal</button>
+        </div>
+      </div>
+
+      <!-- LOG -->
+      <div class="card">
+        <div class="log-head">
+          <h3 style="margin:0;">Log Respons API</h3>
+          <button id="clearLogBtn" type="button" class="btn small secondary">Bersihkan Log</button>
+        </div>
+        <div id="logBox">Siap. Atur Base URL dan API Key lalu uji endpoint lewat web atau API.</div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    // Ganti dengan URL backend Anda (pastikan CORS aktif)
-    const API_BASE = 'https://YOUR-WAIFLY-API-URL';
+    const STORAGE_BASE_KEY = 'wa_gw_api_base';
+    const STORAGE_API_KEY = 'wa_gw_api_key';
 
-    const connStatusEl = document.getElementById('connStatus');
+    const apiBaseInput = document.getElementById('apiBaseInput');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const headerBlueLamp = document.getElementById('headerBlueLamp');
+    const pillBlueLamp = document.getElementById('pillBlueLamp');
+    const connBadge = document.getElementById('connBadge');
+    const connLabel = document.getElementById('connLabel');
     const qrCanvas = document.getElementById('qrCanvas');
-    const qrPlaceholder = document.getElementById('qrPlaceholder');
-    const pairingResult = document.getElementById('pairingResult');
-    const logEl = document.getElementById('log');
+    const qrText = document.getElementById('qrText');
+    const pairingBox = document.getElementById('pairingBox');
+    const replyList = document.getElementById('replyList');
+    const otpCurlBox = document.getElementById('otpCurlBox');
+    const logBox = document.getElementById('logBox');
 
     let pollTimer = null;
+    let rules = [];
 
-    function writeLog(title, payload) {
+    apiBaseInput.value = localStorage.getItem(STORAGE_BASE_KEY) || 'https://YOUR-WAIFLY-API-URL';
+    apiKeyInput.value = localStorage.getItem(STORAGE_API_KEY) || '';
+
+    function getBaseUrl() {
+      return apiBaseInput.value.trim().replace(/\/+$/, '');
+    }
+
+    function getApiKey() {
+      return apiKeyInput.value.trim();
+    }
+
+    function logMsg(title, detail) {
       const time = new Date().toLocaleTimeString('id-ID');
-      const text = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
-      logEl.textContent = `[${time}] ${title}\n${text}\n\n` + logEl.textContent;
+      const text = typeof detail === 'string' ? detail : JSON.stringify(detail, null, 2);
+      logBox.textContent = `[${time}] ${title}\n${text}\n\n` + logBox.textContent;
     }
 
-    function setConnectionBadge(connected, labelText) {
-      connStatusEl.textContent = labelText || (connected ? 'Terhubung' : 'Belum terhubung');
-      connStatusEl.style.background = connected ? '#dcfce7' : '#e2e8f0';
-      connStatusEl.style.color = connected ? '#166534' : '#334155';
+    function updateOtpCurlPreview() {
+      const base = getBaseUrl() || 'https://YOUR-WAIFLY-API-URL';
+      const key = getApiKey() || 'ISI_API_KEY_ANDA';
+      const phone = document.getElementById('otpPhone').value.trim() || '081234567890';
+      const length = Number(document.getElementById('otpLength').value) || 6;
+      const expiryMinutes = Number(document.getElementById('otpExpiry').value) || 5;
+
+      otpCurlBox.textContent =
+`curl -X POST "${base}/otp/send" \\
+  -H "Content-Type: application/json" \\
+  -H "x-api-key: ${key}" \\
+  -d '{"phone":"${phone}","length":${length},"expiryMinutes":${expiryMinutes}}'`;
     }
 
-    async function renderQrString(qrString) {
+    document.getElementById('saveConfigBtn').addEventListener('click', () => {
+      localStorage.setItem(STORAGE_BASE_KEY, getBaseUrl());
+      localStorage.setItem(STORAGE_API_KEY, getApiKey());
+      updateOtpCurlPreview();
+      logMsg('Konfigurasi Disimpan', { baseUrl: getBaseUrl(), hasApiKey: Boolean(getApiKey()) });
+    });
+
+    document.getElementById('toggleKeyBtn').addEventListener('click', (e) => {
+      const isPass = apiKeyInput.type === 'password';
+      apiKeyInput.type = isPass ? 'text' : 'password';
+      e.target.textContent = isPass ? 'Sembunyi' : 'Lihat';
+    });
+
+    document.getElementById('clearLogBtn').addEventListener('click', () => {
+      logBox.textContent = 'Log dibersihkan.';
+    });
+
+    ['otpPhone', 'otpLength', 'otpExpiry'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateOtpCurlPreview);
+      document.getElementById(id).addEventListener('change', updateOtpCurlPreview);
+    });
+
+    async function callApi(path, method = 'GET', body = null) {
+      const base = getBaseUrl();
+      if (!base || base.includes('YOUR-WAIFLY-API-URL')) {
+        throw new Error('Isi Base URL Backend terlebih dahulu.');
+      }
+      const headers = {};
+      const key = getApiKey();
+      if (key) {
+        headers['x-api-key'] = key;
+        headers['Authorization'] = `Bearer ${key}`;
+      }
+      if (body !== null) {
+        headers['Content-Type'] = 'application/json';
+      }
+      const res = await fetch(`${base}${path}`, {
+        method,
+        headers,
+        body: body !== null ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    function setConnectedState(connected, text) {
+      const isConn = Boolean(connected);
+      headerBlueLamp.classList.toggle('active', isConn);
+      pillBlueLamp.classList.toggle('active', isConn);
+      connBadge.classList.toggle('connected', isConn);
+      connLabel.textContent = text || (isConn ? 'Terhubung' : 'Belum terhubung');
+    }
+
+    async function renderQr(qrString) {
       if (!qrString) {
         qrCanvas.style.display = 'none';
-        qrPlaceholder.style.display = 'inline';
+        qrText.style.display = 'block';
         return;
       }
-      qrPlaceholder.style.display = 'none';
+      qrText.style.display = 'none';
       qrCanvas.style.display = 'block';
       await QRCode.toCanvas(qrCanvas, qrString, { width: 200 });
     }
 
-    // Asumsi respons backend GET /status-qr:
-    // { connected: true/false, qr: "string_qr_atau_null", user: "628xxx@s.whatsapp.net" }
-    async function fetchStatusAndQr() {
+    async function loadStatusQr() {
       try {
-        const res = await fetch(`${API_BASE}/status-qr`);
-        const data = await res.json();
-
-        setConnectionBadge(
-          Boolean(data.connected),
-          data.connected ? `Terhubung (${data.user || 'WA aktif'})` : 'Menunggu tautan'
+        const data = await callApi('/status-qr');
+        const isConn = Boolean(data.connected);
+        setConnectedState(
+          isConn,
+          isConn ? `Terhubung (${data.user || 'WA'})` : 'Menunggu tautan'
         );
-
-        await renderQrString(data.connected ? null : data.qr);
-        writeLog('Status & QR', data);
+        await renderQr(isConn ? null : data.qr);
+        logMsg('Status & QR', data);
       } catch (err) {
-        writeLog('Error ambil status/QR', err.message);
+        setConnectedState(false, 'Belum terhubung');
+        logMsg('Error Status/QR', err.message);
       }
     }
 
-    document.getElementById('loadQrBtn').addEventListener('click', fetchStatusAndQr);
+    document.getElementById('loadQrBtn').addEventListener('click', loadStatusQr);
 
     document.getElementById('autoPollBtn').addEventListener('click', (e) => {
       if (pollTimer) {
         clearInterval(pollTimer);
         pollTimer = null;
-        e.target.textContent = 'Auto-Cek: OFF';
+        e.target.textContent = 'Auto-Cek Status: OFF';
       } else {
-        fetchStatusAndQr();
-        pollTimer = setInterval(fetchStatusAndQr, 4000);
-        e.target.textContent = 'Auto-Cek: ON (4d)';
+        loadStatusQr();
+        pollTimer = setInterval(loadStatusQr, 4000);
+        e.target.textContent = 'Auto-Cek Status: ON (4d)';
       }
     });
 
-    // Asumsi respons backend POST /pair-code dengan body { phone }:
-    // { ok: true, code: "ABCD1234" }
     document.getElementById('pairBtn').addEventListener('click', async () => {
       const phone = document.getElementById('pairPhone').value.trim();
-      if (!phone) {
-        writeLog('Peringatan', 'Masukkan nomor WA terlebih dahulu.');
-        return;
-      }
+      if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA untuk pairing code.');
       try {
-        const res = await fetch(`${API_BASE}/pair-code`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone })
-        });
-        const data = await res.json();
+        const data = await callApi('/pair-code', 'POST', { phone });
         if (data.code) {
-          pairingResult.style.display = 'block';
-          pairingResult.textContent = data.code;
+          pairingBox.style.display = 'block';
+          pairingBox.textContent = data.code;
         }
-        writeLog('Pairing Code', data);
+        logMsg('Pairing Code', data);
       } catch (err) {
-        writeLog('Error pairing code', err.message);
+        logMsg('Error Pairing Code', err.message);
       }
     });
 
     document.getElementById('sendOtpBtn').addEventListener('click', async () => {
       const phone = document.getElementById('otpPhone').value.trim();
-      if (!phone) {
-        writeLog('Peringatan', 'Masukkan nomor WA tujuan OTP.');
-        return;
-      }
+      const length = Number(document.getElementById('otpLength').value);
+      const expiryMinutes = Number(document.getElementById('otpExpiry').value);
+      if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA tujuan OTP.');
       try {
-        const res = await fetch(`${API_BASE}/otp/send`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone })
-        });
-        const data = await res.json();
-        writeLog('Kirim OTP', data);
+        const data = await callApi('/otp/send', 'POST', { phone, length, expiryMinutes });
+        logMsg('Kirim OTP', data);
       } catch (err) {
-        writeLog('Error kirim OTP', err.message);
+        logMsg('Error Kirim OTP', err.message);
       }
     });
 
     document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
       const phone = document.getElementById('otpPhone').value.trim();
       const otp = document.getElementById('otpCode').value.trim();
-      if (!phone || !otp) {
-        writeLog('Peringatan', 'Nomor WA dan kode OTP wajib diisi.');
-        return;
-      }
+      if (!phone || !otp) return logMsg('Peringatan', 'Nomor WA dan kode OTP wajib diisi.');
       try {
-        const res = await fetch(`${API_BASE}/otp/verify`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone, otp })
-        });
-        const data = await res.json();
-        writeLog('Verifikasi OTP', data);
+        const data = await callApi('/otp/verify', 'POST', { phone, otp });
+        logMsg('Verifikasi OTP', data);
       } catch (err) {
-        writeLog('Error verifikasi OTP', err.message);
+        logMsg('Error Verifikasi OTP', err.message);
       }
     });
 
-    renderQrString(null);
+    function renderRuleList() {
+      replyList.innerHTML = '';
+      rules.forEach((r, i) => {
+        const div = document.createElement('div');
+        div.className = 'rule-item';
+        div.innerHTML = `
+          <div><strong>${r.keyword}</strong> → ${r.reply}</div>
+          <button type="button" class="btn small secondary" data-idx="${i}">Hapus</button>
+        `;
+        replyList.appendChild(div);
+      });
+    }
+
+    replyList.addEventListener('click', async (e) => {
+      if (!e.target.dataset.idx) return;
+      rules.splice(Number(e.target.dataset.idx), 1);
+      renderRuleList();
+      try {
+        const data = await callApi('/auto-reply', 'POST', { rules });
+        logMsg('Update Auto-Reply', data);
+      } catch (err) {
+        logMsg('Error Update Auto-Reply', err.message);
+      }
+    });
+
+    document.getElementById('saveReplyBtn').addEventListener('click', async () => {
+      const keyword = document.getElementById('replyKeyword').value.trim().toLowerCase();
+      const reply = document.getElementById('replyText').value.trim();
+      if (!keyword || !reply) return logMsg('Peringatan', 'Kata kunci dan balasan wajib diisi.');
+
+      const idx = rules.findIndex((item) => item.keyword === keyword);
+      if (idx >= 0) rules[idx].reply = reply;
+      else rules.push({ keyword, reply });
+
+      renderRuleList();
+      document.getElementById('replyKeyword').value = '';
+      document.getElementById('replyText').value = '';
+
+      try {
+        const data = await callApi('/auto-reply', 'POST', { rules });
+        logMsg('Simpan Auto-Reply', data);
+      } catch (err) {
+        logMsg('Error Simpan Auto-Reply', err.message);
+      }
+    });
+
+    document.getElementById('sendBlastBtn').addEventListener('click', async () => {
+      const numbers = document.getElementById('blastNumbers').value
+        .split(/[\n,]+/)
+        .map((n) => n.trim())
+        .filter(Boolean);
+      const delayMinSec = Number(document.getElementById('delayMin').value);
+      const delayMaxSec = Number(document.getElementById('delayMax').value);
+      const message = document.getElementById('blastMessage').value.trim();
+
+      if (!numbers.length || !message) {
+        return logMsg('Peringatan', 'Daftar nomor dan pesan blast wajib diisi.');
+      }
+      try {
+        const data = await callApi('/blast/send', 'POST', {
+          numbers,
+          message,
+          delayMinSec,
+          delayMaxSec
+        });
+        logMsg('WA Blast', data);
+      } catch (err) {
+        logMsg('Error WA Blast', err.message);
+      }
+    });
+
+    document.getElementById('createSchedBtn').addEventListener('click', async () => {
+      const phone = document.getElementById('schedPhone').value.trim();
+      const mode = document.getElementById('schedMode').value;
+      const scheduleValue = document.getElementById('schedValue').value.trim();
+      const message = document.getElementById('schedMessage').value.trim();
+
+      if (!phone || !scheduleValue || !message) {
+        return logMsg('Peringatan', 'Nomor, jadwal, dan pesan wajib diisi.');
+      }
+      try {
+        const data = await callApi('/schedule/create', 'POST', {
+          phone,
+          mode,
+          scheduleValue,
+          message
+        });
+        logMsg('Jadwal Kirim Otomatis', data);
+      } catch (err) {
+        logMsg('Error Jadwal', err.message);
+      }
+    });
+
+    setConnectedState(false, 'Belum terhubung');
+    renderQr(null);
+    updateOtpCurlPreview();
   </script>
 </body>
 </html>
