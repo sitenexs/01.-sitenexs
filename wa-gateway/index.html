@@ -275,7 +275,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      margin: 10px 0 4px;
+      margin: 10px 0 12px;
       text-align: center;
     }
 
@@ -408,16 +408,13 @@
     <section>
       <div id="panel-tautkan" class="panel active">
         <div class="card">
-          <h3>Tautkan WhatsApp via QR Code</h3>
-          <p class="hint">Ambil QR dari server lalu pindai lewat menu <strong>Perangkat tertaut</strong> di WhatsApp.</p>
+          <h3>Kode QR WhatsApp</h3>
+          <p class="hint">QR dimuat dan diperbarui otomatis tanpa perlu diminta manual.</p>
           <div class="qr-area">
             <canvas id="qrCanvas"></canvas>
-            <span id="qrText" class="hint" style="margin:0;">QR belum dimuat. Klik "Ambil QR".</span>
+            <span id="qrText" class="hint" style="margin:0;">Memuat QR otomatis...</span>
           </div>
-          <div class="grid-2">
-            <button id="loadQrBtn" type="button" class="btn">Ambil QR</button>
-            <button id="autoPollBtn" type="button" class="btn secondary">Auto-Sinkron: ON (3d)</button>
-          </div>
+          <button id="autoPollBtn" type="button" class="btn secondary" style="margin-top:0;">Auto-Sinkron: ON (3d)</button>
         </div>
 
         <div class="card">
@@ -676,12 +673,13 @@
     pairingBox.addEventListener('click', copyPairingCode);
     document.getElementById('copyPairBtn').addEventListener('click', copyPairingCode);
 
-    async function renderQr(qrInput) {
+    async function renderQr(qrInput, emptyMessage = 'Menunggu kode QR dari server...') {
       const value = typeof qrInput === 'string' ? qrInput.trim() : '';
       if (!value) {
         lastRenderedQr = '';
         qrCanvas.style.display = 'none';
         qrText.style.display = 'block';
+        qrText.textContent = emptyMessage;
         return;
       }
 
@@ -723,7 +721,34 @@
 
       qrCanvas.style.display = 'none';
       qrText.style.display = 'block';
-      qrText.textContent = 'Pustaka QR belum siap. Gunakan Pairing Code atau muat ulang halaman.';
+      qrText.textContent = 'Pustaka QR belum siap. Muat ulang halaman.';
+    }
+
+    async function fetchAndRenderQr({ verboseLog = false } = {}) {
+      try {
+        const res = await fetch(`${BASE_URL}/qr`, {
+          method: 'GET',
+          headers: {
+            'x-api-key': API_KEY,
+            'Authorization': `Bearer ${API_KEY}`
+          }
+        });
+        const qrData = await res.json().catch(() => ({}));
+        if (!res.ok && res.status !== 202) {
+          throw new Error(qrData.message || qrData.error || `HTTP ${res.status}`);
+        }
+        const qrValue = qrData.qr || qrData.qrDataUrl || '';
+        const prevQr = lastRenderedQr;
+        await renderQr(qrValue, qrData.message || 'Menunggu kode QR dari server...');
+
+        if (verboseLog || (qrValue && qrValue !== prevQr)) {
+          logMsg(prevQr && qrValue !== prevQr ? 'QR Berganti Otomatis' : 'QR Dimuat', qrData);
+        }
+      } catch (err) {
+        if (verboseLog) {
+          logMsg('Error QR', err.message);
+        }
+      }
     }
 
     async function syncStatusAndCodes({ forceQrFetch = false, verboseLog = false } = {}) {
@@ -749,7 +774,7 @@
 
         if (isConn) {
           setPairingCodeDisplay('');
-          await renderQr(null);
+          await renderQr(null, 'WhatsApp sudah terhubung.');
           if (lastConnectedState !== true || verboseLog) {
             logMsg('Status WA Terhubung', statusData);
           }
@@ -759,23 +784,10 @@
 
         lastConnectedState = false;
 
-        if (forceQrFetch || statusData.hasQr) {
-          const qrData = await callApi('/qr');
-          const qrValue = qrData.qr || qrData.qrDataUrl || '';
-          const prevQr = lastRenderedQr;
-          await renderQr(qrValue);
-
-          if (verboseLog || (qrValue && qrValue !== prevQr)) {
-            logMsg(prevQr && qrValue !== prevQr ? 'QR Berganti Otomatis' : 'Status & QR', {
-              status: statusData,
-              qr: qrData
-            });
-          }
-        } else {
-          await renderQr(null);
-          if (verboseLog) {
-            logMsg('Status WA', statusData);
-          }
+        if (forceQrFetch || statusData.hasQr || !lastRenderedQr) {
+          await fetchAndRenderQr({ verboseLog });
+        } else if (verboseLog) {
+          logMsg('Status WA', statusData);
         }
       } catch (err) {
         setConnectedState(false, 'Belum terhubung');
@@ -787,7 +799,7 @@
 
     function startAutoSync() {
       if (pollTimer) clearInterval(pollTimer);
-      syncStatusAndCodes({ forceQrFetch: false, verboseLog: false });
+      syncStatusAndCodes({ forceQrFetch: true, verboseLog: false });
       pollTimer = setInterval(() => {
         syncStatusAndCodes({ forceQrFetch: false, verboseLog: false });
       }, 3000);
@@ -801,17 +813,6 @@
       }
       document.getElementById('autoPollBtn').textContent = 'Auto-Sinkron: OFF';
     }
-
-    document.getElementById('loadQrBtn').addEventListener('click', async () => {
-      try {
-        const qrData = await callApi('/qr');
-        const qrValue = qrData.qr || qrData.qrDataUrl || '';
-        await renderQr(qrValue);
-        logMsg('Ambil QR', qrData);
-      } catch (err) {
-        logMsg('Error Ambil QR', err.message);
-      }
-    });
 
     document.getElementById('autoPollBtn').addEventListener('click', () => {
       if (pollTimer) stopAutoSync();
@@ -954,7 +955,7 @@
     });
 
     setConnectedState(false, 'Belum terhubung');
-    renderQr(null);
+    renderQr(null, 'Memuat QR otomatis...');
     updateOtpCurlPreview();
     startAutoSync();
   </script>
