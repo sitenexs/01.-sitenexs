@@ -633,8 +633,30 @@
             word-break: break-word;
         }
 
-        .code-snippet {
+        .api-meta-box {
             margin-top: 1rem;
+            background-color: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 0.9rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .api-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .api-meta-row + .api-meta-row {
+            margin-top: 0.45rem;
+        }
+
+        .code-snippet {
+            margin-top: 0.65rem;
             background-color: #070c16;
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
@@ -972,7 +994,19 @@
                         <i class="fas fa-check-double"></i> Verifikasi OTP
                     </button>
 
-                    <div id="otpCurlBox" class="code-snippet"></div>
+                    <div class="api-meta-box">
+                        <div class="api-meta-row">
+                            <span><strong>Endpoint Kirim OTP:</strong> <code>https://api.sitenexs.com/otp/send</code></span>
+                            <span><strong>Verifikasi:</strong> <code>https://api.sitenexs.com/otp/verify</code></span>
+                        </div>
+                        <div class="api-meta-row">
+                            <span id="copyCurlStatus">Contoh cURL siap disalin:</span>
+                            <button id="copyOtpCurlBtn" type="button" class="btn btn-outline btn-small">
+                                <i class="fas fa-copy"></i> Salin cURL
+                            </button>
+                        </div>
+                        <div id="otpCurlBox" class="code-snippet"></div>
+                    </div>
                 </div>
 
                 <!-- Tab 3: Auto-Reply -->
@@ -997,16 +1031,16 @@
                         <div>
                             <label for="geminiModelPreset">Pilihan Tipe / Model Gemini</label>
                             <select id="geminiModelPreset">
-                                <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Cepat)</option>
-                                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                                <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (Cepat)</option>
+                                <option value="gemini-3.8-flash">gemini-3.8-flash</option>
                                 <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-                                <option value="custom">Kustom (Isi Manual di Samping/Bawah)</option>
+                                <option value="custom">Kustom (Isi Manual di Bawah)</option>
                             </select>
                         </div>
                     </div>
 
                     <label for="geminiModelInput">Tipe / Nama Model Gemini Aktif</label>
-                    <input id="geminiModelInput" type="text" value="gemini-3.8-flash" placeholder="contoh: gemini-3.8-flash atau gemini-2.5-flash" />
+                    <input id="geminiModelInput" type="text" value="gemini-3.5-flash-lite" placeholder="contoh: gemini-3.5-flash-lite atau gemini-3.8-flash" />
 
                     <label for="aiSystemPrompt">Instruksi / Peran AI</label>
                     <textarea id="aiSystemPrompt" placeholder="Instruksi perilaku AI saat membalas chat WhatsApp..."></textarea>
@@ -1165,6 +1199,7 @@
         const copyHint = document.getElementById('copyHint');
         const replyList = document.getElementById('replyList');
         const otpCurlBox = document.getElementById('otpCurlBox');
+        const copyCurlStatus = document.getElementById('copyCurlStatus');
         const logBox = document.getElementById('logBox');
 
         const aiToggleEl = document.getElementById('aiAutoReplyToggle');
@@ -1182,7 +1217,7 @@
         let lastConnectedState = null;
 
         let aiEnabled = true;
-        let geminiModel = 'gemini-3.8-flash';
+        let geminiModel = 'gemini-3.5-flash-lite';
         let systemPrompt =
             'Kamu adalah asisten balasan otomatis WhatsApp resmi dari Sitenexs. Pahami maksud dan riwayat chat pengguna, jawab dengan bahasa Indonesia yang jelas, ramah, ringkas, dan membantu.';
 
@@ -1255,6 +1290,26 @@
   -H "x-api-key: ${API_KEY}" \\
   -d '${payload}'`;
         }
+
+        document.getElementById('copyOtpCurlBtn').addEventListener('click', async () => {
+            const text = otpCurlBox.textContent.trim();
+            if (!text) return;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const temp = document.createElement('textarea');
+                    temp.value = text;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(temp);
+                }
+                copyCurlStatus.textContent = 'Perintah cURL berhasil disalin.';
+            } catch {
+                copyCurlStatus.textContent = 'Salin teks cURL secara manual.';
+            }
+        });
 
         document.getElementById('clearLogBtn').addEventListener('click', () => {
             logBox.textContent = 'Log dibersihkan.';
@@ -1623,7 +1678,7 @@
 
         async function pushAutoReplyConfig(logTitle = 'Simpan Konfigurasi Auto-Reply') {
             aiEnabled = aiToggleEl.value === 'true';
-            geminiModel = geminiModelInputEl.value.trim() || 'gemini-3.8-flash';
+            geminiModel = geminiModelInputEl.value.trim() || 'gemini-3.5-flash-lite';
             systemPrompt = aiPromptEl.value.trim() || systemPrompt;
 
             const payload = {
