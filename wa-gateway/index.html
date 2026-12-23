@@ -279,8 +279,12 @@
       text-align: center;
     }
 
-    .pairing-code {
+    .pairing-wrap {
       margin-top: 12px;
+      display: none;
+    }
+
+    .pairing-code {
       padding: 14px;
       border-radius: 10px;
       background: var(--surface-2);
@@ -292,7 +296,18 @@
       letter-spacing: 5px;
       text-align: center;
       color: #7dd3fc;
-      display: none;
+      cursor: pointer;
+      user-select: all;
+    }
+
+    .pairing-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
     .rule-item {
@@ -401,7 +416,7 @@
           </div>
           <div class="grid-2">
             <button id="loadQrBtn" type="button" class="btn">Ambil QR</button>
-            <button id="autoPollBtn" type="button" class="btn secondary">Auto-Cek Status: OFF</button>
+            <button id="autoPollBtn" type="button" class="btn secondary">Auto-Sinkron: ON (3d)</button>
           </div>
         </div>
 
@@ -411,7 +426,14 @@
           <label for="pairPhone">Nomor WhatsApp</label>
           <input id="pairPhone" type="text" placeholder="6281234567890" />
           <button id="pairBtn" type="button" class="btn">Minta Pairing Code</button>
-          <div id="pairingBox" class="pairing-code"></div>
+
+          <div id="pairingWrap" class="pairing-wrap">
+            <div id="pairingBox" class="pairing-code" title="Klik untuk menyalin kode"></div>
+            <div class="pairing-actions">
+              <span id="copyHint">Klik kode atau tombol salin untuk menyalin.</span>
+              <button id="copyPairBtn" type="button" class="btn small secondary">Salin Kode</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -533,13 +555,18 @@
     const connLabel = document.getElementById('connLabel');
     const qrCanvas = document.getElementById('qrCanvas');
     const qrText = document.getElementById('qrText');
+    const pairingWrap = document.getElementById('pairingWrap');
     const pairingBox = document.getElementById('pairingBox');
+    const copyHint = document.getElementById('copyHint');
     const replyList = document.getElementById('replyList');
     const otpCurlBox = document.getElementById('otpCurlBox');
     const logBox = document.getElementById('logBox');
 
     let pollTimer = null;
     let rules = [];
+    let lastRenderedQr = '';
+    let lastRenderedCode = '';
+    let lastConnectedState = null;
 
     function logMsg(title, detail) {
       const time = new Date().toLocaleTimeString('id-ID');
@@ -605,14 +632,63 @@
       connLabel.textContent = text || (isConn ? 'Terhubung' : 'Belum terhubung');
     }
 
+    function setPairingCodeDisplay(code, { notifyChange = false } = {}) {
+      const cleanCode = code ? String(code).trim() : '';
+      if (!cleanCode) {
+        lastRenderedCode = '';
+        pairingWrap.style.display = 'none';
+        pairingBox.textContent = '';
+        return;
+      }
+
+      const changed = cleanCode !== lastRenderedCode;
+      lastRenderedCode = cleanCode;
+      pairingWrap.style.display = 'block';
+      pairingBox.textContent = cleanCode;
+      copyHint.textContent = 'Klik kode atau tombol salin untuk menyalin.';
+
+      if (changed && notifyChange) {
+        logMsg('Pairing Code Baru', { pairingCode: cleanCode });
+      }
+    }
+
+    async function copyPairingCode() {
+      const code = pairingBox.textContent.trim();
+      if (!code) return;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(code);
+        } else {
+          const temp = document.createElement('textarea');
+          temp.value = code;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+        }
+        copyHint.textContent = `Kode "${code}" berhasil disalin.`;
+      } catch {
+        copyHint.textContent = 'Pilih dan salin kode secara manual.';
+      }
+    }
+
+    pairingBox.addEventListener('click', copyPairingCode);
+    document.getElementById('copyPairBtn').addEventListener('click', copyPairingCode);
+
     async function renderQr(qrInput) {
-      if (!qrInput) {
+      const value = typeof qrInput === 'string' ? qrInput.trim() : '';
+      if (!value) {
+        lastRenderedQr = '';
         qrCanvas.style.display = 'none';
         qrText.style.display = 'block';
         return;
       }
 
-      if (typeof qrInput === 'string' && qrInput.startsWith('data:image/')) {
+      if (value === lastRenderedQr) return;
+      lastRenderedQr = value;
+
+      const drawDataUrl = (dataUrl) => {
         const img = new Image();
         img.onload = () => {
           const ctx = qrCanvas.getContext('2d');
@@ -621,18 +697,36 @@
           ctx.clearRect(0, 0, 200, 200);
           ctx.drawImage(img, 0, 0, 200, 200);
         };
-        img.src = qrInput;
+        img.src = dataUrl;
         qrText.style.display = 'none';
         qrCanvas.style.display = 'block';
+      };
+
+      if (value.startsWith('data:image/')) {
+        drawDataUrl(value);
         return;
       }
 
-      qrText.style.display = 'none';
-      qrCanvas.style.display = 'block';
-      await QRCode.toCanvas(qrCanvas, qrInput, { width: 200 });
+      const qrLib = typeof QRCode !== 'undefined' ? QRCode : window.QRCode;
+      if (qrLib && typeof qrLib.toCanvas === 'function') {
+        qrText.style.display = 'none';
+        qrCanvas.style.display = 'block';
+        await qrLib.toCanvas(qrCanvas, value, { width: 200 });
+        return;
+      }
+
+      if (qrLib && typeof qrLib.toDataURL === 'function') {
+        const url = await qrLib.toDataURL(value, { width: 200 });
+        drawDataUrl(url);
+        return;
+      }
+
+      qrCanvas.style.display = 'none';
+      qrText.style.display = 'block';
+      qrText.textContent = 'Pustaka QR belum siap. Gunakan Pairing Code atau muat ulang halaman.';
     }
 
-    async function loadStatusAndQr() {
+    async function syncStatusAndCodes({ forceQrFetch = false, verboseLog = false } = {}) {
       try {
         const statusData = await callApi('/status');
         const isConn = Boolean(statusData.connected);
@@ -646,34 +740,80 @@
           isConn ? `Terhubung (${userLabel})` : 'Menunggu tautan'
         );
 
+        const statusCode = statusData.pairingCode || statusData.code || '';
+        if (statusCode && statusCode !== lastRenderedCode) {
+          setPairingCodeDisplay(statusCode, { notifyChange: true });
+        }
+
         if (isConn) {
+          setPairingCodeDisplay('');
           await renderQr(null);
-          logMsg('Status WA', statusData);
+          if (lastConnectedState !== true || verboseLog) {
+            logMsg('Status WA Terhubung', statusData);
+          }
+          lastConnectedState = true;
           return;
         }
 
-        const qrData = await callApi('/qr');
-        const qrValue = qrData.qr || qrData.qrDataUrl || null;
-        await renderQr(qrValue);
-        logMsg('Status & QR', { status: statusData, qr: qrData });
+        lastConnectedState = false;
+
+        if (forceQrFetch || statusData.hasQr) {
+          const qrData = await callApi('/qr');
+          const qrValue = qrData.qr || qrData.qrDataUrl || '';
+          const prevQr = lastRenderedQr;
+          await renderQr(qrValue);
+
+          if (verboseLog || (qrValue && qrValue !== prevQr)) {
+            logMsg(prevQr && qrValue !== prevQr ? 'QR Berganti Otomatis' : 'Status & QR', {
+              status: statusData,
+              qr: qrData
+            });
+          }
+        } else {
+          await renderQr(null);
+          if (verboseLog) {
+            logMsg('Status WA', statusData);
+          }
+        }
       } catch (err) {
         setConnectedState(false, 'Belum terhubung');
-        logMsg('Error Status/QR', err.message);
+        if (verboseLog) {
+          logMsg('Error Status/QR', err.message);
+        }
       }
     }
 
-    document.getElementById('loadQrBtn').addEventListener('click', loadStatusAndQr);
+    function startAutoSync() {
+      if (pollTimer) clearInterval(pollTimer);
+      syncStatusAndCodes({ forceQrFetch: false, verboseLog: false });
+      pollTimer = setInterval(() => {
+        syncStatusAndCodes({ forceQrFetch: false, verboseLog: false });
+      }, 3000);
+      document.getElementById('autoPollBtn').textContent = 'Auto-Sinkron: ON (3d)';
+    }
 
-    document.getElementById('autoPollBtn').addEventListener('click', (e) => {
+    function stopAutoSync() {
       if (pollTimer) {
         clearInterval(pollTimer);
         pollTimer = null;
-        e.target.textContent = 'Auto-Cek Status: OFF';
-      } else {
-        loadStatusAndQr();
-        pollTimer = setInterval(loadStatusAndQr, 4000);
-        e.target.textContent = 'Auto-Cek Status: ON (4d)';
       }
+      document.getElementById('autoPollBtn').textContent = 'Auto-Sinkron: OFF';
+    }
+
+    document.getElementById('loadQrBtn').addEventListener('click', async () => {
+      try {
+        const qrData = await callApi('/qr');
+        const qrValue = qrData.qr || qrData.qrDataUrl || '';
+        await renderQr(qrValue);
+        logMsg('Ambil QR', qrData);
+      } catch (err) {
+        logMsg('Error Ambil QR', err.message);
+      }
+    });
+
+    document.getElementById('autoPollBtn').addEventListener('click', () => {
+      if (pollTimer) stopAutoSync();
+      else startAutoSync();
     });
 
     document.getElementById('pairBtn').addEventListener('click', async () => {
@@ -681,10 +821,9 @@
       if (!phone) return logMsg('Peringatan', 'Masukkan nomor WA untuk pairing code.');
       try {
         const data = await callApi('/pairing-code', 'POST', { phone });
-        const code = data.pairingCode || data.code;
+        const code = data.pairingCode || data.code || '';
         if (code) {
-          pairingBox.style.display = 'block';
-          pairingBox.textContent = code;
+          setPairingCodeDisplay(code, { notifyChange: false });
         }
         logMsg('Pairing Code', data);
       } catch (err) {
@@ -813,6 +952,7 @@
     setConnectedState(false, 'Belum terhubung');
     renderQr(null);
     updateOtpCurlPreview();
+    startAutoSync();
   </script>
 </body>
 </html>
