@@ -239,18 +239,81 @@
         .user-chip {
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
-            padding: 0.32rem 0.7rem;
+            gap: 0.45rem;
+            padding: 0.22rem 0.65rem 0.22rem 0.25rem;
             border-radius: 999px;
             background: var(--bg-surface-2);
             border: 1px solid var(--border-medium);
             font-size: 0.72rem;
             font-weight: 700;
-            color: var(--text-body);
-            max-width: 190px;
+            color: var(--text-main);
+            max-width: 220px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+
+        .user-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid var(--border-primary);
+            flex-shrink: 0;
+            background: var(--bg-surface-3);
+        }
+
+        .user-avatar-fallback {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border: 1px solid var(--border-primary);
+            font-size: 0.72rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-profile-card {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.6rem 0.7rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .sidebar-profile-card .user-avatar,
+        .sidebar-profile-card .user-avatar-fallback {
+            width: 34px;
+            height: 34px;
+            font-size: 0.88rem;
+        }
+
+        .sidebar-profile-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .sidebar-profile-name {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-profile-sub {
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* Console Shell Layout */
@@ -1458,6 +1521,15 @@
             </div>
 
             <div class="sidebar-body">
+                <div id="drawerProfileCard" class="sidebar-profile-card">
+                    <img id="drawerAvatarImg" class="user-avatar" alt="Foto Profil" style="display:none;" referrerpolicy="no-referrer">
+                    <span id="drawerAvatarFallback" class="user-avatar-fallback"><i class="fas fa-user"></i></span>
+                    <div class="sidebar-profile-meta">
+                        <div id="drawerProfileName" class="sidebar-profile-name">Pengguna</div>
+                        <div id="drawerProfileSub" class="sidebar-profile-sub">Akun aktif</div>
+                    </div>
+                </div>
+
                 <div class="sidebar-status-box">
                     <span style="display:inline-flex;align-items:center;gap:0.45rem;min-width:0;">
                         <span id="drawerLamp" class="status-lamp"></span>
@@ -1540,7 +1612,8 @@
 
                 <div class="nav-actions">
                     <div id="userAccountBadge" class="user-chip" title="">
-                        <i class="fas fa-user-check" style="color:var(--primary);"></i>
+                        <img id="topbarAvatarImg" class="user-avatar" alt="Foto Profil" style="display:none;" referrerpolicy="no-referrer">
+                        <span id="topbarAvatarFallback" class="user-avatar-fallback"><i class="fas fa-user"></i></span>
                         <span id="userAccountLabel">Akun</span>
                     </div>
                     <div id="connBadge" class="status-pill">
@@ -1997,6 +2070,12 @@
         const authErrorBox = document.getElementById('authErrorBox');
         const userAccountBadge = document.getElementById('userAccountBadge');
         const userAccountLabel = document.getElementById('userAccountLabel');
+        const topbarAvatarImg = document.getElementById('topbarAvatarImg');
+        const topbarAvatarFallback = document.getElementById('topbarAvatarFallback');
+        const drawerAvatarImg = document.getElementById('drawerAvatarImg');
+        const drawerAvatarFallback = document.getElementById('drawerAvatarFallback');
+        const drawerProfileName = document.getElementById('drawerProfileName');
+        const drawerProfileSub = document.getElementById('drawerProfileSub');
         const signOutUserBtn = document.getElementById('signOutUserBtn');
         const mobileSignOutUserBtn = document.getElementById('mobileSignOutUserBtn');
 
@@ -2107,6 +2186,50 @@
             autoreply: '3. Auto-Reply',
             blast: '4. Blast & Jadwal',
         };
+
+        function applyAvatarToPair(imgEl, fallbackEl, photoUrl, displayName) {
+            if (!imgEl || !fallbackEl) return;
+            const cleanUrl = String(photoUrl || '').trim();
+            if (!cleanUrl) {
+                imgEl.removeAttribute('src');
+                imgEl.style.display = 'none';
+                fallbackEl.style.display = 'inline-flex';
+                return;
+            }
+            imgEl.alt = displayName ? `Foto profil ${displayName}` : 'Foto profil';
+            imgEl.onerror = () => {
+                imgEl.style.display = 'none';
+                fallbackEl.style.display = 'inline-flex';
+            };
+            imgEl.onload = () => {
+                fallbackEl.style.display = 'none';
+                imgEl.style.display = 'block';
+            };
+            imgEl.src = cleanUrl;
+        }
+
+        function renderUserProfile(user) {
+            if (!user) {
+                userAccountLabel.textContent = 'Akun';
+                userAccountBadge.title = '';
+                drawerProfileName.textContent = 'Pengguna';
+                drawerProfileSub.textContent = 'Belum masuk';
+                applyAvatarToPair(topbarAvatarImg, topbarAvatarFallback, '', '');
+                applyAvatarToPair(drawerAvatarImg, drawerAvatarFallback, '', '');
+                return;
+            }
+
+            const nameOrEmail = user.displayName || user.email || user.uid;
+            const subInfo = user.email || `UID: ${user.uid}`;
+            userAccountLabel.textContent = nameOrEmail;
+            userAccountBadge.title = `${nameOrEmail} (${subInfo})`;
+
+            drawerProfileName.textContent = nameOrEmail;
+            drawerProfileSub.textContent = subInfo;
+
+            applyAvatarToPair(topbarAvatarImg, topbarAvatarFallback, user.photoURL, nameOrEmail);
+            applyAvatarToPair(drawerAvatarImg, drawerAvatarFallback, user.photoURL, nameOrEmail);
+        }
 
         function setAuthError(msg = '') {
             if (!msg) {
@@ -3320,6 +3443,7 @@
             stopAutoSync();
             if (!user) {
                 currentUserId = '';
+                renderUserProfile(null);
                 resetConsoleState();
                 consoleShell.classList.remove('authenticated');
                 document.body.classList.add('auth-locked');
@@ -3328,9 +3452,7 @@
             }
 
             currentUserId = user.uid;
-            const displayAccount = user.email || user.displayName || user.uid;
-            userAccountLabel.textContent = displayAccount;
-            userAccountBadge.title = `UID: ${user.uid}`;
+            renderUserProfile(user);
 
             document.body.classList.remove('auth-locked');
             firebaseAuthGate.style.display = 'none';
@@ -3339,7 +3461,12 @@
             resetConsoleState();
             loadFromLocalStorage();
             await updateOtpCurlPreview();
-            logMsg('Login Berhasil', { uid: user.uid, email: user.email || null });
+            logMsg('Login Berhasil', {
+                uid: user.uid,
+                name: user.displayName || null,
+                email: user.email || null,
+                hasPhoto: Boolean(user.photoURL),
+            });
             await loadAutoReplyConfig();
             startAutoSync();
         });
