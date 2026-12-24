@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sitenexs | WA Gateway & Automation Console</title>
-    <meta name="description" content="Admin konsol manajemen WhatsApp Gateway Sitenexs.">
+    <meta name="description" content="Konsol manajemen WhatsApp Gateway Sitenexs per pengguna.">
     <meta name="author" content="Sitenexs">
     <meta name="language" content="id-ID">
     <meta name="robots" content="index, follow">
@@ -107,7 +107,6 @@
             list-style: none;
         }
 
-        /* Custom subtle scrollbars */
         ::-webkit-scrollbar {
             width: 7px;
             height: 7px;
@@ -123,10 +122,134 @@
             background: rgba(148, 163, 184, 0.42);
         }
 
+        /* Firebase Auth Gate */
+        .auth-gate {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 430px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-lg);
+            padding: 1.65rem;
+            box-shadow: var(--shadow-float);
+            animation: panelEnter 0.28s var(--ease-smooth);
+        }
+
+        .auth-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .auth-header h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .auth-header p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .auth-mode-switch {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.45rem;
+            background: var(--bg-surface-2);
+            padding: 0.3rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 1rem;
+        }
+
+        .auth-mode-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.5rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .auth-mode-btn.active {
+            background: var(--bg-surface-3);
+            color: var(--primary-dark);
+            border: 1px solid var(--border-primary);
+        }
+
+        .auth-error {
+            display: none;
+            margin-top: 0.8rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: var(--radius-md);
+            background: rgba(248, 113, 113, 0.12);
+            border: 1px solid rgba(248, 113, 113, 0.32);
+            color: #fca5a5;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .auth-error.active {
+            display: block;
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin: 1rem 0;
+            color: var(--text-muted);
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-subtle);
+        }
+
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.38rem 0.78rem;
+            border-radius: 999px;
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-medium);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-body);
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
         /* Admin Shell Layout */
         .admin-shell {
-            display: flex;
+            display: none;
             min-height: 100vh;
+        }
+
+        .admin-shell.authenticated {
+            display: flex;
         }
 
         /* Desktop Sidebar */
@@ -369,7 +492,7 @@
         .nav-actions {
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.65rem;
             flex-shrink: 0;
         }
 
@@ -406,7 +529,7 @@
             color: #fca5a5;
             border: 1px solid rgba(248, 113, 113, 0.28);
             transition: var(--transition);
-            max-width: 250px;
+            max-width: 220px;
             box-shadow: var(--shadow-xs);
         }
 
@@ -1260,7 +1383,44 @@
 </head>
 <body>
 
-    <div class="admin-shell">
+    <div id="firebaseAuthGate" class="auth-gate">
+        <div class="auth-card">
+            <div class="auth-header">
+                <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs Logo" class="logo-img" onerror="this.style.display='none'">
+                <div>
+                    <h1>Sitenexs <span>WA Gateway</span></h1>
+                    <p>Masuk dengan akun Anda untuk mengelola sesi & automasi WA.</p>
+                </div>
+            </div>
+
+            <div class="auth-mode-switch" role="tablist">
+                <button type="button" id="modeLoginBtn" class="auth-mode-btn active">Masuk</button>
+                <button type="button" id="modeRegisterBtn" class="auth-mode-btn">Daftar Akun</button>
+            </div>
+
+            <form id="emailAuthForm">
+                <label for="authEmail" style="margin-top:0;">Email</label>
+                <input id="authEmail" type="email" required autocomplete="email" placeholder="nama@email.com" />
+
+                <label for="authPassword">Password</label>
+                <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter" />
+
+                <button id="emailAuthSubmitBtn" type="submit" class="btn btn-primary btn-full" style="margin-top: 1rem;">
+                    <i class="fas fa-right-to-bracket"></i> <span>Masuk dengan Email</span>
+                </button>
+            </form>
+
+            <div class="auth-divider">atau</div>
+
+            <button id="googleAuthBtn" type="button" class="btn btn-outline btn-full">
+                <i class="fab fa-google"></i> <span>Lanjutkan dengan Google</span>
+            </button>
+
+            <div id="authErrorBox" class="auth-error"></div>
+        </div>
+    </div>
+
+    <div id="adminShell" class="admin-shell">
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
         <aside class="admin-sidebar" id="mobileSidebar">
@@ -1317,11 +1477,6 @@
                             </a>
                         </li>
                         <li>
-                            <a href="https://sitenexs.com/sign-in.html" class="sidebar-link">
-                                <i class="fas fa-right-to-bracket"></i> <span>Masuk</span>
-                            </a>
-                        </li>
-                        <li>
                             <a href="mailto:admin@sitenexs.com" class="sidebar-link">
                                 <i class="fas fa-envelope"></i> <span>Bantuan</span>
                             </a>
@@ -1331,7 +1486,10 @@
 
                 <div class="sidebar-actions">
                     <button id="mobileLogoutBtn" type="button" class="btn btn-danger-soft btn-full">
-                        <i class="fas fa-power-off"></i> <span>Logout Sesi</span>
+                        <i class="fas fa-power-off"></i> <span>Logout Sesi WA</span>
+                    </button>
+                    <button id="mobileSignOutUserBtn" type="button" class="btn btn-outline btn-full">
+                        <i class="fas fa-arrow-right-from-bracket"></i> <span>Keluar Akun</span>
                     </button>
                 </div>
             </div>
@@ -1339,7 +1497,7 @@
             <div class="sidebar-footer">
                 <div>API: <code>api.sitenexs.com</code></div>
                 <div class="sidebar-footer-links">
-                    <a href="https://sitenexs.com/register.html">Daftar</a>
+                    <a href="https://sitenexs.com">Sitenexs</a>
                     <a href="mailto:admin@sitenexs.com">admin@sitenexs.com</a>
                 </div>
             </div>
@@ -1353,17 +1511,24 @@
                     </button>
                     <div class="topbar-page-info">
                         <div class="topbar-title" id="topbarPageTitle">1. Tautkan WA</div>
-                        <div class="topbar-sub">WhatsApp Gateway & Automation Admin</div>
+                        <div class="topbar-sub">WhatsApp Gateway & Automation User Console</div>
                     </div>
                 </div>
 
                 <div class="nav-actions">
+                    <div id="userAccountBadge" class="user-chip" title="">
+                        <i class="fas fa-user-check" style="color:var(--primary);"></i>
+                        <span id="userAccountLabel">Akun</span>
+                    </div>
                     <div id="connBadge" class="status-pill">
                         <span id="statusLamp" class="status-lamp"></span>
                         <span id="connLabel">Belum terhubung</span>
                     </div>
                     <button id="logoutBtn" type="button" class="btn btn-danger-soft btn-small">
-                        <i class="fas fa-power-off"></i> <span>Logout</span>
+                        <i class="fas fa-power-off"></i> <span>Logout WA</span>
+                    </button>
+                    <button id="signOutUserBtn" type="button" class="btn btn-outline btn-small" title="Keluar dari akun login">
+                        <i class="fas fa-arrow-right-from-bracket"></i> <span>Keluar</span>
                     </button>
                 </div>
             </header>
@@ -1373,7 +1538,7 @@
                     <div class="hero-box">
                         <div>
                             <div class="badge-pill">
-                                <i class="fas fa-server"></i> Sitenexs Gateway Admin
+                                <i class="fas fa-server"></i> Sitenexs Gateway User
                             </div>
                             <h1>WhatsApp <span>Gateway Console</span></h1>
                             <p>Tautkan perangkat, kelola OTP, auto-reply AI, blast berjeda, dan pesan terjadwal.</p>
@@ -1554,7 +1719,7 @@
                                 <h3><i class="fas fa-robot"></i> Auto-Reply AI</h3>
                                 <span class="tag-pill" id="aiKeyBadge">AI Key</span>
                             </div>
-                            <p class="hint">Konfigurasi tersimpan di <code>localStorage</code>.</p>
+                            <p class="hint">Konfigurasi tersimpan di <code>localStorage</code> per akun.</p>
 
                             <label for="aiBaseUrlInput">Endpoint API</label>
                             <input id="aiBaseUrlInput" type="text" list="aiBaseUrlSuggestions" placeholder="https://api.openai.com/v1/chat/completions" />
@@ -1761,10 +1926,49 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import {
+            createUserWithEmailAndPassword,
+            getAuth,
+            GoogleAuthProvider,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            signInWithPopup,
+            signOut,
+        } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
         const BASE_URL = 'https://api.sitenexs.com';
-        const API_KEY = 'wa-gateway-sitenexs';
-        const STORAGE_KEY = 'sitenexs_wa_console_custom_ai_v1';
+        const STORAGE_KEY_PREFIX = 'sitenexs_wa_console_custom_ai_v1';
+
+        // Ganti nilai berikut sesuai konfigurasi Project Firebase Anda
+        const FIREBASE_CONFIG = {
+            apiKey: 'YOUR_FIREBASE_API_KEY',
+            authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
+            projectId: 'YOUR_PROJECT_ID',
+            storageBucket: 'YOUR_PROJECT_ID.appspot.com',
+            messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
+            appId: 'YOUR_APP_ID',
+        };
+
+        const firebaseApp = initializeApp(FIREBASE_CONFIG);
+        const auth = getAuth(firebaseApp);
+        const googleProvider = new GoogleAuthProvider();
+
+        const firebaseAuthGate = document.getElementById('firebaseAuthGate');
+        const adminShell = document.getElementById('adminShell');
+        const modeLoginBtn = document.getElementById('modeLoginBtn');
+        const modeRegisterBtn = document.getElementById('modeRegisterBtn');
+        const emailAuthForm = document.getElementById('emailAuthForm');
+        const authEmailEl = document.getElementById('authEmail');
+        const authPasswordEl = document.getElementById('authPassword');
+        const emailAuthSubmitBtn = document.getElementById('emailAuthSubmitBtn');
+        const googleAuthBtn = document.getElementById('googleAuthBtn');
+        const authErrorBox = document.getElementById('authErrorBox');
+        const userAccountBadge = document.getElementById('userAccountBadge');
+        const userAccountLabel = document.getElementById('userAccountLabel');
+        const signOutUserBtn = document.getElementById('signOutUserBtn');
+        const mobileSignOutUserBtn = document.getElementById('mobileSignOutUserBtn');
 
         const statusLamp = document.getElementById('statusLamp');
         const heroLamp = document.getElementById('heroLamp');
@@ -1842,6 +2046,8 @@
         const schedValueEl = document.getElementById('schedValue');
         const schedMessageEl = document.getElementById('schedMessage');
 
+        let authMode = 'login';
+        let currentUserId = '';
         let pollTimer = null;
         let fastQrTimer = null;
         let isFetchingQr = false;
@@ -1871,6 +2077,88 @@
             autoreply: '3. Auto-Reply AI',
             blast: '4. Blast & Jadwal',
         };
+
+        function setAuthError(msg = '') {
+            if (!msg) {
+                authErrorBox.textContent = '';
+                authErrorBox.classList.remove('active');
+                return;
+            }
+            authErrorBox.textContent = msg;
+            authErrorBox.classList.add('active');
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            setAuthError('');
+            modeLoginBtn.classList.toggle('active', mode === 'login');
+            modeRegisterBtn.classList.toggle('active', mode === 'register');
+            authPasswordEl.setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
+            emailAuthSubmitBtn.innerHTML = mode === 'login'
+                ? '<i class="fas fa-right-to-bracket"></i> <span>Masuk dengan Email</span>'
+                : '<i class="fas fa-user-plus"></i> <span>Daftar Akun Baru</span>';
+        }
+
+        modeLoginBtn.addEventListener('click', () => setAuthMode('login'));
+        modeRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+
+        emailAuthForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setAuthError('');
+            const email = authEmailEl.value.trim();
+            const password = authPasswordEl.value;
+            if (!email || !password) return;
+
+            setButtonBusy(emailAuthSubmitBtn, true, authMode === 'login' ? 'Masuk...' : 'Mendaftar...');
+            try {
+                if (authMode === 'login') {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } else {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                }
+            } catch (err) {
+                setAuthError(err?.message || 'Gagal autentikasi email/password.');
+            } finally {
+                setButtonBusy(emailAuthSubmitBtn, false);
+            }
+        });
+
+        googleAuthBtn.addEventListener('click', async () => {
+            setAuthError('');
+            setButtonBusy(googleAuthBtn, true, 'Menghubungkan Google...');
+            try {
+                await signInWithPopup(auth, googleProvider);
+            } catch (err) {
+                setAuthError(err?.message || 'Gagal masuk dengan akun Google.');
+            } finally {
+                setButtonBusy(googleAuthBtn, false);
+            }
+        });
+
+        async function handleSignOutAccount() {
+            stopAutoSync();
+            try {
+                await signOut(auth);
+            } catch {}
+        }
+
+        signOutUserBtn.addEventListener('click', handleSignOutAccount);
+        mobileSignOutUserBtn.addEventListener('click', async () => {
+            await handleSignOutAccount();
+            if (mobileSidebar.classList.contains('active')) toggleSidebar();
+        });
+
+        async function getIdToken(forceRefresh = false) {
+            const user = auth.currentUser;
+            if (!user) {
+                throw new Error('Sesi login belum aktif.');
+            }
+            return user.getIdToken(forceRefresh);
+        }
+
+        function getStorageKey() {
+            return `${STORAGE_KEY_PREFIX}_${currentUserId || 'guest'}`;
+        }
 
         function setButtonBusy(btn, busy, labelText = '') {
             if (!btn) return;
@@ -1994,7 +2282,51 @@
             });
         }
 
+        function resetConsoleState() {
+            rules = [];
+            savedApiKeys = [];
+            selectedApiKeyId = '';
+            customModels = [];
+            customBaseUrls = [];
+            lastRenderedQr = '';
+            lastRenderedCode = '';
+            lastConnectedState = null;
+            aiEnabled = true;
+            aiBaseUrl = '';
+            aiModel = '';
+            systemPrompt = 'Asisten WA Sitenexs. Jawab singkat, jelas, ramah, bahasa Indonesia.';
+
+            pairPhoneEl.value = '';
+            otpPhoneEl.value = '';
+            otpCustomCodeEl.value = '';
+            otpLengthEl.value = '6';
+            otpExpiryEl.value = '5';
+            otpCodeEl.value = '';
+            aiBaseUrlInputEl.value = '';
+            aiApiKeyLabelEl.value = '';
+            aiApiKeyInputEl.value = '';
+            aiToggleEl.value = 'true';
+            aiModelInputEl.value = '';
+            aiPromptEl.value = systemPrompt;
+            blastNumbersEl.value = '';
+            delayMinEl.value = '3';
+            delayMaxEl.value = '7';
+            blastMessageEl.value = '';
+            schedPhoneEl.value = '';
+            schedModeEl.value = 'once';
+            schedValueEl.value = '';
+            schedMessageEl.value = '';
+            replyList.innerHTML = '';
+            setPairingCodeDisplay('');
+            setConnectedState(false, 'Belum terhubung');
+            renderQr(null, 'Menyiapkan QR...', true);
+            renderSavedApiKeysSelect();
+            renderBaseUrlSuggestions();
+            renderModelSuggestions();
+        }
+
         function saveToLocalStorage() {
+            if (!currentUserId) return;
             try {
                 const payload = {
                     pairPhone: pairPhoneEl.value,
@@ -2023,13 +2355,14 @@
                     schedValue: schedValueEl.value,
                     schedMessage: schedMessageEl.value,
                 };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                localStorage.setItem(getStorageKey(), JSON.stringify(payload));
             } catch {}
         }
 
         function loadFromLocalStorage() {
+            if (!currentUserId) return;
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                const raw = localStorage.getItem(getStorageKey());
                 if (!raw) return;
                 const saved = JSON.parse(raw);
                 if (!saved || typeof saved !== 'object') return;
@@ -2248,11 +2581,17 @@
             logBox.textContent = `[${time}] ${title}\n${text}\n\n` + logBox.textContent;
         }
 
-        function updateOtpCurlPreview() {
+        async function updateOtpCurlPreview() {
             const phone = toApiPhone(otpPhoneEl.value) || '6281234567890';
             const customCode = otpCustomCodeEl.value.trim();
             const length = Number(otpLengthEl.value) || 6;
             const expiryMinutes = Number(otpExpiryEl.value) || 5;
+            let tokenPreview = '<FIREBASE_ID_TOKEN>';
+            try {
+                if (auth.currentUser) {
+                    tokenPreview = await auth.currentUser.getIdToken();
+                }
+            } catch {}
 
             const payload = customCode
                 ? `{"phone":"${phone}","code":"${customCode}","expiryMinutes":${expiryMinutes}}`
@@ -2261,7 +2600,7 @@
             otpCurlBox.textContent =
 `curl -X POST "${BASE_URL}/otp/send" \\
   -H "Content-Type: application/json" \\
-  -H "x-api-key: ${API_KEY}" \\
+  -H "Authorization: Bearer ${tokenPreview}" \\
   -d '${payload}'`;
         }
 
@@ -2325,9 +2664,9 @@
         }
 
         async function callApi(path, method = 'GET', body = null, timeoutMs = 15000) {
+            const idToken = await getIdToken();
             const headers = {
-                'x-api-key': API_KEY,
-                'Authorization': `Bearer ${API_KEY}`
+                'Authorization': `Bearer ${idToken}`
             };
             if (body !== null) {
                 headers['Content-Type'] = 'application/json';
@@ -2510,14 +2849,14 @@
         }
 
         async function fetchAndRenderQr({ verboseLog = false, retryIfPending = true } = {}) {
-            if (isFetchingQr || lastConnectedState === true) return;
+            if (!auth.currentUser || isFetchingQr || lastConnectedState === true) return;
             isFetchingQr = true;
             try {
+                const idToken = await getIdToken();
                 const res = await fetchWithTimeout(`${BASE_URL}/qr`, {
                     method: 'GET',
                     headers: {
-                        'x-api-key': API_KEY,
-                        'Authorization': `Bearer ${API_KEY}`
+                        'Authorization': `Bearer ${idToken}`
                     }
                 }, 8000);
                 const qrData = await res.json().catch(() => ({}));
@@ -2564,7 +2903,7 @@
         }
 
         async function syncStatusAndCodes({ forceQrFetch = false, verboseLog = false } = {}) {
-            if (isSyncingStatus) return;
+            if (!auth.currentUser || isSyncingStatus) return;
             isSyncingStatus = true;
             try {
                 const statusData = await callApi('/status', 'GET', null, 8000);
@@ -2623,7 +2962,8 @@
         }
 
         function startAutoSync() {
-            if (pollTimer) clearInterval(pollTimer);
+            stopAutoSync();
+            if (!auth.currentUser) return;
             syncStatusAndCodes({ forceQrFetch: true, verboseLog: false });
             fetchAndRenderQr({ verboseLog: false, retryIfPending: true });
             pollTimer = setInterval(() => {
@@ -2664,12 +3004,12 @@
                 setConnectedState(false, 'Belum terhubung');
                 setPairingCodeDisplay('');
                 await renderQr(null, 'Menyiapkan QR...', true);
-                logMsg('Logout', data);
+                logMsg('Logout WA', data);
                 if (pollTimer) {
                     fetchAndRenderQr({ verboseLog: false, retryIfPending: true });
                 }
             } catch (err) {
-                logMsg('Error Logout', err.name === 'AbortError' ? 'Timeout.' : err.message);
+                logMsg('Error Logout WA', err.name === 'AbortError' ? 'Timeout.' : err.message);
             } finally {
                 setLogoutLoadingState(false);
             }
@@ -2946,15 +3286,31 @@
             }
         });
 
-        renderSavedApiKeysSelect();
-        renderBaseUrlSuggestions();
-        renderModelSuggestions();
-        loadFromLocalStorage();
-        setConnectedState(false, 'Belum terhubung');
-        renderQr(null, 'Menyiapkan QR...', true);
-        updateOtpCurlPreview();
-        loadAutoReplyConfig();
-        startAutoSync();
+        onAuthStateChanged(auth, async (user) => {
+            stopAutoSync();
+            if (!user) {
+                currentUserId = '';
+                resetConsoleState();
+                adminShell.classList.remove('authenticated');
+                firebaseAuthGate.style.display = 'flex';
+                return;
+            }
+
+            currentUserId = user.uid;
+            const displayAccount = user.email || user.displayName || user.uid;
+            userAccountLabel.textContent = displayAccount;
+            userAccountBadge.title = `UID: ${user.uid}`;
+
+            firebaseAuthGate.style.display = 'none';
+            adminShell.classList.add('authenticated');
+
+            resetConsoleState();
+            loadFromLocalStorage();
+            await updateOtpCurlPreview();
+            logMsg('Login Berhasil', { uid: user.uid, email: user.email || null });
+            await loadAutoReplyConfig();
+            startAutoSync();
+        });
     </script>
 </body>
 </html>
