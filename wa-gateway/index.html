@@ -242,18 +242,18 @@
             white-space: nowrap;
         }
 
-        /* Admin Shell Layout */
-        .admin-shell {
+        /* Console Shell Layout */
+        .console-shell {
             display: none;
             min-height: 100vh;
         }
 
-        .admin-shell.authenticated {
+        .console-shell.authenticated {
             display: flex;
         }
 
         /* Desktop Sidebar */
-        .admin-sidebar {
+        .console-sidebar {
             position: fixed;
             top: 0;
             left: 0;
@@ -431,7 +431,7 @@
         }
 
         /* Right Main Wrapper */
-        .admin-main-wrap {
+        .console-main-wrap {
             margin-left: var(--sidebar-w);
             flex: 1;
             min-width: 0;
@@ -441,7 +441,7 @@
         }
 
         /* Topbar */
-        header.admin-topbar {
+        header.console-topbar {
             position: sticky;
             top: 0;
             height: var(--topbar-h);
@@ -1261,8 +1261,8 @@
             box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.45);
         }
 
-        /* Compact Admin Footer */
-        footer.admin-footer {
+        /* Compact Console Footer */
+        footer.console-footer {
             background-color: #0b1120;
             border-top: 1px solid var(--border-subtle);
             color: var(--text-muted);
@@ -1319,14 +1319,14 @@
         }
 
         @media (max-width: 820px) {
-            .admin-sidebar {
+            .console-sidebar {
                 transform: translateX(-100%);
             }
-            .admin-sidebar.active {
+            .console-sidebar.active {
                 transform: translateX(0);
                 box-shadow: var(--shadow-float);
             }
-            .admin-main-wrap {
+            .console-main-wrap {
                 margin-left: 0;
             }
             .hamburger,
@@ -1360,7 +1360,7 @@
             .container {
                 padding: 0 1rem;
             }
-            header.admin-topbar {
+            header.console-topbar {
                 padding: 0 1rem;
             }
         }
@@ -1420,10 +1420,10 @@
         </div>
     </div>
 
-    <div id="adminShell" class="admin-shell">
+    <div id="consoleShell" class="console-shell">
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-        <aside class="admin-sidebar" id="mobileSidebar">
+        <aside class="console-sidebar" id="mobileSidebar">
             <div class="sidebar-brand">
                 <a href="https://sitenexs.com" class="logo">
                     <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs Logo" class="logo-img" onerror="this.style.display='none'">
@@ -1503,8 +1503,8 @@
             </div>
         </aside>
 
-        <div class="admin-main-wrap">
-            <header class="admin-topbar">
+        <div class="console-main-wrap">
+            <header class="console-topbar">
                 <div class="topbar-left">
                     <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
                         <i class="fas fa-bars"></i>
@@ -1900,7 +1900,7 @@
                 </div>
             </main>
 
-            <footer class="admin-footer">
+            <footer class="console-footer">
                 <div class="footer-grid">
                     <div class="footer-brand">
                         <p>Solusi website dan automasi digital.</p>
@@ -1927,7 +1927,9 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
         import {
             createUserWithEmailAndPassword,
             getAuth,
@@ -1936,27 +1938,32 @@
             signInWithEmailAndPassword,
             signInWithPopup,
             signOut,
-        } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
         const BASE_URL = 'https://api.sitenexs.com';
         const STORAGE_KEY_PREFIX = 'sitenexs_wa_console_custom_ai_v1';
 
-        // Ganti nilai berikut sesuai konfigurasi Project Firebase Anda
-        const FIREBASE_CONFIG = {
-            apiKey: 'YOUR_FIREBASE_API_KEY',
-            authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-            projectId: 'YOUR_PROJECT_ID',
-            storageBucket: 'YOUR_PROJECT_ID.appspot.com',
-            messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-            appId: 'YOUR_APP_ID',
+        // Your web app's Firebase configuration
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+        const firebaseConfig = {
+            apiKey: "AIzaSyDuN4zlRaSnmcUSuXE_E84IE7d3Mz8E-N4",
+            authDomain: "sitenexs-62919.firebaseapp.com",
+            databaseURL: "https://sitenexs-62919-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "sitenexs-62919",
+            storageBucket: "sitenexs-62919.firebasestorage.app",
+            messagingSenderId: "1060348110644",
+            appId: "1:1060348110644:web:e45af14d5f26a9cf8e6761",
+            measurementId: "G-C7YL0Q7YRQ"
         };
 
-        const firebaseApp = initializeApp(FIREBASE_CONFIG);
-        const auth = getAuth(firebaseApp);
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = window.location.protocol !== 'file:' ? getAnalytics(app) : null;
+        const auth = getAuth(app);
         const googleProvider = new GoogleAuthProvider();
 
         const firebaseAuthGate = document.getElementById('firebaseAuthGate');
-        const adminShell = document.getElementById('adminShell');
+        const consoleShell = document.getElementById('consoleShell');
         const modeLoginBtn = document.getElementById('modeLoginBtn');
         const modeRegisterBtn = document.getElementById('modeRegisterBtn');
         const emailAuthForm = document.getElementById('emailAuthForm');
@@ -2074,7 +2081,7 @@
         const tabTitles = {
             tautkan: '1. Tautkan WA',
             otp: '2. OTP API',
-            autoreply: '3. Auto-Reply AI',
+            autoreply: '3. Auto-Reply',
             blast: '4. Blast & Jadwal',
         };
 
@@ -3291,7 +3298,7 @@
             if (!user) {
                 currentUserId = '';
                 resetConsoleState();
-                adminShell.classList.remove('authenticated');
+                consoleShell.classList.remove('authenticated');
                 firebaseAuthGate.style.display = 'flex';
                 return;
             }
@@ -3302,7 +3309,7 @@
             userAccountBadge.title = `UID: ${user.uid}`;
 
             firebaseAuthGate.style.display = 'none';
-            adminShell.classList.add('authenticated');
+            consoleShell.classList.add('authenticated');
 
             resetConsoleState();
             loadFromLocalStorage();
