@@ -1175,6 +1175,60 @@
             gap: 0.65rem;
         }
 
+        .blast-table-wrap {
+            margin-top: 0.65rem;
+            max-height: 210px;
+            overflow: auto;
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-surface-2);
+        }
+
+        .blast-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.74rem;
+        }
+
+        .blast-table th,
+        .blast-table td {
+            padding: 0.42rem 0.55rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+            vertical-align: middle;
+        }
+
+        .blast-table th {
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-surface-3);
+            color: var(--text-main);
+            font-weight: 800;
+            z-index: 1;
+        }
+
+        .blast-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .blast-table input {
+            padding: 0.34rem 0.5rem;
+            font-size: 0.74rem;
+            margin-top: 0;
+        }
+
+        .blast-preview-box {
+            margin-top: 0.5rem;
+            padding: 0.55rem 0.7rem;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-code);
+            border: 1px dashed var(--border-medium);
+            font-size: 0.72rem;
+            color: var(--text-body);
+            white-space: pre-wrap;
+            line-height: 1.42;
+        }
+
         .qr-area {
             flex: 1;
             min-height: 190px;
@@ -1923,12 +1977,38 @@
                                 <div class="card">
                                     <div class="card-head">
                                         <h3><i class="fas fa-bullhorn"></i> Blast Berjeda</h3>
-                                        <span class="tag-pill">Broadcast</span>
+                                        <span class="tag-pill" id="blastCountBadge">0 Penerima</span>
                                     </div>
-                                    <p class="hint">Pisahkan nomor dengan baris baru atau koma.</p>
+                                    <p class="hint">
+                                        Gunakan variabel <code>{nama}</code> (opsional) dan <code>{nomor_hp}</code> di pesan.
+                                    </p>
 
-                                    <label for="blastNumbers">Nomor Tujuan</label>
-                                    <textarea id="blastNumbers" inputmode="tel" placeholder="0812 3456 7890&#10;0856 7890 1234"></textarea>
+                                    <label for="blastPasteInput" style="margin-top: 0.25rem;">Tempel Nama &amp; Nomor (1 baris = 1 penerima)</label>
+                                    <textarea id="blastPasteInput" placeholder="Budi Santoso, 0812 3456 7890&#10;Siti | 0856-7890-1234&#10;0813 9988 7766"></textarea>
+                                    <div class="btn-row">
+                                        <button id="parseBlastPasteBtn" type="button" class="btn btn-outline btn-small">
+                                            <i class="fas fa-table-list"></i> Isi ke Tabel
+                                        </button>
+                                        <button id="addBlastRowBtn" type="button" class="btn btn-outline btn-small">
+                                            <i class="fas fa-plus"></i> Baris Kosong
+                                        </button>
+                                        <button id="clearBlastRowsBtn" type="button" class="btn btn-danger-soft btn-small">
+                                            <i class="fas fa-trash"></i> Kosongkan Tabel
+                                        </button>
+                                    </div>
+
+                                    <div class="blast-table-wrap">
+                                        <table class="blast-table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 34%;">Nama (Opsional)</th>
+                                                    <th style="width: 40%;">Nomor HP</th>
+                                                    <th style="width: 26%;">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="blastRecipientsBody"></tbody>
+                                        </table>
+                                    </div>
 
                                     <div class="grid-2">
                                         <div>
@@ -1942,7 +2022,12 @@
                                     </div>
 
                                     <label for="blastMessage">Pesan</label>
-                                    <textarea id="blastMessage" placeholder="Tulis pesan..."></textarea>
+                                    <textarea id="blastMessage" placeholder="Halo {nama}, konfirmasi ke {nomor_hp}..."></textarea>
+
+                                    <div class="blast-preview-box">
+                                        <strong>Pratinjau Pesan (Baris 1):</strong>
+                                        <div id="blastMessagePreview" style="margin-top: 0.2rem; color: var(--primary-dark);">-</div>
+                                    </div>
 
                                     <button id="sendBlastBtn" type="button" class="btn btn-primary btn-full" style="margin-top: auto;">
                                         <i class="fas fa-paper-plane"></i> <span>Kirim Blast</span>
@@ -2157,7 +2242,14 @@
         const deleteModelBtn = document.getElementById('deleteModelBtn');
         const aiPromptEl = document.getElementById('aiSystemPrompt');
 
-        const blastNumbersEl = document.getElementById('blastNumbers');
+        const blastPasteInputEl = document.getElementById('blastPasteInput');
+        const parseBlastPasteBtn = document.getElementById('parseBlastPasteBtn');
+        const addBlastRowBtn = document.getElementById('addBlastRowBtn');
+        const clearBlastRowsBtn = document.getElementById('clearBlastRowsBtn');
+        const blastRecipientsBody = document.getElementById('blastRecipientsBody');
+        const blastCountBadge = document.getElementById('blastCountBadge');
+        const blastMessagePreview = document.getElementById('blastMessagePreview');
+
         const delayMinEl = document.getElementById('delayMin');
         const delayMaxEl = document.getElementById('delayMax');
         const blastMessageEl = document.getElementById('blastMessage');
@@ -2180,6 +2272,7 @@
         let customModels = [];
         let customBaseUrls = [];
         let allowedDomainList = [];
+        let blastRecipients = [];
         let lastRenderedQr = '';
         let lastRenderedCode = '';
         let lastConnectedState = null;
@@ -2220,10 +2313,17 @@
             allowedDomainList.forEach((origin) => {
                 const row = document.createElement('div');
                 row.className = 'rule-item';
-                row.innerHTML = `
-                    <code>${origin}</code>
-                    <button type="button" class="btn btn-danger-soft btn-small" data-remove-origin="${origin}">Hapus</button>
-                `;
+
+                const codeEl = document.createElement('code');
+                codeEl.textContent = origin;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-danger-soft btn-small';
+                delBtn.dataset.removeOrigin = origin;
+                delBtn.textContent = 'Hapus';
+
+                row.append(codeEl, delBtn);
                 corsOriginListEl.appendChild(row);
             });
         }
@@ -2499,18 +2599,6 @@
             return [p1, p2, ...extraGroups].filter(Boolean).join(' ');
         }
 
-        function formatMulti08xx(raw) {
-            const str = String(raw || '');
-            if (!str.trim()) return '';
-            return str
-                .split(/(\s*[\n,]\s*)/)
-                .map((part) => {
-                    if (/^\s*[\n,]\s*$/.test(part) || !part.trim()) return part;
-                    return format08xx(part);
-                })
-                .join('');
-        }
-
         function toApiPhone(raw) {
             const local = extractLocal8Digits(raw);
             return local ? `62${local}` : '';
@@ -2532,6 +2620,136 @@
             });
         }
 
+        function createRecipientItem(name = '', phone = '') {
+            return {
+                id: `rcp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                name: String(name || '').trim(),
+                phoneDisplay: format08xx(phone),
+            };
+        }
+
+        function parsePastedRecipients(rawText) {
+            const lines = String(rawText || '').split(/\r?\n/);
+            const parsed = [];
+
+            for (const rawLine of lines) {
+                const line = rawLine.trim();
+                if (!line) continue;
+
+                const phoneMatch = line.match(/(\+?\d[\d\s\-().]{6,}\d)/);
+                if (phoneMatch) {
+                    const rawPhone = phoneMatch[1];
+                    const phoneDisplay = format08xx(rawPhone);
+                    if (!phoneDisplay) continue;
+
+                    const before = line.slice(0, phoneMatch.index).trim();
+                    const after = line.slice(phoneMatch.index + rawPhone.length).trim();
+                    const cleanName = (before || after)
+                        .replace(/^[,|\-–—:;]+|[,|\-–—:;]+$/g, '')
+                        .trim();
+
+                    parsed.push(createRecipientItem(cleanName, phoneDisplay));
+                } else {
+                    parsed.push(createRecipientItem(line, ''));
+                }
+            }
+
+            return parsed;
+        }
+
+        function renderBlastMessageTemplate(template, recipient) {
+            const nameValue = recipient?.name ? recipient.name : 'Kak';
+            const rawPhone = recipient?.phoneDisplay || '';
+            const apiPhone = toApiPhone(rawPhone) || rawPhone;
+
+            return String(template || '')
+                .replace(/\{nama\}/gi, nameValue)
+                .replace(/\{nomor_hp\}/gi, apiPhone);
+        }
+
+        function updateBlastMetaAndPreview() {
+            const validCount = blastRecipients.filter((r) => Boolean(toApiPhone(r.phoneDisplay))).length;
+            if (blastCountBadge) {
+                blastCountBadge.textContent = `${validCount} Penerima`;
+            }
+
+            if (blastMessagePreview) {
+                const sample = blastRecipients[0] || createRecipientItem('Budi', '0812 3456 7890');
+                const msg = blastMessageEl.value.trim();
+                blastMessagePreview.textContent = msg
+                    ? renderBlastMessageTemplate(msg, sample)
+                    : 'Tulis pesan untuk melihat pratinjau...';
+            }
+        }
+
+        function renderBlastTable() {
+            if (!blastRecipientsBody) return;
+            blastRecipientsBody.innerHTML = '';
+
+            if (!blastRecipients.length) {
+                const emptyTr = document.createElement('tr');
+                const emptyTd = document.createElement('td');
+                emptyTd.colSpan = 3;
+                emptyTd.style.textAlign = 'center';
+                emptyTd.style.color = 'var(--text-muted)';
+                emptyTd.style.padding = '0.8rem';
+                emptyTd.textContent = 'Belum ada data di tabel. Tempel daftar di atas atau klik "Baris Kosong".';
+                emptyTr.appendChild(emptyTd);
+                blastRecipientsBody.appendChild(emptyTr);
+                updateBlastMetaAndPreview();
+                return;
+            }
+
+            blastRecipients.forEach((item) => {
+                const tr = document.createElement('tr');
+                tr.dataset.id = item.id;
+
+                const tdName = document.createElement('td');
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.placeholder = 'Opsional';
+                nameInput.value = item.name;
+                nameInput.addEventListener('input', (e) => {
+                    item.name = e.target.value;
+                    updateBlastMetaAndPreview();
+                    saveToLocalStorage();
+                });
+                tdName.appendChild(nameInput);
+
+                const tdPhone = document.createElement('td');
+                const phoneInput = document.createElement('input');
+                phoneInput.type = 'tel';
+                phoneInput.inputMode = 'tel';
+                phoneInput.placeholder = '0812 3456 7890';
+                phoneInput.value = item.phoneDisplay;
+                phoneInput.addEventListener('input', (e) => {
+                    const formatted = format08xx(e.target.value);
+                    if (e.target.value !== formatted) e.target.value = formatted;
+                    item.phoneDisplay = formatted;
+                    updateBlastMetaAndPreview();
+                    saveToLocalStorage();
+                });
+                tdPhone.appendChild(phoneInput);
+
+                const tdAct = document.createElement('td');
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-danger-soft btn-small';
+                delBtn.textContent = 'Hapus';
+                delBtn.addEventListener('click', () => {
+                    blastRecipients = blastRecipients.filter((r) => r.id !== item.id);
+                    renderBlastTable();
+                    saveToLocalStorage();
+                });
+                tdAct.appendChild(delBtn);
+
+                tr.append(tdName, tdPhone, tdAct);
+                blastRecipientsBody.appendChild(tr);
+            });
+
+            updateBlastMetaAndPreview();
+        }
+
         function resetConsoleState() {
             rules = [];
             savedApiKeys = [];
@@ -2539,6 +2757,7 @@
             customModels = [];
             customBaseUrls = [];
             allowedDomainList = [];
+            blastRecipients = [];
             lastRenderedQr = '';
             lastRenderedCode = '';
             lastConnectedState = null;
@@ -2560,7 +2779,7 @@
             aiToggleEl.value = 'true';
             aiModelInputEl.value = '';
             aiPromptEl.value = systemPrompt;
-            blastNumbersEl.value = '';
+            if (blastPasteInputEl) blastPasteInputEl.value = '';
             delayMinEl.value = '3';
             delayMaxEl.value = '7';
             blastMessageEl.value = '';
@@ -2570,6 +2789,7 @@
             schedMessageEl.value = '';
             replyList.innerHTML = '';
             renderCorsOriginList();
+            renderBlastTable();
             setPairingCodeDisplay('');
             setConnectedState(false, 'Belum terhubung');
             renderQr(null, 'Menyiapkan QR...', true);
@@ -2600,7 +2820,8 @@
                     customModels,
                     systemPrompt: aiPromptEl.value,
                     rules,
-                    blastNumbers: blastNumbersEl.value,
+                    blastPasteInput: blastPasteInputEl ? blastPasteInputEl.value : '',
+                    blastRecipients,
                     delayMin: delayMinEl.value,
                     delayMax: delayMaxEl.value,
                     blastMessage: blastMessageEl.value,
@@ -2679,10 +2900,25 @@
                     renderRuleList();
                 }
 
-                if (typeof saved.blastNumbers === 'string') blastNumbersEl.value = formatMulti08xx(saved.blastNumbers);
+                if (typeof saved.blastPasteInput === 'string' && blastPasteInputEl) {
+                    blastPasteInputEl.value = saved.blastPasteInput;
+                }
+                if (Array.isArray(saved.blastRecipients)) {
+                    blastRecipients = saved.blastRecipients.map((r) => ({
+                        id: r.id || `rcp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                        name: String(r.name || '').trim(),
+                        phoneDisplay: format08xx(r.phoneDisplay || r.phone || ''),
+                    }));
+                } else if (typeof saved.blastNumbers === 'string' && saved.blastNumbers.trim()) {
+                    blastRecipients = parsePastedRecipients(saved.blastNumbers);
+                }
+                renderBlastTable();
+
                 if (typeof saved.delayMin === 'string' || typeof saved.delayMin === 'number') delayMinEl.value = String(saved.delayMin);
                 if (typeof saved.delayMax === 'string' || typeof saved.delayMax === 'number') delayMaxEl.value = String(saved.delayMax);
                 if (typeof saved.blastMessage === 'string') blastMessageEl.value = saved.blastMessage;
+                updateBlastMetaAndPreview();
+
                 if (typeof saved.schedPhone === 'string') schedPhoneEl.value = format08xx(saved.schedPhone);
                 if (typeof saved.schedMode === 'string') schedModeEl.value = saved.schedMode;
                 if (typeof saved.schedValue === 'string') schedValueEl.value = saved.schedValue;
@@ -2848,7 +3084,10 @@
             let tokenPreview = '<FIREBASE_ID_TOKEN>';
             try {
                 if (auth.currentUser) {
-                    tokenPreview = await auth.currentUser.getIdToken();
+                    const fullToken = await auth.currentUser.getIdToken();
+                    tokenPreview = fullToken.length > 24
+                        ? `${fullToken.slice(0, 12)}...${fullToken.slice(-8)}`
+                        : fullToken;
                 }
             } catch {}
 
@@ -2887,24 +3126,48 @@
             logBox.textContent = 'Log dibersihkan.';
         });
 
-        blastNumbersEl.addEventListener('blur', () => {
-            blastNumbersEl.value = formatMulti08xx(blastNumbersEl.value);
+        parseBlastPasteBtn?.addEventListener('click', () => {
+            const items = parsePastedRecipients(blastPasteInputEl?.value || '');
+            if (!items.length) {
+                return logMsg('Peringatan', 'Tidak ada baris valid untuk dimasukkan ke tabel.');
+            }
+            blastRecipients = [...blastRecipients, ...items];
+            renderBlastTable();
+            saveToLocalStorage();
+            logMsg('Tabel Blast', { ditambahkan: items.length, total: blastRecipients.length });
+        });
+
+        addBlastRowBtn?.addEventListener('click', () => {
+            blastRecipients.push(createRecipientItem('', ''));
+            renderBlastTable();
+            saveToLocalStorage();
+        });
+
+        clearBlastRowsBtn?.addEventListener('click', () => {
+            blastRecipients = [];
+            renderBlastTable();
+            saveToLocalStorage();
+        });
+
+        blastPasteInputEl?.addEventListener('input', () => {
             saveToLocalStorage();
         });
 
         [
             otpCustomCodeEl, otpLengthEl, otpExpiryEl, otpCodeEl,
             aiBaseUrlInputEl, aiModelInputEl, aiPromptEl, aiApiKeyLabelEl,
-            blastNumbersEl, delayMinEl, delayMaxEl, blastMessageEl,
+            delayMinEl, delayMaxEl, blastMessageEl,
             schedModeEl, schedValueEl, schedMessageEl
         ].forEach((el) => {
             el.addEventListener('input', () => {
                 saveToLocalStorage();
                 updateOtpCurlPreview();
+                updateBlastMetaAndPreview();
             });
             el.addEventListener('change', () => {
                 saveToLocalStorage();
                 updateOtpCurlPreview();
+                updateBlastMetaAndPreview();
             });
         });
 
@@ -3357,10 +3620,20 @@
             rules.forEach((r, i) => {
                 const div = document.createElement('div');
                 div.className = 'rule-item';
-                div.innerHTML = `
-                    <div><strong>${r.keyword}</strong> &rarr; ${r.reply}</div>
-                    <button type="button" class="btn btn-outline btn-small" data-idx="${i}">Hapus</button>
-                `;
+
+                const textWrap = document.createElement('div');
+                const kwStrong = document.createElement('strong');
+                kwStrong.textContent = r.keyword;
+                textWrap.appendChild(kwStrong);
+                textWrap.appendChild(document.createTextNode(` -> ${r.reply}`));
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-outline btn-small';
+                delBtn.dataset.idx = String(i);
+                delBtn.textContent = 'Hapus';
+
+                div.append(textWrap, delBtn);
                 replyList.appendChild(div);
             });
         }
@@ -3486,26 +3759,39 @@
 
         sendBlastBtn.addEventListener('click', async () => {
             if (sendBlastBtn.disabled) return;
-            const numbers = blastNumbersEl.value
-                .split(/[\n,]+/)
-                .map((n) => toApiPhone(n))
-                .filter(Boolean);
+
+            const validRecipients = blastRecipients
+                .map((r) => ({
+                    name: String(r.name || '').trim(),
+                    phone: toApiPhone(r.phoneDisplay),
+                }))
+                .filter((r) => Boolean(r.phone));
+
             const delayMinSec = Number(delayMinEl.value);
             const delayMaxSec = Number(delayMaxEl.value);
-            const message = blastMessageEl.value.trim();
+            const rawMessage = blastMessageEl.value.trim();
 
-            if (!numbers.length || !message) {
-                return logMsg('Peringatan', 'Nomor dan pesan wajib diisi.');
+            if (!validRecipients.length || !rawMessage) {
+                return logMsg('Peringatan', 'Minimal 1 nomor valid di tabel dan isi pesan wajib diisi.');
             }
+
+            const messages = validRecipients.map((r) => ({
+                name: r.name,
+                phone: r.phone,
+                message: renderBlastMessageTemplate(rawMessage, r),
+            }));
+
             saveToLocalStorage();
             setButtonBusy(sendBlastBtn, true, 'Mengirim...');
             blastLoadingBanner.classList.add('active');
             try {
                 const data = await callApi('/blast/send', 'POST', {
-                    numbers,
-                    message,
+                    numbers: validRecipients.map((r) => r.phone),
+                    recipients: validRecipients,
+                    messages,
+                    message: rawMessage,
                     delayMinSec,
-                    delayMaxSec
+                    delayMaxSec,
                 }, 30000);
                 logMsg('Blast', data);
             } catch (err) {
