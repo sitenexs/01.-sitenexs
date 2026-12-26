@@ -127,7 +127,6 @@
             background: rgba(148, 163, 184, 0.42);
         }
 
-        /* Firebase Auth Gate: No Scroll */
         .auth-gate {
             height: 100dvh;
             width: 100%;
@@ -316,7 +315,6 @@
             text-overflow: ellipsis;
         }
 
-        /* Console Shell Layout */
         .console-shell {
             display: none;
             min-height: 100dvh;
@@ -326,7 +324,6 @@
             display: flex;
         }
 
-        /* Desktop Sidebar */
         .console-sidebar {
             position: fixed;
             top: 0;
@@ -504,7 +501,6 @@
             color: var(--primary);
         }
 
-        /* Right Main Wrapper */
         .console-main-wrap {
             margin-left: var(--sidebar-w);
             flex: 1;
@@ -514,7 +510,6 @@
             min-height: 100dvh;
         }
 
-        /* Topbar */
         header.console-topbar {
             position: sticky;
             top: 0;
@@ -620,7 +615,6 @@
             white-space: nowrap;
         }
 
-        /* Loaders */
         .loader-orbit {
             position: relative;
             width: 16px;
@@ -773,7 +767,6 @@
             pointer-events: none;
         }
 
-        /* Buttons */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -860,7 +853,6 @@
             margin-top: 0.5rem;
         }
 
-        /* Mobile Drawer Controls */
         .hamburger {
             display: none;
             background: var(--bg-surface-2);
@@ -916,7 +908,6 @@
             display: none;
         }
 
-        /* Content Container */
         .container {
             max-width: 1380px;
             width: 100%;
@@ -994,7 +985,6 @@
             display: none;
         }
 
-        /* Workspace Split Grid: Active Panel Left + Activity Log Right */
         .console-main {
             flex: 1;
             padding: 0 0 0.85rem 0;
@@ -1312,7 +1302,6 @@
             overflow-x: auto;
         }
 
-        /* Log Card */
         .log-card {
             margin-bottom: 0;
             height: 100%;
@@ -1346,7 +1335,6 @@
             box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.45);
         }
 
-        /* Compact Console Footer */
         footer.console-footer {
             background-color: #0b1120;
             border-top: 1px solid var(--border-subtle);
@@ -1808,6 +1796,28 @@
                                 </div>
                                 <div id="otpCurlBox" class="code-snippet"></div>
                             </div>
+
+                            <div class="api-meta-box" id="corsDomainBox">
+                                <div class="api-meta-row">
+                                    <strong>Domain / Origin Diizinkan (CORS)</strong>
+                                    <span class="tag-pill" id="corsCountBadge">0 Domain</span>
+                                </div>
+                                <p class="hint" style="margin-top:0.25rem;">
+                                    Daftarkan domain website yang akan memanggil API dari browser (contoh: <code>https://account.sitenexs.com</code>).
+                                </p>
+                                <div class="grid-2" style="align-items: end; margin-top: 0.35rem;">
+                                    <div>
+                                        <label for="corsOriginInput" style="margin-top:0;">Domain / Origin</label>
+                                        <input id="corsOriginInput" type="text" placeholder="https://account.sitenexs.com" />
+                                    </div>
+                                    <div>
+                                        <button id="addCorsOriginBtn" type="button" class="btn btn-primary btn-full">
+                                            <i class="fas fa-plus"></i> <span>Daftarkan Domain</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="corsOriginList" style="margin-top:0.45rem;"></div>
+                            </div>
                         </div>
 
                         <div id="panel-autoreply" class="card panel">
@@ -2023,7 +2033,6 @@
     </div>
 
     <script type="module">
-        // Import the functions you need from the SDKs you need
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
         import {
@@ -2039,8 +2048,6 @@
         const BASE_URL = 'https://api.sitenexs.com';
         const STORAGE_KEY_PREFIX = 'sitenexs_wa_console_custom_ai_v1';
 
-        // Your web app's Firebase configuration
-        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
         const firebaseConfig = {
             apiKey: "AIzaSyDuN4zlRaSnmcUSuXE_E84IE7d3Mz8E-N4",
             authDomain: "sitenexs-62919.firebaseapp.com",
@@ -2052,7 +2059,6 @@
             measurementId: "G-C7YL0Q7YRQ"
         };
 
-        // Initialize Firebase
         const app = initializeApp(firebaseConfig);
         const analytics = window.location.protocol !== 'file:' ? getAnalytics(app) : null;
         const auth = getAuth(app);
@@ -2120,6 +2126,11 @@
         const aiKeyBadge = document.getElementById('aiKeyBadge');
         const logBox = document.getElementById('logBox');
 
+        const corsOriginInputEl = document.getElementById('corsOriginInput');
+        const addCorsOriginBtn = document.getElementById('addCorsOriginBtn');
+        const corsOriginListEl = document.getElementById('corsOriginList');
+        const corsCountBadge = document.getElementById('corsCountBadge');
+
         const pairPhoneEl = document.getElementById('pairPhone');
         const otpPhoneEl = document.getElementById('otpPhone');
         const otpCustomCodeEl = document.getElementById('otpCustomCode');
@@ -2168,6 +2179,7 @@
         let selectedApiKeyId = '';
         let customModels = [];
         let customBaseUrls = [];
+        let allowedDomainList = [];
         let lastRenderedQr = '';
         let lastRenderedCode = '';
         let lastConnectedState = null;
@@ -2186,6 +2198,91 @@
             autoreply: '3. Auto-Reply',
             blast: '4. Blast & Jadwal',
         };
+
+        function normalizeFrontendOrigin(raw) {
+            const val = String(raw || '').trim();
+            if (!val) return '';
+            if (val === '*') return '*';
+            try {
+                const parsed = new URL(val.includes('://') ? val : `https://${val}`);
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+                return `${parsed.protocol}//${parsed.host}`.toLowerCase();
+            } catch {
+                return '';
+            }
+        }
+
+        function renderCorsOriginList() {
+            if (!corsOriginListEl || !corsCountBadge) return;
+            corsCountBadge.textContent = `${allowedDomainList.length} Domain`;
+            corsOriginListEl.innerHTML = '';
+
+            allowedDomainList.forEach((origin) => {
+                const row = document.createElement('div');
+                row.className = 'rule-item';
+                row.innerHTML = `
+                    <code>${origin}</code>
+                    <button type="button" class="btn btn-danger-soft btn-small" data-remove-origin="${origin}">Hapus</button>
+                `;
+                corsOriginListEl.appendChild(row);
+            });
+        }
+
+        async function loadCorsOrigins() {
+            try {
+                const data = await callApi('/cors/origins', 'GET');
+                if (Array.isArray(data.dynamicOrigins)) {
+                    allowedDomainList = data.dynamicOrigins;
+                    renderCorsOriginList();
+                    saveToLocalStorage();
+                }
+            } catch (err) {
+                logMsg('Info CORS', err.message);
+            }
+        }
+
+        addCorsOriginBtn?.addEventListener('click', async () => {
+            const normalized = normalizeFrontendOrigin(corsOriginInputEl?.value);
+            if (!normalized) {
+                return logMsg('Peringatan', 'Masukkan domain valid, contoh: https://account.sitenexs.com');
+            }
+
+            setButtonBusy(addCorsOriginBtn, true, 'Menyimpan...');
+            try {
+                const data = await callApi('/cors/origins', 'POST', { origin: normalized });
+                allowedDomainList = Array.isArray(data.dynamicOrigins)
+                    ? data.dynamicOrigins
+                    : Array.from(new Set([...allowedDomainList, normalized]));
+                corsOriginInputEl.value = '';
+                renderCorsOriginList();
+                saveToLocalStorage();
+                logMsg('Domain Diizinkan', data);
+            } catch (err) {
+                logMsg('Error CORS', err.message);
+            } finally {
+                setButtonBusy(addCorsOriginBtn, false);
+            }
+        });
+
+        corsOriginListEl?.addEventListener('click', async (e) => {
+            const targetOrigin = e.target?.dataset?.removeOrigin;
+            if (!targetOrigin) return;
+
+            try {
+                const data = await callApi(
+                    `/cors/origins?origin=${encodeURIComponent(targetOrigin)}`,
+                    'DELETE'
+                );
+                allowedDomainList = Array.isArray(data.dynamicOrigins)
+                    ? data.dynamicOrigins
+                    : allowedDomainList.filter((item) => item !== targetOrigin);
+                renderCorsOriginList();
+                saveToLocalStorage();
+                logMsg('Domain Dihapus', data);
+            } catch (err) {
+                logMsg('Error Hapus Domain', err.message);
+            }
+        });
 
         function applyAvatarToPair(imgEl, fallbackEl, photoUrl, displayName) {
             if (!imgEl || !fallbackEl) return;
@@ -2441,6 +2538,7 @@
             selectedApiKeyId = '';
             customModels = [];
             customBaseUrls = [];
+            allowedDomainList = [];
             lastRenderedQr = '';
             lastRenderedCode = '';
             lastConnectedState = null;
@@ -2455,6 +2553,7 @@
             otpLengthEl.value = '6';
             otpExpiryEl.value = '5';
             otpCodeEl.value = '';
+            if (corsOriginInputEl) corsOriginInputEl.value = '';
             aiBaseUrlInputEl.value = '';
             aiApiKeyLabelEl.value = '';
             aiApiKeyInputEl.value = '';
@@ -2470,6 +2569,7 @@
             schedValueEl.value = '';
             schedMessageEl.value = '';
             replyList.innerHTML = '';
+            renderCorsOriginList();
             setPairingCodeDisplay('');
             setConnectedState(false, 'Belum terhubung');
             renderQr(null, 'Menyiapkan QR...', true);
@@ -2488,6 +2588,7 @@
                     otpLength: otpLengthEl.value,
                     otpExpiry: otpExpiryEl.value,
                     otpCode: otpCodeEl.value,
+                    allowedDomainList,
                     aiBaseUrl: aiBaseUrlInputEl.value,
                     customBaseUrls,
                     savedApiKeys,
@@ -2526,6 +2627,11 @@
                 if (typeof saved.otpLength === 'string') otpLengthEl.value = saved.otpLength;
                 if (typeof saved.otpExpiry === 'string' || typeof saved.otpExpiry === 'number') otpExpiryEl.value = String(saved.otpExpiry);
                 if (typeof saved.otpCode === 'string') otpCodeEl.value = saved.otpCode;
+
+                if (Array.isArray(saved.allowedDomainList)) {
+                    allowedDomainList = saved.allowedDomainList.filter((d) => typeof d === 'string' && d.trim());
+                    renderCorsOriginList();
+                }
 
                 if (typeof saved.aiBaseUrl === 'string') {
                     aiBaseUrl = saved.aiBaseUrl.trim();
@@ -3468,6 +3574,7 @@
                 hasPhoto: Boolean(user.photoURL),
             });
             await loadAutoReplyConfig();
+            await loadCorsOrigins();
             startAutoSync();
         });
     </script>
