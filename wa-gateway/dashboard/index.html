@@ -1217,11 +1217,40 @@
             return data;
         }
 
-        function setConnectedState(connected, text, userDetailText = '') {
-            const isConn = Boolean(connected);
-            const label = text || (isConn ? 'Tersambung' : 'Belum terhubung');
+        function parseConnectionPayload(payload) {
+            if (!payload || typeof payload !== 'object') {
+                return { isConn: false, userLabel: '' };
+            }
+            const statusStr = String(payload.status || payload.state || payload.connection || '').toLowerCase();
+            const isConn = Boolean(
+                payload.connected === true ||
+                payload.isConnected === true ||
+                statusStr === 'connected' ||
+                statusStr === 'open' ||
+                statusStr === 'online'
+            );
+            const rawUser = payload.user || payload.me || payload.phone || payload.number || '';
+            const userLabel = typeof rawUser === 'string'
+                ? rawUser
+                : (rawUser?.id || rawUser?.name || rawUser?.phone || '');
+            return { isConn, userLabel };
+        }
+
+        function applyConnectionView(isConn, userLabel = '') {
+            const label = isConn ? 'Tersambung' : 'Belum terhubung';
             statusLamp.classList.toggle('active', isConn);
             connLabel.textContent = label;
+            connectedStatusCard.style.display = isConn ? 'block' : 'none';
+            linkMethodsGrid.style.display = isConn ? 'none' : 'grid';
+            if (isConn) {
+                connectedDetailText.textContent = userLabel ? `Tersambung • ${userLabel}` : 'Sesi WhatsApp aktif.';
+            }
+        }
+
+        function setConnectedState(connected, text, userDetailText = '') {
+            const isConn = Boolean(connected);
+            statusLamp.classList.toggle('active', isConn);
+            connLabel.textContent = text || (isConn ? 'Tersambung' : 'Belum terhubung');
             connectedStatusCard.style.display = isConn ? 'block' : 'none';
             linkMethodsGrid.style.display = isConn ? 'none' : 'grid';
             if (isConn) connectedDetailText.textContent = userDetailText ? `Tersambung • ${userDetailText}` : 'Sesi WhatsApp aktif.';
@@ -1282,17 +1311,42 @@
 
         function stopFastQrRetry() { if (fastQrTimer) { clearTimeout(fastQrTimer); fastQrTimer = null; } }
 
+        async function enterConnectedMode(userLabel = '', logPayload = null, verboseLog = false) {
+            stopFastQrRetry();
+            setPairingCodeDisplay('');
+            await renderQr(null, 'Tersambung', false);
+            applyConnectionView(true, userLabel);
+            if (lastConnectedState !== true || verboseLog) {
+                logMsg('WhatsApp Tersambung', logPayload || { connected: true, user: userLabel || null });
+            }
+            lastConnectedState = true;
+        }
+
+        async function enterDisconnectedMode(label = 'Menunggu tautan', logPayload = null, verboseLog = false) {
+            const wasConnected = lastConnectedState === true;
+            lastConnectedState = false;
+            applyConnectionView(false);
+            connLabel.textContent = label;
+            if (wasConnected || verboseLog) {
+                logMsg('Status WhatsApp', logPayload || { connected: false, status: label });
+            }
+        }
+
         async function fetchAndRenderQr({ verboseLog = false, retryIfPending = true } = {}) {
             if (!auth.currentUser || isFetchingQr || lastConnectedState === true) return;
             isFetchingQr = true;
             try {
                 const qrData = await callApi('/qr', 'GET', null, 8000);
-                if (qrData.connected) { stopFastQrRetry(); setConnectedState(true, 'Tersambung'); await renderQr(null, 'Tersambung', false); return; }
+                const parsed = parseConnectionPayload(qrData);
+                if (parsed.isConn) {
+                    await enterConnectedMode(parsed.userLabel, qrData, verboseLog);
+                    return;
+                }
                 const qrValue = qrData.qr || qrData.qrDataUrl || '';
                 const prevQr = lastRenderedQr;
                 await renderQr(qrValue, qrData.message || 'Menyiapkan QR...', !qrValue);
                 if (verboseLog || (qrValue && qrValue !== prevQr)) logMsg(prevQr && qrValue !== prevQr ? 'QR Diperbarui' : 'QR Dimuat', qrData);
-                if (!qrValue && retryIfPending && pollTimer) { stopFastQrRetry(); fastQrTimer = setTimeout(() => fetchAndRenderQr({ verboseLog: false, retryIfPending: true }), 800); }
+                if (!qrValue && retryIfPending && pollTimer) { stopFastQrRetry(); fastQrTimer = setTimeout(() => fetchAndRenderQr({ verboseLog: false, retryIfPending: true }), 700); }
                 else stopFastQrRetry();
             } catch (err) {
                 if (verboseLog) logMsg('Error QR', err.message);
@@ -1300,25 +1354,33 @@
         }
 
         async function syncStatusAndCodes({ forceQrFetch = false, verboseLog = false } = {}) {
-            if (!auth.currentUser || isSyncingStatus) return;
+            if (!auth.currentUser || isSyncingStatus || isLoggingOut) return;
             isSyncingStatus = true;
             try {
-                const statusData = await callApi('/status', 'GET', null, 8000);
-                const isConn = Boolean(statusData.connected);
-                const userLabel = typeof statusData.user === 'string' ? statusData.user : (statusData.user?.id || statusData.user?.name || '');
-                setConnectedState(isConn, isConn ? 'Tersambung' : 'Menunggu tautan', userLabel);
+                const statusData = await callApi('/status', 'GET', null, 7000);
+                const { isConn, userLabel } = parseConnectionPayload(statusData);
                 const statusCode = statusData.pairingCode || statusData.code || '';
-                if (statusCode && statusCode !== lastRenderedCode) setPairingCodeDisplay(statusCode, { notifyChange: true });
-                else if (!statusCode && !isConn && lastRenderedCode && !isRequestingPairing) setPairingCodeDisplay('');
+
                 if (isConn) {
-                    stopFastQrRetry(); setPairingCodeDisplay(''); await renderQr(null, 'Tersambung', false);
-                    if (lastConnectedState !== true || verboseLog) logMsg('Tersambung', statusData);
-                    lastConnectedState = true; return;
+                    await enterConnectedMode(userLabel, statusData, verboseLog);
+                    return;
                 }
-                lastConnectedState = false;
-                if (forceQrFetch || statusData.hasQr || !lastRenderedQr) await fetchAndRenderQr({ verboseLog, retryIfPending: true });
+
+                await enterDisconnectedMode(lastConnectedState === false ? 'Menunggu tautan' : 'Belum terhubung', statusData, verboseLog);
+
+                if (statusCode && statusCode !== lastRenderedCode) {
+                    setPairingCodeDisplay(statusCode, { notifyChange: true });
+                } else if (!statusCode && lastRenderedCode && !isRequestingPairing) {
+                    setPairingCodeDisplay('');
+                }
+
+                if (forceQrFetch || statusData.hasQr || !lastRenderedQr) {
+                    await fetchAndRenderQr({ verboseLog, retryIfPending: true });
+                }
             } catch (err) {
-                setConnectedState(false, 'Belum terhubung');
+                if (lastConnectedState !== false) {
+                    await enterDisconnectedMode('Belum terhubung');
+                }
                 if (verboseLog) logMsg('Error Status', err.message);
             } finally { isSyncingStatus = false; }
         }
@@ -1328,7 +1390,7 @@
             if (!auth.currentUser) return;
             syncStatusAndCodes({ forceQrFetch: true });
             fetchAndRenderQr({ retryIfPending: true });
-            pollTimer = setInterval(() => syncStatusAndCodes({ forceQrFetch: false }), 2500);
+            pollTimer = setInterval(() => syncStatusAndCodes({ forceQrFetch: false }), 1500);
             document.getElementById('autoPollBtn').innerHTML = '<i class="fas fa-sync-alt"></i> <span>Auto-Sinkron: ON</span>';
         }
 
@@ -1337,6 +1399,18 @@
             if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
             document.getElementById('autoPollBtn').innerHTML = '<i class="fas fa-pause"></i> <span>Auto-Sinkron: OFF</span>';
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && auth.currentUser && pollTimer) {
+                syncStatusAndCodes({ forceQrFetch: true });
+            }
+        });
+
+        window.addEventListener('focus', () => {
+            if (auth.currentUser && pollTimer) {
+                syncStatusAndCodes({ forceQrFetch: false });
+            }
+        });
 
         document.getElementById('autoPollBtn').addEventListener('click', () => (pollTimer ? stopAutoSync() : startAutoSync()));
 
@@ -1353,9 +1427,10 @@
             setLogoutLoadingState(true);
             try {
                 const data = await callApi('/logout', 'POST', null, 20000);
-                lastConnectedState = false; setConnectedState(false, 'Belum terhubung'); setPairingCodeDisplay('');
+                setPairingCodeDisplay('');
+                await enterDisconnectedMode('Belum terhubung', data, true);
                 await renderQr(null, 'Menyiapkan QR...', true);
-                logMsg('Logout WA', data);
+                await fetchAndRenderQr({ verboseLog: false, retryIfPending: true });
             } catch (err) { logMsg('Error Logout WA', err.message); }
             finally { setLogoutLoadingState(false); }
         }
@@ -1372,6 +1447,7 @@
                 const data = await callApi('/pairing-code', 'POST', { phone }, 25000);
                 if (data.pairingCode || data.code) setPairingCodeDisplay(data.pairingCode || data.code);
                 logMsg('Pairing Code', data);
+                await syncStatusAndCodes({ forceQrFetch: false });
             } catch (err) { logMsg('Error Pairing', err.message); }
             finally { setPairingLoadingState(false); }
         });
