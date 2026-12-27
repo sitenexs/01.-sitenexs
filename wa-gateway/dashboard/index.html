@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sitenexs | Dashboard WA Gateway & Automation</title>
+    <meta name="description" content="Konsol manajemen WhatsApp Gateway Sitenexs per pengguna.">
+    <meta name="author" content="Sitenexs">
+    <meta name="language" content="id-ID">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#2563eb">
+
+    <link rel="icon" type="image/png" href="https://sitenexs.com/assets/favicon/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        function loadFallbackQrLib() {
+            if (window.QRCode) return;
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.1/qrcode.min.js';
+            document.head.appendChild(s);
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" onerror="loadFallbackQrLib()"></script>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-strong: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --primary-glow: rgba(37, 99, 235, 0.18);
+            --accent: #10b981;
+            --bg-body: #f8fafc;
+            --bg-gradient: radial-gradient(circle at 85% 12%, rgba(37, 99, 235, 0.11) 0%, transparent 42%),
+                           radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.07) 0%, transparent 40%),
+                           #f8fafc;
+            --bg-sidebar: #ffffff;
+            --bg-card: #ffffff;
+            --bg-surface-2: #f1f5f9;
+            --bg-code: #0f172a;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-subtle: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-primary: rgba(37, 99, 235, 0.34);
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-card: 0 10px 28px -8px rgba(15, 23, 42, 0.06), 0 4px 10px -4px rgba(15, 23, 42, 0.03);
+            --shadow-float: 0 24px 48px -14px rgba(15, 23, 42, 0.16);
+            --shadow-btn: 0 6px 18px rgba(37, 99, 235, 0.28);
+            --sidebar-w: 276px;
+            --topbar-h: 76px;
+            --radius-sm: 10px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+            --transition: all 0.25s var(--ease-smooth);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.45;
+            overflow-x: hidden;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        code, pre, .pairing-code, #logBox, .code-snippet {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        a { text-decoration: none; color: inherit; transition: var(--transition); }
+        ul { list-style: none; }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px) scale(1); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24); }
+            50% { transform: translateY(-2px) scale(1.04); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.36); }
+        }
+
+        @keyframes ctaSheen {
+            0% { transform: translateX(-130%) skewX(-20deg); }
+            55%, 100% { transform: translateX(240%) skewX(-20deg); }
+        }
+
+        @keyframes panelEnter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes lampPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.22); opacity: 0.75; }
+        }
+
+        @keyframes spinSmooth {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes spinReverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes breathCore {
+            0%, 100% { transform: scale(0.82); opacity: 0.65; }
+            50% { transform: scale(1.22); opacity: 1; }
+        }
+
+        @keyframes dotWave {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        @keyframes bannerSlideIn {
+            0% { opacity: 0; transform: translateY(-6px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-weight: 800;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .logo-img {
+            height: 38px;
+            width: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+            animation: logoFloat 3.4s ease-in-out infinite;
+        }
+
+        .logo-stack { display: flex; flex-direction: column; justify-content: center; line-height: 1.08; }
+        .logo-text, .logo-subtext {
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+        }
+        .logo-text { font-size: 1.25rem; letter-spacing: -0.02em; }
+        .logo-subtext { font-size: 0.78rem; font-weight: 700; margin-top: 2px; }
+
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.22rem 0.65rem 0.22rem 0.25rem;
+            border-radius: 999px;
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-main);
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid var(--border-primary);
+            flex-shrink: 0;
+            background: var(--primary-soft);
+        }
+
+        .user-avatar-fallback {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid var(--border-primary);
+            font-size: 0.72rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-profile-card {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.6rem 0.7rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .sidebar-profile-card .user-avatar,
+        .sidebar-profile-card .user-avatar-fallback { width: 34px; height: 34px; font-size: 0.88rem; }
+        .sidebar-profile-meta { min-width: 0; flex: 1; }
+        .sidebar-profile-name { font-size: 0.78rem; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sidebar-profile-sub { font-size: 0.66rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .console-shell { display: none; min-height: 100dvh; }
+        .console-shell.authenticated { display: flex; }
+
+        .console-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-w);
+            height: 100dvh;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            z-index: 1002;
+            transition: transform 0.28s var(--ease-smooth);
+        }
+
+        .sidebar-brand {
+            min-height: var(--topbar-h);
+            padding: 0.5rem 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .sidebar-brand .logo { font-size: 1.12rem; gap: 0.55rem; }
+        .sidebar-brand .logo-img { height: 36px; width: 36px; }
+        .sidebar-brand .logo-text { font-size: 1.12rem; }
+        .sidebar-brand .logo-subtext { font-size: 0.72rem; }
+
+        .sidebar-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.8rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+        }
+
+        .sidebar-group-title {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            padding: 0 0.6rem 0.35rem 0.6rem;
+        }
+
+        .sidebar-menu { display: flex; flex-direction: column; gap: 0.22rem; }
+
+        .tab-btn, .sidebar-link {
+            position: relative;
+            width: 100%;
+            text-align: left;
+            padding: 0.54rem 0.75rem;
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.62rem;
+            transition: var(--transition);
+        }
+
+        .tab-btn i, .sidebar-link i {
+            width: 22px;
+            height: 22px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            background: var(--bg-surface-2);
+            flex-shrink: 0;
+        }
+
+        .tab-btn:hover, .sidebar-link:hover {
+            color: var(--primary);
+            background-color: var(--primary-soft);
+            transform: translateX(3px);
+        }
+
+        .tab-btn.active, .sidebar-link.active {
+            color: var(--primary-strong);
+            background: var(--primary-soft);
+            border-color: rgba(37, 99, 235, 0.24);
+        }
+
+        .tab-btn.active i, .sidebar-link.active i {
+            color: #ffffff;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%);
+        }
+
+        .sidebar-footer {
+            padding: 0.7rem 0.9rem;
+            border-top: 1px solid var(--border-subtle);
+            background: var(--bg-surface-2);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .sidebar-footer-links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.35rem; font-weight: 700; }
+        .sidebar-footer-links a:hover { color: var(--primary); }
+
+        .console-main-wrap {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100dvh;
+        }
+
+        header.console-topbar {
+            position: sticky;
+            top: 0;
+            min-height: var(--topbar-h);
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+            padding: 0.4rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            z-index: 1000;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+        .topbar-page-info { display: flex; flex-direction: column; min-width: 0; }
+        .topbar-title { font-size: 0.92rem; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .topbar-sub { font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .nav-actions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+
+        .status-lamp {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+            flex-shrink: 0;
+            animation: lampPulse 2.4s ease-in-out infinite;
+        }
+
+        .status-lamp.active {
+            background-color: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.55), 0 0 0 3px rgba(16, 185, 129, 0.18);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.34rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            max-width: 190px;
+        }
+
+        .status-pill.connected {
+            background-color: #ecfdf5;
+            color: #047857;
+            border-color: rgba(16, 185, 129, 0.32);
+        }
+
+        .status-pill #connLabel, .status-pill #heroConnLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .loader-orbit {
+            position: relative;
+            width: 16px;
+            height: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .loader-orbit::before, .loader-orbit::after { content: ''; position: absolute; border-radius: 50%; }
+        .loader-orbit::before { inset: 0; border: 2px solid rgba(37, 99, 235, 0.24); border-top-color: currentColor; animation: spinSmooth 0.9s var(--ease-smooth) infinite; }
+        .loader-orbit::after { inset: 4px; border: 2px solid transparent; border-bottom-color: currentColor; opacity: 0.65; animation: spinReverse 1.3s linear infinite; }
+
+        .loader-qr-stage { position: relative; width: 52px; height: 52px; margin-bottom: 0.65rem; display: flex; align-items: center; justify-content: center; }
+        .loader-qr-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(37, 99, 235, 0.18); border-top-color: var(--primary); border-right-color: var(--accent); animation: spinSmooth 1.05s var(--ease-smooth) infinite; }
+        .loader-qr-ring-inner { position: absolute; inset: 9px; border-radius: 50%; border: 2.5px dashed rgba(37, 99, 235, 0.4); animation: spinReverse 2.1s linear infinite; }
+        .loader-qr-core { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%); animation: breathCore 1.5s ease-in-out infinite; }
+
+        .typing-dots { display: inline-flex; align-items: center; gap: 3px; margin-left: 3px; }
+        .typing-dots span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: dotWave 1.2s ease-in-out infinite; }
+        .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+        .action-loading-banner {
+            display: none;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.55rem 0.8rem;
+            margin-top: 0.65rem;
+            border-radius: var(--radius-md);
+            background: var(--primary-soft);
+            border: 1px solid var(--border-primary);
+            color: var(--primary-strong);
+            font-size: 0.76rem;
+            font-weight: 700;
+            animation: bannerSlideIn 0.25s var(--ease-smooth);
+        }
+
+        .action-loading-banner.active { display: flex; }
+        .action-loading-banner.danger { background: #fef2f2; border-color: rgba(239, 68, 68, 0.28); color: #b91c1c; }
+
+        .btn {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.35rem;
+            font-size: 0.875rem;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-family: inherit;
+        }
+
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-outline { background-color: var(--bg-card); border-color: var(--border-subtle); color: var(--text-main); box-shadow: var(--shadow-xs); }
+        .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background-color: var(--primary-soft); }
+        .btn-primary { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; box-shadow: var(--shadow-btn); }
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 45%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+            animation: ctaSheen 3.6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .btn-danger-soft { background-color: #fef2f2; color: #dc2626; border-color: rgba(239, 68, 68, 0.24); }
+        .btn-danger-soft:hover:not(:disabled) { background-color: #fee2e2; color: #b91c1c; }
+        .btn-small { padding: 0.36rem 0.68rem; font-size: 0.72rem; border-radius: var(--radius-sm); }
+        .btn-full { width: 100%; }
+        .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.5rem; }
+
+        .hamburger {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            width: 34px; height: 34px;
+            align-items: center; justify-content: center;
+            color: var(--text-main); cursor: pointer;
+        }
+
+        .sidebar-close {
+            display: none;
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            width: 30px; height: 30px;
+            align-items: center; justify-content: center;
+            color: var(--text-muted); cursor: pointer;
+        }
+
+        .sidebar-overlay {
+            position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(4px);
+            opacity: 0; visibility: hidden;
+            transition: var(--transition);
+            z-index: 1001;
+        }
+
+        .sidebar-overlay.active { opacity: 1; visibility: visible; }
+        .sidebar-status-box, .sidebar-actions { display: none; }
+
+        .container { max-width: 1380px; width: 100%; margin: 0 auto; padding: 0 1.25rem; }
+        .console-hero { padding: 0.75rem 0 0.65rem 0; }
+
+        .hero-box {
+            background: linear-gradient(125deg, #ffffff 0%, #f8fafc 55%, rgba(37, 99, 235, 0.08) 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 0.85rem 1.15rem;
+            box-shadow: var(--shadow-card);
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 0.9rem; flex-wrap: wrap;
+        }
+
+        .badge-pill {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            padding: 0.18rem 0.6rem;
+            background: var(--primary-soft); color: var(--primary);
+            border-radius: 999px; font-size: 0.66rem; font-weight: 800;
+            margin-bottom: 0.25rem; border: 1px solid rgba(37, 99, 235, 0.2);
+        }
+
+        .hero-box h1 { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.1rem; }
+        .hero-box h1 span { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-box p { font-size: 0.76rem; color: var(--text-muted); }
+
+        .console-main { flex: 1; padding: 0 0 0.85rem 0; display: flex; flex-direction: column; }
+        .console-grid { display: grid; grid-template-columns: minmax(0, 1.78fr) minmax(300px, 0.9fr); gap: 1rem; align-items: stretch; flex: 1; }
+        .console-side { display: flex; flex-direction: column; }
+
+        .panel { display: none; height: 100%; }
+        .panel.active { display: block; animation: panelEnter 0.28s var(--ease-smooth); }
+
+        .link-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.95rem; align-items: stretch; height: 100%; }
+        .link-grid .card { margin-bottom: 0; display: flex; flex-direction: column; }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.15rem;
+            margin-bottom: 0.95rem;
+            box-shadow: var(--shadow-card);
+        }
+
+        .section-divider { border: none; border-top: 1px solid var(--border-subtle); margin: 0.8rem 0; }
+
+        .connected-banner {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 0.85rem; flex-wrap: wrap;
+            padding: 0.8rem 1rem; border-radius: var(--radius-md);
+            background: #ecfdf5; border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #065f46; margin-top: 0.4rem;
+        }
+
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.22rem; flex-wrap: wrap; }
+        .card h3 { font-size: 0.9rem; font-weight: 800; display: flex; align-items: center; gap: 0.48rem; }
+        .card h3 i { width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary); font-size: 0.78rem; }
+
+        .tag-pill { font-size: 0.66rem; font-weight: 800; color: var(--primary); background-color: var(--primary-soft); padding: 0.18rem 0.58rem; border-radius: 999px; border: 1px solid rgba(37, 99, 235, 0.2); }
+        .hint { font-size: 0.74rem; color: var(--text-muted); margin-bottom: 0.5rem; line-height: 1.45; }
+
+        code { background-color: var(--primary-soft); color: var(--primary-strong); padding: 0.1rem 0.38rem; border-radius: 6px; font-size: 0.7rem; font-weight: 600; }
+
+        label { display: block; font-size: 0.73rem; font-weight: 700; color: var(--text-main); margin-top: 0.5rem; margin-bottom: 0.22rem; }
+
+        input, textarea, select {
+            width: 100%; padding: 0.52rem 0.75rem;
+            border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+            background-color: var(--bg-body); color: var(--text-main);
+            font-family: inherit; font-size: 0.8rem; transition: var(--transition);
+        }
+
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); background-color: #ffffff; box-shadow: 0 0 0 3px var(--primary-glow); }
+        textarea { min-height: 68px; resize: vertical; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+
+        .blast-table-wrap { margin-top: 0.65rem; max-height: 210px; overflow: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background-color: #ffffff; }
+        .blast-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+        .blast-table th, .blast-table td { padding: 0.42rem 0.55rem; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+        .blast-table th { position: sticky; top: 0; background-color: var(--bg-surface-2); font-weight: 800; }
+        .blast-table input { padding: 0.34rem 0.5rem; font-size: 0.74rem; margin-top: 0; }
+
+        .blast-preview-box { margin-top: 0.5rem; padding: 0.55rem 0.7rem; border-radius: var(--radius-sm); background-color: var(--bg-body); border: 1px dashed var(--border-medium); font-size: 0.72rem; white-space: pre-wrap; }
+
+        .qr-area {
+            flex: 1; min-height: 190px;
+            border: 1.5px dashed rgba(37, 99, 235, 0.3);
+            border-radius: var(--radius-md);
+            background: radial-gradient(circle at center, var(--primary-soft) 0%, var(--bg-body) 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 0.8rem; margin: 0.35rem 0 0.65rem 0; text-align: center;
+        }
+
+        #qrCanvas { border-radius: 12px; background: #ffffff; padding: 8px; border: 1px solid var(--border-subtle); }
+
+        .pairing-wrap { margin-top: 0.65rem; display: none; }
+        .pairing-code {
+            padding: 0.65rem 0.85rem; border-radius: var(--radius-md);
+            background: var(--primary-soft); border: 1.5px solid var(--primary);
+            font-size: 1.12rem; font-weight: 800; letter-spacing: 4px;
+            text-align: center; color: var(--primary-strong); cursor: pointer;
+        }
+
+        .pairing-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.72rem; color: var(--text-muted); }
+        .pairing-steps { margin-top: auto; padding-top: 0.65rem; font-size: 0.7rem; color: var(--text-muted); border-top: 1px dashed var(--border-subtle); }
+
+        .rule-item { display: flex; justify-content: space-between; align-items: center; gap: 0.55rem; padding: 0.5rem 0.75rem; margin-top: 0.45rem; border-radius: var(--radius-sm); background-color: var(--bg-body); border: 1px solid var(--border-subtle); font-size: 0.76rem; }
+
+        .api-meta-box { margin-top: 0.8rem; background-color: var(--bg-body); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.7rem 0.85rem; font-size: 0.72rem; color: var(--text-muted); }
+        .api-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+        .api-meta-row + .api-meta-row { margin-top: 0.4rem; }
+
+        .code-snippet { margin-top: 0.45rem; background-color: var(--bg-code); border: 1px solid #1e293b; border-radius: var(--radius-sm); padding: 0.65rem 0.75rem; font-size: 0.69rem; line-height: 1.48; color: #93c5fd; white-space: pre-wrap; overflow-x: auto; }
+
+        .log-card { margin-bottom: 0; height: 100%; display: flex; flex-direction: column; }
+        .log-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+
+        #logBox {
+            flex: 1; background-color: var(--bg-code); border: 1px solid #1e293b;
+            border-radius: var(--radius-md); padding: 0.7rem 0.8rem;
+            font-size: 0.7rem; line-height: 1.48; color: #e2e8f0;
+            white-space: pre-wrap; min-height: 220px; max-height: calc(100dvh - 195px); overflow-y: auto;
+        }
+
+        footer.console-footer {
+            background-color: #0b1329;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+            padding: 0.55rem 1.25rem;
+            font-size: 0.7rem;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 0.75rem; flex-wrap: wrap;
+        }
+
+        .footer-links { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; font-weight: 600; }
+        .footer-links a:hover { color: #ffffff; }
+
+        @media (max-width: 1080px) {
+            .console-grid { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+            #logBox { min-height: 130px; max-height: 175px; }
+        }
+
+        @media (max-width: 820px) {
+            .console-sidebar { transform: translateX(-100%); }
+            .console-sidebar.active { transform: translateX(0); box-shadow: var(--shadow-float); }
+            .console-main-wrap { margin-left: 0; }
+            .hamburger, .sidebar-close { display: inline-flex; }
+            .nav-actions { display: none; }
+            .sidebar-status-box { display: flex; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.55rem 0.7rem; align-items: center; justify-content: space-between; font-size: 0.74rem; font-weight: 700; }
+            .sidebar-actions { display: flex; flex-direction: column; gap: 0.4rem; margin-top: auto; padding-top: 0.6rem; }
+            .link-grid { grid-template-columns: minmax(0, 1fr); }
+            .container, header.console-topbar { padding-left: 0.85rem; padding-right: 0.85rem; }
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="consoleShell" class="console-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <aside class="console-sidebar" id="mobileSidebar">
+            <div class="sidebar-brand">
+                <a href="./index.html" class="logo">
+                    <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs Logo" class="logo-img" onerror="this.style.display='none'">
+                    <span class="logo-stack">
+                        <span class="logo-text">Sitenexs</span>
+                        <span class="logo-subtext">WhatsApp Gateway</span>
+                    </span>
+                </a>
+                <button class="sidebar-close" id="sidebarClose" aria-label="Tutup">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-body">
+                <div id="drawerProfileCard" class="sidebar-profile-card">
+                    <img id="drawerAvatarImg" class="user-avatar" alt="Foto Profil" style="display:none;" referrerpolicy="no-referrer">
+                    <span id="drawerAvatarFallback" class="user-avatar-fallback"><i class="fas fa-user"></i></span>
+                    <div class="sidebar-profile-meta">
+                        <div id="drawerProfileName" class="sidebar-profile-name">Pengguna</div>
+                        <div id="drawerProfileSub" class="sidebar-profile-sub">Akun aktif</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-status-box">
+                    <span style="display:inline-flex;align-items:center;gap:0.45rem;min-width:0;">
+                        <span id="drawerLamp" class="status-lamp"></span>
+                        <span id="drawerConnLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Belum terhubung</span>
+                    </span>
+                </div>
+
+                <div>
+                    <div class="sidebar-group-title">Navigasi Konsol</div>
+                    <ul class="sidebar-menu">
+                        <li><button type="button" class="tab-btn sidebar-link active" data-tab="tautkan"><i class="fas fa-qrcode"></i> <span>1. Tautkan WA</span></button></li>
+                        <li><button type="button" class="tab-btn sidebar-link" data-tab="otp"><i class="fas fa-shield-halved"></i> <span>2. OTP API</span></button></li>
+                        <li><button type="button" class="tab-btn sidebar-link" data-tab="autoreply"><i class="fas fa-robot"></i> <span>3. Auto-Reply</span></button></li>
+                        <li><button type="button" class="tab-btn sidebar-link" data-tab="blast"><i class="fas fa-bullhorn"></i> <span>4. Blast & Jadwal</span></button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <div class="sidebar-group-title">Tautan Cepat</div>
+                    <ul class="sidebar-menu">
+                        <li><a href="./index.html" class="sidebar-link"><i class="fas fa-home"></i> <span>Landing Page</span></a></li>
+                        <li><a href="mailto:admin@sitenexs.com" class="sidebar-link"><i class="fas fa-envelope"></i> <span>Bantuan</span></a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-actions">
+                    <button id="mobileLogoutBtn" type="button" class="btn btn-danger-soft btn-full"><i class="fas fa-power-off"></i> <span>Logout Sesi WA</span></button>
+                    <button id="mobileSignOutUserBtn" type="button" class="btn btn-outline btn-full"><i class="fas fa-arrow-right-from-bracket"></i> <span>Keluar Akun</span></button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div>API: <code>api.sitenexs.com</code></div>
+                <div class="sidebar-footer-links">
+                    <a href="./index.html">Landing</a>
+                    <a href="mailto:admin@sitenexs.com">admin@sitenexs.com</a>
+                </div>
+            </div>
+        </aside>
+
+        <div class="console-main-wrap">
+            <header class="console-topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" id="hamburgerBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+                    <div class="topbar-page-info">
+                        <div class="topbar-title" id="topbarPageTitle">1. Tautkan WA</div>
+                        <div class="topbar-sub">WhatsApp Gateway & Automation User Console</div>
+                    </div>
+                </div>
+
+                <div class="nav-actions">
+                    <div id="userAccountBadge" class="user-chip" title="">
+                        <img id="topbarAvatarImg" class="user-avatar" alt="Foto Profil" style="display:none;" referrerpolicy="no-referrer">
+                        <span id="topbarAvatarFallback" class="user-avatar-fallback"><i class="fas fa-user"></i></span>
+                        <span id="userAccountLabel">Akun</span>
+                    </div>
+                    <div id="connBadge" class="status-pill">
+                        <span id="statusLamp" class="status-lamp"></span>
+                        <span id="connLabel">Belum terhubung</span>
+                    </div>
+                    <button id="logoutBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-power-off"></i> <span>Logout WA</span></button>
+                    <button id="signOutUserBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-arrow-right-from-bracket"></i> <span>Keluar</span></button>
+                </div>
+            </header>
+
+            <section class="console-hero">
+                <div class="container">
+                    <div class="hero-box">
+                        <div>
+                            <div class="badge-pill"><i class="fas fa-server"></i> Sitenexs Gateway User</div>
+                            <h1>WhatsApp <span>Gateway Console</span></h1>
+                            <p>Tautkan perangkat, kelola OTP, auto-reply AI, blast berjeda, dan pesan terjadwal.</p>
+                        </div>
+                        <div class="status-pill" id="heroConnBadge">
+                            <span id="heroLamp" class="status-lamp"></span>
+                            <span id="heroConnLabel">Belum terhubung</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <main class="console-main">
+                <div class="container console-grid">
+                    <section>
+                        <div id="panel-tautkan" class="panel active">
+                            <div id="connectedStatusCard" class="card" style="display: none;">
+                                <div class="card-head">
+                                    <h3><i class="fas fa-circle-check" style="color:#10b981;background:#ecfdf5;"></i> Status WhatsApp</h3>
+                                    <span class="tag-pill" style="background:#ecfdf5;color:#047857;border-color:rgba(16,185,129,0.3);">Terhubung</span>
+                                </div>
+                                <div id="connectedBanner" class="connected-banner">
+                                    <div>
+                                        <div style="font-weight: 800; font-size: 0.88rem;"><i class="fas fa-circle-check"></i> Sesi Aktif</div>
+                                        <div id="connectedDetailText" style="font-size: 0.76rem; opacity: 0.92; margin-top: 0.15rem;">Sesi WhatsApp aktif.</div>
+                                    </div>
+                                    <button id="connectedLogoutBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-power-off"></i> <span>Logout</span></button>
+                                </div>
+                                <div id="logoutLoadingBanner" class="action-loading-banner danger">
+                                    <span class="loader-orbit"></span>
+                                    <span>Memutuskan sesi<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                                </div>
+                            </div>
+
+                            <div id="linkMethodsGrid" class="link-grid">
+                                <div id="qrCard" class="card">
+                                    <div class="card-head">
+                                        <h3><i class="fas fa-qrcode"></i> Kode QR</h3>
+                                        <span class="tag-pill">Otomatis</span>
+                                    </div>
+                                    <p class="hint">QR diperbarui otomatis.</p>
+                                    <div class="qr-area">
+                                        <div id="qrLoaderStage" class="loader-qr-stage">
+                                            <div class="loader-qr-ring"></div>
+                                            <div class="loader-qr-ring-inner"></div>
+                                            <div class="loader-qr-core"></div>
+                                        </div>
+                                        <canvas id="qrCanvas" style="display: none;"></canvas>
+                                        <span id="qrText" class="hint" style="margin:0;">Menyiapkan QR...</span>
+                                    </div>
+                                    <div class="btn-row" style="margin-top: 0;">
+                                        <button id="autoPollBtn" type="button" class="btn btn-outline" style="flex:1;"><i class="fas fa-sync-alt"></i> <span>Auto-Sinkron: ON</span></button>
+                                        <button id="refreshQrBtn" type="button" class="btn btn-outline btn-small" title="Muat Ulang QR"><i class="fas fa-rotate-right"></i></button>
+                                    </div>
+                                </div>
+
+                                <div id="pairingCard" class="card">
+                                    <div class="card-head">
+                                        <h3><i class="fas fa-mobile-screen-button"></i> Pairing Code</h3>
+                                        <span class="tag-pill">Nomor HP</span>
+                                    </div>
+                                    <p class="hint">Format <code>08xx xxxx xxxx</code>.</p>
+
+                                    <label for="pairPhone">Nomor HP</label>
+                                    <input id="pairPhone" type="tel" inputmode="tel" pattern="[0-9\s]*" placeholder="0812 3456 7890" />
+
+                                    <button id="pairBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.7rem;"><i class="fas fa-link"></i> <span>Minta Pairing Code</span></button>
+
+                                    <div id="pairingLoading" class="action-loading-banner">
+                                        <span class="loader-orbit"></span>
+                                        <span>Menunggu kode pairing<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                                    </div>
+
+                                    <div id="pairingWrap" class="pairing-wrap">
+                                        <div id="pairingBox" class="pairing-code" title="Salin kode"></div>
+                                        <div class="pairing-actions">
+                                            <span id="copyHint">Klik kode untuk menyalin.</span>
+                                            <button id="copyPairBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-copy"></i> <span>Salin</span></button>
+                                        </div>
+                                    </div>
+
+                                    <div class="pairing-steps">WA &rarr; <em>Perangkat tertaut</em> &rarr; <em>Tautkan dengan nomor telepon</em> &rarr; masukkan kode.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="panel-otp" class="card panel">
+                            <div class="card-head">
+                                <h3><i class="fas fa-shield-halved"></i> OTP API</h3>
+                                <span class="tag-pill">Web & API</span>
+                            </div>
+                            <p class="hint">Kosongkan kode kustom untuk generate otomatis.</p>
+
+                            <div class="grid-2">
+                                <div><label for="otpPhone">Nomor HP</label><input id="otpPhone" type="tel" inputmode="tel" pattern="[0-9\s]*" placeholder="0812 3456 7890" /></div>
+                                <div><label for="otpCustomCode">Kode OTP (Opsional)</label><input id="otpCustomCode" type="text" inputmode="numeric" placeholder="839201" /></div>
+                            </div>
+
+                            <div class="grid-2">
+                                <div>
+                                    <label for="otpLength">Panjang Digit</label>
+                                    <select id="otpLength">
+                                        <option value="4">4 Digit</option>
+                                        <option value="6" selected>6 Digit</option>
+                                        <option value="8">8 Digit</option>
+                                    </select>
+                                </div>
+                                <div><label for="otpExpiry">Berlaku (Menit)</label><input id="otpExpiry" type="number" inputmode="numeric" value="5" min="1" max="60" /></div>
+                            </div>
+
+                            <button id="sendOtpBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.7rem;"><i class="fas fa-paper-plane"></i> <span>Kirim OTP</span></button>
+
+                            <div id="otpLoadingBanner" class="action-loading-banner">
+                                <span class="loader-orbit"></span>
+                                <span id="otpLoadingText">Memproses OTP<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                            </div>
+
+                            <hr class="section-divider">
+
+                            <div class="grid-2" style="align-items: end;">
+                                <div><label for="otpCode" style="margin-top: 0;">Verifikasi Kode</label><input id="otpCode" type="text" inputmode="numeric" placeholder="Masukkan kode OTP" /></div>
+                                <div><button id="verifyOtpBtn" type="button" class="btn btn-outline btn-full"><i class="fas fa-check-double"></i> <span>Verifikasi</span></button></div>
+                            </div>
+
+                            <div class="api-meta-box">
+                                <div class="api-meta-row">
+                                    <span><strong>Kirim:</strong> <code>https://api.sitenexs.com/otp/send</code></span>
+                                    <span><strong>Verifikasi:</strong> <code>https://api.sitenexs.com/otp/verify</code></span>
+                                </div>
+                                <div class="api-meta-row">
+                                    <span id="copyCurlStatus">cURL:</span>
+                                    <button id="copyOtpCurlBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-copy"></i> Salin cURL</button>
+                                </div>
+                                <div id="otpCurlBox" class="code-snippet"></div>
+                            </div>
+
+                            <div class="api-meta-box" id="corsDomainBox">
+                                <div class="api-meta-row">
+                                    <strong>Domain / Origin Diizinkan (CORS)</strong>
+                                    <span class="tag-pill" id="corsCountBadge">0 Domain</span>
+                                </div>
+                                <p class="hint" style="margin-top:0.25rem;">Daftarkan domain website yang akan memanggil API dari browser (contoh: <code>https://account.sitenexs.com</code>).</p>
+                                <div class="grid-2" style="align-items: end; margin-top: 0.35rem;">
+                                    <div><label for="corsOriginInput" style="margin-top:0;">Domain / Origin</label><input id="corsOriginInput" type="text" placeholder="https://account.sitenexs.com" /></div>
+                                    <div><button id="addCorsOriginBtn" type="button" class="btn btn-primary btn-full"><i class="fas fa-plus"></i> <span>Daftarkan Domain</span></button></div>
+                                </div>
+                                <div id="corsOriginList" style="margin-top:0.45rem;"></div>
+                            </div>
+                        </div>
+
+                        <div id="panel-autoreply" class="card panel">
+                            <div class="card-head">
+                                <h3><i class="fas fa-robot"></i> Auto-Reply AI</h3>
+                                <span class="tag-pill" id="aiKeyBadge">AI Key</span>
+                            </div>
+                            <p class="hint">Konfigurasi tersimpan di <code>localStorage</code> per akun.</p>
+
+                            <label for="aiBaseUrlInput">Endpoint API</label>
+                            <input id="aiBaseUrlInput" type="text" list="aiBaseUrlSuggestions" placeholder="https://api.openai.com/v1/chat/completions" />
+                            <datalist id="aiBaseUrlSuggestions"></datalist>
+
+                            <div class="btn-row">
+                                <button id="saveBaseUrlBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-plus"></i> Simpan</button>
+                                <button id="deleteBaseUrlBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-trash"></i> Hapus</button>
+                            </div>
+
+                            <hr class="section-divider">
+
+                            <div class="grid-2">
+                                <div>
+                                    <label for="aiApiKeyInput" style="margin-top:0;">API Key</label>
+                                    <input id="aiApiKeyInput" type="password" list="savedApiKeysDatalist" placeholder="Masukkan API key" autocomplete="off" />
+                                    <datalist id="savedApiKeysDatalist"></datalist>
+                                </div>
+                                <div><label for="aiApiKeyLabel" style="margin-top:0;">Label (Opsional)</label><input id="aiApiKeyLabel" type="text" placeholder="Key Utama" /></div>
+                            </div>
+
+                            <div class="btn-row">
+                                <button id="toggleApiKeyVisBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-eye"></i> Lihat Key</button>
+                                <button id="saveApiKeyBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-bookmark"></i> Simpan Key</button>
+                                <button id="deleteApiKeyBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-trash"></i> Hapus Key</button>
+                            </div>
+
+                            <hr class="section-divider">
+
+                            <div class="grid-2">
+                                <div>
+                                    <label for="aiAutoReplyToggle" style="margin-top:0;">Mode Auto-Reply</label>
+                                    <select id="aiAutoReplyToggle">
+                                        <option value="true" selected>AI Aktif</option>
+                                        <option value="false">Keyword Saja</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="aiModelInput" style="margin-top:0;">Model</label>
+                                    <input id="aiModelInput" type="text" list="aiModelSuggestions" placeholder="Nama model" />
+                                    <datalist id="aiModelSuggestions"></datalist>
+                                </div>
+                            </div>
+
+                            <div class="btn-row">
+                                <button id="saveModelBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-plus"></i> Simpan Model</button>
+                                <button id="deleteModelBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-trash"></i> Hapus Model</button>
+                            </div>
+
+                            <label for="aiSystemPrompt">Instruksi AI</label>
+                            <textarea id="aiSystemPrompt" placeholder="Peran AI saat membalas pesan..."></textarea>
+
+                            <div class="grid-2">
+                                <div><label for="replyKeyword">Keyword (Opsional)</label><input id="replyKeyword" type="text" placeholder="info, harga" /></div>
+                                <div><label for="replyText">Balasan (Opsional)</label><input id="replyText" type="text" placeholder="Teks balasan..." /></div>
+                            </div>
+
+                            <button id="saveReplyBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.7rem;"><i class="fas fa-floppy-disk"></i> <span>Simpan Konfigurasi</span></button>
+
+                            <div id="aiLoadingBanner" class="action-loading-banner">
+                                <span class="loader-orbit"></span>
+                                <span>Menyimpan konfigurasi<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                            </div>
+
+                            <div id="replyList"></div>
+                        </div>
+
+                        <div id="panel-blast" class="panel">
+                            <div class="link-grid">
+                                <div class="card">
+                                    <div class="card-head">
+                                        <h3><i class="fas fa-bullhorn"></i> Blast Berjeda</h3>
+                                        <span class="tag-pill" id="blastCountBadge">0 Penerima</span>
+                                    </div>
+                                    <p class="hint">Gunakan variabel <code>{nama}</code> (opsional) dan <code>{nomor_hp}</code> di pesan.</p>
+
+                                    <label for="blastPasteInput">Tempel Nama &amp; Nomor (1 baris = 1 penerima)</label>
+                                    <textarea id="blastPasteInput" placeholder="Budi Santoso, 0812 3456 7890&#10;Siti | 0856-7890-1234&#10;0813 9988 7766"></textarea>
+                                    <div class="btn-row">
+                                        <button id="parseBlastPasteBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-table-list"></i> Isi ke Tabel</button>
+                                        <button id="addBlastRowBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-plus"></i> Baris Kosong</button>
+                                        <button id="clearBlastRowsBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-trash"></i> Kosongkan Tabel</button>
+                                    </div>
+
+                                    <div class="blast-table-wrap">
+                                        <table class="blast-table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 34%;">Nama (Opsional)</th>
+                                                    <th style="width: 40%;">Nomor HP</th>
+                                                    <th style="width: 26%;">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="blastRecipientsBody"></tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="grid-2">
+                                        <div><label for="delayMin">Jeda Min (detik)</label><input id="delayMin" type="number" inputmode="numeric" value="3" min="1" max="120" /></div>
+                                        <div><label for="delayMax">Jeda Maks (detik)</label><input id="delayMax" type="number" inputmode="numeric" value="7" min="1" max="120" /></div>
+                                    </div>
+
+                                    <label for="blastMessage">Pesan</label>
+                                    <textarea id="blastMessage" placeholder="Halo {nama}, konfirmasi ke {nomor_hp}..."></textarea>
+
+                                    <div class="blast-preview-box">
+                                        <strong>Pratinjau Pesan (Baris 1):</strong>
+                                        <div id="blastMessagePreview" style="margin-top: 0.2rem; color: var(--primary-strong); font-weight: 600;">-</div>
+                                    </div>
+
+                                    <button id="sendBlastBtn" type="button" class="btn btn-primary btn-full" style="margin-top: auto;"><i class="fas fa-paper-plane"></i> <span>Kirim Blast</span></button>
+
+                                    <div id="blastLoadingBanner" class="action-loading-banner">
+                                        <span class="loader-orbit"></span>
+                                        <span>Mengirim blast<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-head">
+                                        <h3><i class="fas fa-clock"></i> Pesan Terjadwal</h3>
+                                        <span class="tag-pill">Scheduler</span>
+                                    </div>
+                                    <p class="hint">Jam <code>HH:MM</code> atau interval menit.</p>
+
+                                    <label for="schedPhone">Nomor Tujuan</label>
+                                    <input id="schedPhone" type="tel" inputmode="tel" pattern="[0-9\s]*" placeholder="0812 3456 7890" />
+
+                                    <div class="grid-2">
+                                        <div>
+                                            <label for="schedMode">Mode</label>
+                                            <select id="schedMode">
+                                                <option value="once">Sekali (HH:MM)</option>
+                                                <option value="interval">Interval (Menit)</option>
+                                            </select>
+                                        </div>
+                                        <div><label for="schedValue">Jadwal</label><input id="schedValue" type="text" placeholder="08:00 atau 60" /></div>
+                                    </div>
+
+                                    <label for="schedMessage">Pesan</label>
+                                    <textarea id="schedMessage" placeholder="Pesan otomatis..."></textarea>
+
+                                    <button id="createSchedBtn" type="button" class="btn btn-outline btn-full" style="margin-top: auto;"><i class="fas fa-calendar-check"></i> <span>Simpan Jadwal</span></button>
+
+                                    <div id="schedLoadingBanner" class="action-loading-banner">
+                                        <span class="loader-orbit"></span>
+                                        <span>Menyimpan jadwal<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <aside class="console-side">
+                        <div class="card log-card">
+                            <div class="log-head">
+                                <h3><i class="fas fa-terminal"></i> Log Aktivitas</h3>
+                                <button id="clearLogBtn" type="button" class="btn btn-outline btn-small">Bersihkan</button>
+                            </div>
+                            <div id="logBox">Siap.</div>
+                        </div>
+                    </aside>
+                </div>
+            </main>
+
+            <footer class="console-footer">
+                <div class="footer-links">
+                    <a href="./index.html">Landing Page</a>
+                    <a href="mailto:admin@sitenexs.com">admin@sitenexs.com</a>
+                </div>
+                <p>&copy; 2026 Sitenexs.</p>
+            </footer>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signOut,
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+        const BASE_URL = 'https://api.sitenexs.com';
+        const STORAGE_KEY_PREFIX = 'sitenexs_wa_console_custom_ai_v1';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDuN4zlRaSnmcUSuXE_E84IE7d3Mz8E-N4",
+            authDomain: "sitenexs-62919.firebaseapp.com",
+            databaseURL: "https://sitenexs-62919-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "sitenexs-62919",
+            storageBucket: "sitenexs-62919.firebasestorage.app",
+            messagingSenderId: "1060348110644",
+            appId: "1:1060348110644:web:e45af14d5f26a9cf8e6761",
+            measurementId: "G-C7YL0Q7YRQ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        if (window.location.protocol !== 'file:') getAnalytics(app);
+        const auth = getAuth(app);
+
+        const consoleShell = document.getElementById('consoleShell');
+        const userAccountBadge = document.getElementById('userAccountBadge');
+        const userAccountLabel = document.getElementById('userAccountLabel');
+        const topbarAvatarImg = document.getElementById('topbarAvatarImg');
+        const topbarAvatarFallback = document.getElementById('topbarAvatarFallback');
+        const drawerAvatarImg = document.getElementById('drawerAvatarImg');
+        const drawerAvatarFallback = document.getElementById('drawerAvatarFallback');
+        const drawerProfileName = document.getElementById('drawerProfileName');
+        const drawerProfileSub = document.getElementById('drawerProfileSub');
+        const signOutUserBtn = document.getElementById('signOutUserBtn');
+        const mobileSignOutUserBtn = document.getElementById('mobileSignOutUserBtn');
+
+        const statusLamp = document.getElementById('statusLamp');
+        const heroLamp = document.getElementById('heroLamp');
+        const drawerLamp = document.getElementById('drawerLamp');
+        const connBadge = document.getElementById('connBadge');
+        const heroConnBadge = document.getElementById('heroConnBadge');
+        const connLabel = document.getElementById('connLabel');
+        const heroConnLabel = document.getElementById('heroConnLabel');
+        const drawerConnLabel = document.getElementById('drawerConnLabel');
+        const topbarPageTitle = document.getElementById('topbarPageTitle');
+        const connectedStatusCard = document.getElementById('connectedStatusCard');
+        const connectedDetailText = document.getElementById('connectedDetailText');
+        const linkMethodsGrid = document.getElementById('linkMethodsGrid');
+        const qrCanvas = document.getElementById('qrCanvas');
+        const qrLoaderStage = document.getElementById('qrLoaderStage');
+        const qrText = document.getElementById('qrText');
+        const refreshQrBtn = document.getElementById('refreshQrBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const connectedLogoutBtn = document.getElementById('connectedLogoutBtn');
+        const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
+        const logoutLoadingBanner = document.getElementById('logoutLoadingBanner');
+        const pairBtn = document.getElementById('pairBtn');
+        const pairingLoading = document.getElementById('pairingLoading');
+        const pairingWrap = document.getElementById('pairingWrap');
+        const pairingBox = document.getElementById('pairingBox');
+        const copyHint = document.getElementById('copyHint');
+        const sendOtpBtn = document.getElementById('sendOtpBtn');
+        const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+        const otpLoadingBanner = document.getElementById('otpLoadingBanner');
+        const otpLoadingText = document.getElementById('otpLoadingText');
+        const saveReplyBtn = document.getElementById('saveReplyBtn');
+        const aiLoadingBanner = document.getElementById('aiLoadingBanner');
+        const sendBlastBtn = document.getElementById('sendBlastBtn');
+        const blastLoadingBanner = document.getElementById('blastLoadingBanner');
+        const createSchedBtn = document.getElementById('createSchedBtn');
+        const schedLoadingBanner = document.getElementById('schedLoadingBanner');
+        const replyList = document.getElementById('replyList');
+        const otpCurlBox = document.getElementById('otpCurlBox');
+        const copyCurlStatus = document.getElementById('copyCurlStatus');
+        const aiKeyBadge = document.getElementById('aiKeyBadge');
+        const logBox = document.getElementById('logBox');
+
+        const corsOriginInputEl = document.getElementById('corsOriginInput');
+        const addCorsOriginBtn = document.getElementById('addCorsOriginBtn');
+        const corsOriginListEl = document.getElementById('corsOriginList');
+        const corsCountBadge = document.getElementById('corsCountBadge');
+
+        const pairPhoneEl = document.getElementById('pairPhone');
+        const otpPhoneEl = document.getElementById('otpPhone');
+        const otpCustomCodeEl = document.getElementById('otpCustomCode');
+        const otpLengthEl = document.getElementById('otpLength');
+        const otpExpiryEl = document.getElementById('otpExpiry');
+        const otpCodeEl = document.getElementById('otpCode');
+
+        const aiBaseUrlInputEl = document.getElementById('aiBaseUrlInput');
+        const aiBaseUrlSuggestions = document.getElementById('aiBaseUrlSuggestions');
+        const saveBaseUrlBtn = document.getElementById('saveBaseUrlBtn');
+        const deleteBaseUrlBtn = document.getElementById('deleteBaseUrlBtn');
+
+        const savedApiKeysDatalist = document.getElementById('savedApiKeysDatalist');
+        const aiApiKeyLabelEl = document.getElementById('aiApiKeyLabel');
+        const aiApiKeyInputEl = document.getElementById('aiApiKeyInput');
+        const toggleApiKeyVisBtn = document.getElementById('toggleApiKeyVisBtn');
+        const saveApiKeyBtnEl = document.getElementById('saveApiKeyBtn');
+        const deleteApiKeyBtnEl = document.getElementById('deleteApiKeyBtn');
+
+        const aiToggleEl = document.getElementById('aiAutoReplyToggle');
+        const aiModelInputEl = document.getElementById('aiModelInput');
+        const aiModelSuggestions = document.getElementById('aiModelSuggestions');
+        const saveModelBtn = document.getElementById('saveModelBtn');
+        const deleteModelBtn = document.getElementById('deleteModelBtn');
+        const aiPromptEl = document.getElementById('aiSystemPrompt');
+
+        const blastPasteInputEl = document.getElementById('blastPasteInput');
+        const parseBlastPasteBtn = document.getElementById('parseBlastPasteBtn');
+        const addBlastRowBtn = document.getElementById('addBlastRowBtn');
+        const clearBlastRowsBtn = document.getElementById('clearBlastRowsBtn');
+        const blastRecipientsBody = document.getElementById('blastRecipientsBody');
+        const blastCountBadge = document.getElementById('blastCountBadge');
+        const blastMessagePreview = document.getElementById('blastMessagePreview');
+
+        const delayMinEl = document.getElementById('delayMin');
+        const delayMaxEl = document.getElementById('delayMax');
+        const blastMessageEl = document.getElementById('blastMessage');
+        const schedPhoneEl = document.getElementById('schedPhone');
+        const schedModeEl = document.getElementById('schedMode');
+        const schedValueEl = document.getElementById('schedValue');
+        const schedMessageEl = document.getElementById('schedMessage');
+
+        let currentUserId = '';
+        let pollTimer = null;
+        let fastQrTimer = null;
+        let isFetchingQr = false;
+        let isRequestingPairing = false;
+        let isLoggingOut = false;
+        let isSyncingStatus = false;
+        let rules = [];
+        let savedApiKeys = [];
+        let selectedApiKeyId = '';
+        let customModels = [];
+        let customBaseUrls = [];
+        let allowedDomainList = [];
+        let blastRecipients = [];
+        let lastRenderedQr = '';
+        let lastRenderedCode = '';
+        let lastConnectedState = null;
+
+        let aiEnabled = true;
+        let aiBaseUrl = '';
+        let aiModel = '';
+        let systemPrompt = 'Asisten WA Sitenexs. Jawab singkat, jelas, ramah, bahasa Indonesia.';
+        aiPromptEl.value = systemPrompt;
+
+        const tabTitles = {
+            tautkan: '1. Tautkan WA',
+            otp: '2. OTP API',
+            autoreply: '3. Auto-Reply',
+            blast: '4. Blast & Jadwal',
+        };
+
+        function normalizeFrontendOrigin(raw) {
+            const val = String(raw || '').trim();
+            if (!val) return '';
+            if (val === '*') return '*';
+            try {
+                const parsed = new URL(val.includes('://') ? val : `https://${val}`);
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+                return `${parsed.protocol}//${parsed.host}`.toLowerCase();
+            } catch {
+                return '';
+            }
+        }
+
+        function renderCorsOriginList() {
+            if (!corsOriginListEl || !corsCountBadge) return;
+            corsCountBadge.textContent = `${allowedDomainList.length} Domain`;
+            corsOriginListEl.innerHTML = '';
+
+            allowedDomainList.forEach((origin) => {
+                const row = document.createElement('div');
+                row.className = 'rule-item';
+
+                const codeEl = document.createElement('code');
+                codeEl.textContent = origin;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-danger-soft btn-small';
+                delBtn.dataset.removeOrigin = origin;
+                delBtn.textContent = 'Hapus';
+
+                row.append(codeEl, delBtn);
+                corsOriginListEl.appendChild(row);
+            });
+        }
+
+        async function loadCorsOrigins() {
+            try {
+                const data = await callApi('/cors/origins', 'GET');
+                if (Array.isArray(data.dynamicOrigins)) {
+                    allowedDomainList = data.dynamicOrigins;
+                    renderCorsOriginList();
+                    saveToLocalStorage();
+                }
+            } catch (err) {
+                logMsg('Info CORS', err.message);
+            }
+        }
+
+        addCorsOriginBtn?.addEventListener('click', async () => {
+            const normalized = normalizeFrontendOrigin(corsOriginInputEl?.value);
+            if (!normalized) return logMsg('Peringatan', 'Masukkan domain valid, contoh: https://account.sitenexs.com');
+
+            setButtonBusy(addCorsOriginBtn, true, 'Menyimpan...');
+            try {
+                const data = await callApi('/cors/origins', 'POST', { origin: normalized });
+                allowedDomainList = Array.isArray(data.dynamicOrigins)
+                    ? data.dynamicOrigins
+                    : Array.from(new Set([...allowedDomainList, normalized]));
+                corsOriginInputEl.value = '';
+                renderCorsOriginList();
+                saveToLocalStorage();
+                logMsg('Domain Diizinkan', data);
+            } catch (err) {
+                logMsg('Error CORS', err.message);
+            } finally {
+                setButtonBusy(addCorsOriginBtn, false);
+            }
+        });
+
+        corsOriginListEl?.addEventListener('click', async (e) => {
+            const targetOrigin = e.target?.dataset?.removeOrigin;
+            if (!targetOrigin) return;
+
+            try {
+                const data = await callApi(`/cors/origins?origin=${encodeURIComponent(targetOrigin)}`, 'DELETE');
+                allowedDomainList = Array.isArray(data.dynamicOrigins)
+                    ? data.dynamicOrigins
+                    : allowedDomainList.filter((item) => item !== targetOrigin);
+                renderCorsOriginList();
+                saveToLocalStorage();
+                logMsg('Domain Dihapus', data);
+            } catch (err) {
+                logMsg('Error Hapus Domain', err.message);
+            }
+        });
+
+        function applyAvatarToPair(imgEl, fallbackEl, photoUrl, displayName) {
+            if (!imgEl || !fallbackEl) return;
+            const cleanUrl = String(photoUrl || '').trim();
+            if (!cleanUrl) {
+                imgEl.removeAttribute('src');
+                imgEl.style.display = 'none';
+                fallbackEl.style.display = 'inline-flex';
+                return;
+            }
+            imgEl.alt = displayName ? `Foto profil ${displayName}` : 'Foto profil';
+            imgEl.onerror = () => { imgEl.style.display = 'none'; fallbackEl.style.display = 'inline-flex'; };
+            imgEl.onload = () => { fallbackEl.style.display = 'none'; imgEl.style.display = 'block'; };
+            imgEl.src = cleanUrl;
+        }
+
+        function renderUserProfile(user) {
+            if (!user) return;
+            const nameOrEmail = user.displayName || user.email || user.uid;
+            const subInfo = user.email || `UID: ${user.uid}`;
+            userAccountLabel.textContent = nameOrEmail;
+            userAccountBadge.title = `${nameOrEmail} (${subInfo})`;
+            drawerProfileName.textContent = nameOrEmail;
+            drawerProfileSub.textContent = subInfo;
+            applyAvatarToPair(topbarAvatarImg, topbarAvatarFallback, user.photoURL, nameOrEmail);
+            applyAvatarToPair(drawerAvatarImg, drawerAvatarFallback, user.photoURL, nameOrEmail);
+        }
+
+        async function handleSignOutAccount() {
+            stopAutoSync();
+            try { await signOut(auth); } catch {}
+            window.location.replace('./index.html');
+        }
+
+        signOutUserBtn.addEventListener('click', handleSignOutAccount);
+        mobileSignOutUserBtn.addEventListener('click', async () => {
+            await handleSignOutAccount();
+            if (mobileSidebar.classList.contains('active')) toggleSidebar();
+        });
+
+        async function getIdToken() {
+            const user = auth.currentUser;
+            if (!user) throw new Error('Sesi login belum aktif.');
+            return user.getIdToken();
+        }
+
+        function getStorageKey() {
+            return `${STORAGE_KEY_PREFIX}_${currentUserId || 'guest'}`;
+        }
+
+        function setButtonBusy(btn, busy, labelText = '') {
+            if (!btn) return;
+            if (!btn.dataset.defaultHtml) btn.dataset.defaultHtml = btn.innerHTML;
+            btn.disabled = busy;
+            btn.innerHTML = busy ? `<span class="loader-orbit"></span> <span>${labelText || 'Memproses...'}</span>` : btn.dataset.defaultHtml;
+        }
+
+        function maskKey(k) {
+            const clean = String(k || '').trim();
+            if (!clean) return '';
+            if (clean.length <= 8) return '********';
+            return `${clean.slice(0, 6)}...${clean.slice(-4)}`;
+        }
+
+        function getActiveAiApiKey() {
+            return String(aiApiKeyInputEl.value || '').trim();
+        }
+
+        function renderSavedApiKeysSelect() {
+            savedApiKeysDatalist.innerHTML = '';
+            savedApiKeys.forEach((item, idx) => {
+                const opt = document.createElement('option');
+                opt.value = item.key;
+                opt.label = item.label || `Key #${idx + 1}`;
+                savedApiKeysDatalist.appendChild(opt);
+            });
+            updateAiKeyBadge(Boolean(getActiveAiApiKey()));
+        }
+
+        function renderModelSuggestions() {
+            aiModelSuggestions.innerHTML = '';
+            const activeModel = String(aiModelInputEl.value || '').trim();
+            Array.from(new Set([...customModels, activeModel].filter(Boolean))).forEach((m) => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.label = 'Kustom';
+                aiModelSuggestions.appendChild(opt);
+            });
+        }
+
+        function renderBaseUrlSuggestions() {
+            aiBaseUrlSuggestions.innerHTML = '';
+            const activeUrl = String(aiBaseUrlInputEl.value || '').trim();
+            Array.from(new Set([...customBaseUrls, activeUrl].filter(Boolean))).forEach((u) => {
+                const opt = document.createElement('option');
+                opt.value = u;
+                opt.label = 'Endpoint';
+                aiBaseUrlSuggestions.appendChild(opt);
+            });
+        }
+
+        function updateAiKeyBadge(hasKey) {
+            aiKeyBadge.textContent = hasKey ? 'Key Aktif' : 'Key Kosong';
+        }
+
+        function extractLocal8Digits(raw) {
+            let digits = String(raw || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('62')) digits = digits.slice(2);
+            else if (digits.startsWith('0')) digits = digits.slice(1);
+            if (digits && !digits.startsWith('8')) digits = '8' + digits;
+            return digits.slice(0, 15);
+        }
+
+        function format08xx(raw) {
+            const local = extractLocal8Digits(raw);
+            if (!local) return '';
+            const full = `0${local}`;
+            return [full.slice(0, 4), full.slice(4, 8), ...(full.slice(8).match(/.{1,4}/g) || [])].filter(Boolean).join(' ');
+        }
+
+        function toApiPhone(raw) {
+            const local = extractLocal8Digits(raw);
+            return local ? `62${local}` : '';
+        }
+
+        function attachPhoneFormatter(inputEl) {
+            inputEl.addEventListener('input', () => {
+                const formatted = format08xx(inputEl.value);
+                if (inputEl.value !== formatted) inputEl.value = formatted;
+                saveToLocalStorage();
+                updateOtpCurlPreview();
+            });
+            inputEl.addEventListener('blur', () => {
+                inputEl.value = format08xx(inputEl.value);
+                saveToLocalStorage();
+                updateOtpCurlPreview();
+            });
+        }
+
+        function createRecipientItem(name = '', phone = '') {
+            return { id: `rcp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, name: String(name || '').trim(), phoneDisplay: format08xx(phone) };
+        }
+
+        function parsePastedRecipients(rawText) {
+            const parsed = [];
+            for (const rawLine of String(rawText || '').split(/\r?\n/)) {
+                const line = rawLine.trim();
+                if (!line) continue;
+                const phoneMatch = line.match(/(\+?\d[\d\s\-().]{6,}\d)/);
+                if (phoneMatch) {
+                    const phoneDisplay = format08xx(phoneMatch[1]);
+                    if (!phoneDisplay) continue;
+                    const cleanName = (line.slice(0, phoneMatch.index).trim() || line.slice(phoneMatch.index + phoneMatch[1].length).trim())
+                        .replace(/^[,|\-–—:;]+|[,|\-–—:;]+$/g, '').trim();
+                    parsed.push(createRecipientItem(cleanName, phoneDisplay));
+                } else {
+                    parsed.push(createRecipientItem(line, ''));
+                }
+            }
+            return parsed;
+        }
+
+        function renderBlastMessageTemplate(template, recipient) {
+            const nameValue = recipient?.name ? recipient.name : 'Kak';
+            const apiPhone = toApiPhone(recipient?.phoneDisplay || '') || (recipient?.phoneDisplay || '');
+            return String(template || '').replace(/\{nama\}/gi, nameValue).replace(/\{nomor_hp\}/gi, apiPhone);
+        }
+
+        function updateBlastMetaAndPreview() {
+            const validCount = blastRecipients.filter((r) => Boolean(toApiPhone(r.phoneDisplay))).length;
+            if (blastCountBadge) blastCountBadge.textContent = `${validCount} Penerima`;
+            if (blastMessagePreview) {
+                const sample = blastRecipients[0] || createRecipientItem('Budi', '0812 3456 7890');
+                const msg = blastMessageEl.value.trim();
+                blastMessagePreview.textContent = msg ? renderBlastMessageTemplate(msg, sample) : 'Tulis pesan untuk melihat pratinjau...';
+            }
+        }
+
+        function renderBlastTable() {
+            if (!blastRecipientsBody) return;
+            blastRecipientsBody.innerHTML = '';
+            if (!blastRecipients.length) {
+                blastRecipientsBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:0.8rem;">Belum ada data di tabel.</td></tr>';
+                updateBlastMetaAndPreview();
+                return;
+            }
+            blastRecipients.forEach((item) => {
+                const tr = document.createElement('tr');
+                const tdName = document.createElement('td');
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text'; nameInput.placeholder = 'Opsional'; nameInput.value = item.name;
+                nameInput.addEventListener('input', (e) => { item.name = e.target.value; updateBlastMetaAndPreview(); saveToLocalStorage(); });
+                tdName.appendChild(nameInput);
+
+                const tdPhone = document.createElement('td');
+                const phoneInput = document.createElement('input');
+                phoneInput.type = 'tel'; phoneInput.placeholder = '0812 3456 7890'; phoneInput.value = item.phoneDisplay;
+                phoneInput.addEventListener('input', (e) => {
+                    const formatted = format08xx(e.target.value);
+                    if (e.target.value !== formatted) e.target.value = formatted;
+                    item.phoneDisplay = formatted;
+                    updateBlastMetaAndPreview();
+                    saveToLocalStorage();
+                });
+                tdPhone.appendChild(phoneInput);
+
+                const tdAct = document.createElement('td');
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button'; delBtn.className = 'btn btn-danger-soft btn-small'; delBtn.textContent = 'Hapus';
+                delBtn.addEventListener('click', () => { blastRecipients = blastRecipients.filter((r) => r.id !== item.id); renderBlastTable(); saveToLocalStorage(); });
+                tdAct.appendChild(delBtn);
+
+                tr.append(tdName, tdPhone, tdAct);
+                blastRecipientsBody.appendChild(tr);
+            });
+            updateBlastMetaAndPreview();
+        }
+
+        function saveToLocalStorage() {
+            if (!currentUserId) return;
+            try {
+                localStorage.setItem(getStorageKey(), JSON.stringify({
+                    pairPhone: pairPhoneEl.value, otpPhone: otpPhoneEl.value, otpCustomCode: otpCustomCodeEl.value,
+                    otpLength: otpLengthEl.value, otpExpiry: otpExpiryEl.value, otpCode: otpCodeEl.value,
+                    allowedDomainList, aiBaseUrl: aiBaseUrlInputEl.value, customBaseUrls,
+                    savedApiKeys, selectedApiKeyId, aiApiKeyLabel: aiApiKeyLabelEl.value, aiApiKeyInput: aiApiKeyInputEl.value,
+                    aiEnabled: aiToggleEl.value === 'true', aiModel: aiModelInputEl.value, customModels,
+                    systemPrompt: aiPromptEl.value, rules,
+                    blastPasteInput: blastPasteInputEl ? blastPasteInputEl.value : '', blastRecipients,
+                    delayMin: delayMinEl.value, delayMax: delayMaxEl.value, blastMessage: blastMessageEl.value,
+                    schedPhone: schedPhoneEl.value, schedMode: schedModeEl.value, schedValue: schedValueEl.value, schedMessage: schedMessageEl.value,
+                }));
+            } catch {}
+        }
+
+        function loadFromLocalStorage() {
+            if (!currentUserId) return;
+            try {
+                const raw = localStorage.getItem(getStorageKey());
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (typeof saved.pairPhone === 'string') pairPhoneEl.value = format08xx(saved.pairPhone);
+                if (typeof saved.otpPhone === 'string') otpPhoneEl.value = format08xx(saved.otpPhone);
+                if (typeof saved.otpCustomCode === 'string') otpCustomCodeEl.value = saved.otpCustomCode;
+                if (typeof saved.otpLength === 'string') otpLengthEl.value = saved.otpLength;
+                if (saved.otpExpiry !== undefined) otpExpiryEl.value = String(saved.otpExpiry);
+                if (typeof saved.otpCode === 'string') otpCodeEl.value = saved.otpCode;
+                if (Array.isArray(saved.allowedDomainList)) { allowedDomainList = saved.allowedDomainList; renderCorsOriginList(); }
+                if (typeof saved.aiBaseUrl === 'string') { aiBaseUrl = saved.aiBaseUrl.trim(); aiBaseUrlInputEl.value = aiBaseUrl; }
+                if (Array.isArray(saved.customBaseUrls)) customBaseUrls = saved.customBaseUrls;
+                renderBaseUrlSuggestions();
+                if (Array.isArray(saved.savedApiKeys)) savedApiKeys = saved.savedApiKeys;
+                if (typeof saved.selectedApiKeyId === 'string') selectedApiKeyId = saved.selectedApiKeyId;
+                if (typeof saved.aiApiKeyLabel === 'string') aiApiKeyLabelEl.value = saved.aiApiKeyLabel;
+                if (typeof saved.aiApiKeyInput === 'string') aiApiKeyInputEl.value = saved.aiApiKeyInput;
+                renderSavedApiKeysSelect();
+                if (Array.isArray(saved.customModels)) customModels = saved.customModels;
+                if (typeof saved.aiEnabled === 'boolean') { aiEnabled = saved.aiEnabled; aiToggleEl.value = String(aiEnabled); }
+                if (typeof saved.aiModel === 'string') { aiModel = saved.aiModel.trim(); aiModelInputEl.value = aiModel; }
+                renderModelSuggestions();
+                if (typeof saved.systemPrompt === 'string' && saved.systemPrompt.trim()) { systemPrompt = saved.systemPrompt.trim(); aiPromptEl.value = systemPrompt; }
+                if (Array.isArray(saved.rules)) { rules = saved.rules; renderRuleList(); }
+                if (typeof saved.blastPasteInput === 'string' && blastPasteInputEl) blastPasteInputEl.value = saved.blastPasteInput;
+                if (Array.isArray(saved.blastRecipients)) blastRecipients = saved.blastRecipients;
+                renderBlastTable();
+                if (saved.delayMin !== undefined) delayMinEl.value = String(saved.delayMin);
+                if (saved.delayMax !== undefined) delayMaxEl.value = String(saved.delayMax);
+                if (typeof saved.blastMessage === 'string') blastMessageEl.value = saved.blastMessage;
+                updateBlastMetaAndPreview();
+                if (typeof saved.schedPhone === 'string') schedPhoneEl.value = format08xx(saved.schedPhone);
+                if (typeof saved.schedMode === 'string') schedModeEl.value = saved.schedMode;
+                if (typeof saved.schedValue === 'string') schedValueEl.value = saved.schedValue;
+                if (typeof saved.schedMessage === 'string') schedMessageEl.value = saved.schedMessage;
+            } catch {}
+        }
+
+        saveBaseUrlBtn.addEventListener('click', () => {
+            const urlVal = aiBaseUrlInputEl.value.trim();
+            if (!urlVal) return logMsg('Peringatan', 'Isi endpoint API.');
+            if (!customBaseUrls.includes(urlVal)) { customBaseUrls.push(urlVal); renderBaseUrlSuggestions(); saveToLocalStorage(); }
+        });
+
+        deleteBaseUrlBtn.addEventListener('click', () => {
+            customBaseUrls = customBaseUrls.filter((u) => u !== aiBaseUrlInputEl.value.trim());
+            renderBaseUrlSuggestions(); saveToLocalStorage();
+        });
+
+        toggleApiKeyVisBtn.addEventListener('click', () => {
+            const isHidden = aiApiKeyInputEl.type === 'password';
+            aiApiKeyInputEl.type = isHidden ? 'text' : 'password';
+            toggleApiKeyVisBtn.innerHTML = isHidden ? '<i class="fas fa-eye-slash"></i> Sembunyikan' : '<i class="fas fa-eye"></i> Lihat Key';
+        });
+
+        aiApiKeyInputEl.addEventListener('input', () => {
+            updateAiKeyBadge(Boolean(getActiveAiApiKey()));
+            saveToLocalStorage();
+        });
+
+        saveApiKeyBtnEl.addEventListener('click', () => {
+            const keyVal = aiApiKeyInputEl.value.trim();
+            if (!keyVal) return logMsg('Peringatan', 'Masukkan API key.');
+            const labelVal = aiApiKeyLabelEl.value.trim();
+            const existingIdx = savedApiKeys.findIndex((i) => i.key === keyVal);
+            if (existingIdx >= 0) { if (labelVal) savedApiKeys[existingIdx].label = labelVal; selectedApiKeyId = savedApiKeys[existingIdx].id; }
+            else { const newId = `key_${Date.now()}`; savedApiKeys.push({ id: newId, label: labelVal || `Key ${savedApiKeys.length + 1}`, key: keyVal }); selectedApiKeyId = newId; }
+            renderSavedApiKeysSelect(); saveToLocalStorage(); logMsg('Key Tersimpan', { maskedKey: maskKey(keyVal) });
+        });
+
+        deleteApiKeyBtnEl.addEventListener('click', () => {
+            const keyVal = aiApiKeyInputEl.value.trim();
+            savedApiKeys = savedApiKeys.filter((i) => i.key !== keyVal && i.id !== selectedApiKeyId);
+            selectedApiKeyId = ''; aiApiKeyInputEl.value = ''; aiApiKeyLabelEl.value = '';
+            renderSavedApiKeysSelect(); saveToLocalStorage();
+        });
+
+        saveModelBtn.addEventListener('click', () => {
+            const m = aiModelInputEl.value.trim();
+            if (!m) return logMsg('Peringatan', 'Isi nama model.');
+            if (!customModels.includes(m)) { customModels.push(m); renderModelSuggestions(); saveToLocalStorage(); }
+        });
+
+        deleteModelBtn.addEventListener('click', () => {
+            customModels = customModels.filter((m) => m !== aiModelInputEl.value.trim());
+            renderModelSuggestions(); saveToLocalStorage();
+        });
+
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const mobileSidebar = document.getElementById('mobileSidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function toggleSidebar() {
+            mobileSidebar.classList.toggle('active');
+            sidebarOverlay.classList.toggle('active');
+            document.body.style.overflow = mobileSidebar.classList.contains('active') ? 'hidden' : '';
+        }
+
+        hamburgerBtn.addEventListener('click', toggleSidebar);
+        sidebarClose.addEventListener('click', toggleSidebar);
+        sidebarOverlay.addEventListener('click', toggleSidebar);
+
+        function activateTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+            document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${tabName}`));
+            if (topbarPageTitle && tabTitles[tabName]) topbarPageTitle.textContent = tabTitles[tabName];
+        }
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activateTab(btn.dataset.tab);
+                if (mobileSidebar.classList.contains('active')) toggleSidebar();
+            });
+        });
+
+        function logMsg(title, detail) {
+            const time = new Date().toLocaleTimeString('id-ID');
+            const text = typeof detail === 'string' ? detail : JSON.stringify(detail, null, 2);
+            logBox.textContent = `[${time}] ${title}\n${text}\n\n` + logBox.textContent;
+        }
+
+        async function updateOtpCurlPreview() {
+            const phone = toApiPhone(otpPhoneEl.value) || '6281234567890';
+            const customCode = otpCustomCodeEl.value.trim();
+            const length = Number(otpLengthEl.value) || 6;
+            const expiryMinutes = Number(otpExpiryEl.value) || 5;
+            let tokenPreview = '<FIREBASE_ID_TOKEN>';
+            try {
+                if (auth.currentUser) {
+                    const fullToken = await auth.currentUser.getIdToken();
+                    tokenPreview = fullToken.length > 24 ? `${fullToken.slice(0, 12)}...${fullToken.slice(-8)}` : fullToken;
+                }
+            } catch {}
+            const payload = customCode
+                ? `{"phone":"${phone}","code":"${customCode}","expiryMinutes":${expiryMinutes}}`
+                : `{"phone":"${phone}","length":${length},"expiryMinutes":${expiryMinutes}}`;
+            otpCurlBox.textContent = `curl -X POST "${BASE_URL}/otp/send" \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer ${tokenPreview}" \\\n  -d '${payload}'`;
+        }
+
+        document.getElementById('copyOtpCurlBtn').addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(otpCurlBox.textContent.trim()); copyCurlStatus.textContent = 'cURL tersalin.'; }
+            catch { copyCurlStatus.textContent = 'Salin manual.'; }
+        });
+
+        document.getElementById('clearLogBtn').addEventListener('click', () => { logBox.textContent = 'Log dibersihkan.'; });
+
+        parseBlastPasteBtn?.addEventListener('click', () => {
+            const items = parsePastedRecipients(blastPasteInputEl?.value || '');
+            if (!items.length) return logMsg('Peringatan', 'Tidak ada baris valid.');
+            blastRecipients = [...blastRecipients, ...items];
+            renderBlastTable(); saveToLocalStorage();
+        });
+
+        addBlastRowBtn?.addEventListener('click', () => { blastRecipients.push(createRecipientItem('', '')); renderBlastTable(); saveToLocalStorage(); });
+        clearBlastRowsBtn?.addEventListener('click', () => { blastRecipients = []; renderBlastTable(); saveToLocalStorage(); });
+        blastPasteInputEl?.addEventListener('input', saveToLocalStorage);
+
+        [otpCustomCodeEl, otpLengthEl, otpExpiryEl, otpCodeEl, aiBaseUrlInputEl, aiModelInputEl, aiPromptEl, aiApiKeyLabelEl, delayMinEl, delayMaxEl, blastMessageEl, schedModeEl, schedValueEl, schedMessageEl].forEach((el) => {
+            el.addEventListener('input', () => { saveToLocalStorage(); updateOtpCurlPreview(); updateBlastMetaAndPreview(); });
+            el.addEventListener('change', () => { saveToLocalStorage(); updateOtpCurlPreview(); updateBlastMetaAndPreview(); });
+        });
+
+        attachPhoneFormatter(pairPhoneEl);
+        attachPhoneFormatter(otpPhoneEl);
+        attachPhoneFormatter(schedPhoneEl);
+
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try { return await fetch(url, { ...options, signal: controller.signal }); }
+            finally { clearTimeout(timer); }
+        }
+
+        async function callApi(path, method = 'GET', body = null, timeoutMs = 15000) {
+            const idToken = await getIdToken();
+            const headers = { 'Authorization': `Bearer ${idToken}` };
+            if (body !== null) headers['Content-Type'] = 'application/json';
+            const res = await fetchWithTimeout(`${BASE_URL}${path}`, { method, headers, body: body !== null ? JSON.stringify(body) : undefined }, timeoutMs);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.message || data.error || `HTTP ${res.status}`);
+            return data;
+        }
+
+        function setConnectedState(connected, text, userDetailText = '') {
+            const isConn = Boolean(connected);
+            const label = text || (isConn ? 'Terhubung' : 'Belum terhubung');
+            [statusLamp, heroLamp, drawerLamp].forEach((el) => el.classList.toggle('active', isConn));
+            [connBadge, heroConnBadge].forEach((el) => el.classList.toggle('connected', isConn));
+            connLabel.textContent = label; heroConnLabel.textContent = label; drawerConnLabel.textContent = label;
+            connectedStatusCard.style.display = isConn ? 'block' : 'none';
+            linkMethodsGrid.style.display = isConn ? 'none' : 'grid';
+            if (isConn) connectedDetailText.textContent = userDetailText ? `Terhubung • ${userDetailText}` : 'Sesi WhatsApp aktif.';
+        }
+
+        function setLogoutLoadingState(loading) {
+            isLoggingOut = loading;
+            setButtonBusy(logoutBtn, loading, 'Memutuskan...');
+            setButtonBusy(connectedLogoutBtn, loading, 'Memutuskan...');
+            setButtonBusy(mobileLogoutBtn, loading, 'Memutuskan...');
+            logoutLoadingBanner.classList.toggle('active', loading);
+        }
+
+        function setPairingLoadingState(loading) {
+            isRequestingPairing = loading;
+            pairPhoneEl.disabled = loading;
+            setButtonBusy(pairBtn, loading, 'Meminta Kode...');
+            pairingLoading.classList.toggle('active', loading);
+            if (loading) pairingWrap.style.display = 'none';
+        }
+
+        function setPairingCodeDisplay(code, { notifyChange = false } = {}) {
+            const cleanCode = code ? String(code).trim() : '';
+            if (!cleanCode) { lastRenderedCode = ''; pairingWrap.style.display = 'none'; pairingBox.textContent = ''; return; }
+            const changed = cleanCode !== lastRenderedCode;
+            lastRenderedCode = cleanCode;
+            pairingWrap.style.display = 'block';
+            pairingBox.textContent = cleanCode;
+            copyHint.textContent = 'Klik kode untuk menyalin.';
+            if (changed && notifyChange) logMsg('Pairing Code', { pairingCode: cleanCode });
+        }
+
+        async function copyPairingCode() {
+            const code = pairingBox.textContent.trim();
+            if (!code) return;
+            try { await navigator.clipboard.writeText(code); copyHint.textContent = `"${code}" tersalin.`; }
+            catch { copyHint.textContent = 'Salin manual.'; }
+        }
+
+        pairingBox.addEventListener('click', copyPairingCode);
+        document.getElementById('copyPairBtn').addEventListener('click', copyPairingCode);
+
+        async function renderQr(qrInput, emptyMessage = 'Menyiapkan QR...', showSpinner = true) {
+            const value = typeof qrInput === 'string' ? qrInput.trim() : '';
+            if (!value) {
+                lastRenderedQr = ''; qrCanvas.style.display = 'none';
+                qrLoaderStage.style.display = showSpinner ? 'flex' : 'none';
+                qrText.style.display = 'block';
+                qrText.innerHTML = showSpinner ? `${emptyMessage}<span class="typing-dots"><span></span><span></span><span></span></span>` : emptyMessage;
+                return;
+            }
+            if (value === lastRenderedQr) return;
+            const qrLib = typeof QRCode !== 'undefined' ? QRCode : window.QRCode;
+            if (qrLib && typeof qrLib.toCanvas === 'function') {
+                await qrLib.toCanvas(qrCanvas, value, { width: 176, margin: 1 });
+                lastRenderedQr = value; qrLoaderStage.style.display = 'none'; qrText.style.display = 'none'; qrCanvas.style.display = 'block';
+            }
+        }
+
+        function stopFastQrRetry() { if (fastQrTimer) { clearTimeout(fastQrTimer); fastQrTimer = null; } }
+
+        async function fetchAndRenderQr({ verboseLog = false, retryIfPending = true } = {}) {
+            if (!auth.currentUser || isFetchingQr || lastConnectedState === true) return;
+            isFetchingQr = true;
+            try {
+                const qrData = await callApi('/qr', 'GET', null, 8000);
+                if (qrData.connected) { stopFastQrRetry(); setConnectedState(true, 'Terhubung'); await renderQr(null, 'Terhubung', false); return; }
+                const qrValue = qrData.qr || qrData.qrDataUrl || '';
+                const prevQr = lastRenderedQr;
+                await renderQr(qrValue, qrData.message || 'Menyiapkan QR...', !qrValue);
+                if (verboseLog || (qrValue && qrValue !== prevQr)) logMsg(prevQr && qrValue !== prevQr ? 'QR Diperbarui' : 'QR Dimuat', qrData);
+                if (!qrValue && retryIfPending && pollTimer) { stopFastQrRetry(); fastQrTimer = setTimeout(() => fetchAndRenderQr({ verboseLog: false, retryIfPending: true }), 800); }
+                else stopFastQrRetry();
+            } catch (err) {
+                if (verboseLog) logMsg('Error QR', err.message);
+            } finally { isFetchingQr = false; }
+        }
+
+        async function syncStatusAndCodes({ forceQrFetch = false, verboseLog = false } = {}) {
+            if (!auth.currentUser || isSyncingStatus) return;
+            isSyncingStatus = true;
+            try {
+                const statusData = await callApi('/status', 'GET', null, 8000);
+                updateAiKeyBadge(Boolean(getActiveAiApiKey() || statusData.hasAiApiKey));
+                const isConn = Boolean(statusData.connected);
+                const userLabel = typeof statusData.user === 'string' ? statusData.user : (statusData.user?.id || statusData.user?.name || '');
+                setConnectedState(isConn, isConn ? 'Terhubung' : 'Menunggu tautan', userLabel);
+                const statusCode = statusData.pairingCode || statusData.code || '';
+                if (statusCode && statusCode !== lastRenderedCode) setPairingCodeDisplay(statusCode, { notifyChange: true });
+                else if (!statusCode && !isConn && lastRenderedCode && !isRequestingPairing) setPairingCodeDisplay('');
+                if (isConn) {
+                    stopFastQrRetry(); setPairingCodeDisplay(''); await renderQr(null, 'Terhubung', false);
+                    if (lastConnectedState !== true || verboseLog) logMsg('Terhubung', statusData);
+                    lastConnectedState = true; return;
+                }
+                lastConnectedState = false;
+                if (forceQrFetch || statusData.hasQr || !lastRenderedQr) await fetchAndRenderQr({ verboseLog, retryIfPending: true });
+            } catch (err) {
+                setConnectedState(false, 'Belum terhubung');
+                if (verboseLog) logMsg('Error Status', err.message);
+            } finally { isSyncingStatus = false; }
+        }
+
+        function startAutoSync() {
+            stopAutoSync();
+            if (!auth.currentUser) return;
+            syncStatusAndCodes({ forceQrFetch: true });
+            fetchAndRenderQr({ retryIfPending: true });
+            pollTimer = setInterval(() => syncStatusAndCodes({ forceQrFetch: false }), 2500);
+            document.getElementById('autoPollBtn').innerHTML = '<i class="fas fa-sync-alt"></i> <span>Auto-Sinkron: ON</span>';
+        }
+
+        function stopAutoSync() {
+            stopFastQrRetry();
+            if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+            document.getElementById('autoPollBtn').innerHTML = '<i class="fas fa-pause"></i> <span>Auto-Sinkron: OFF</span>';
+        }
+
+        document.getElementById('autoPollBtn').addEventListener('click', () => (pollTimer ? stopAutoSync() : startAutoSync()));
+
+        refreshQrBtn.addEventListener('click', async () => {
+            setButtonBusy(refreshQrBtn, true, '');
+            lastRenderedQr = '';
+            await renderQr(null, 'Memuat QR...', true);
+            await fetchAndRenderQr({ verboseLog: true, retryIfPending: true });
+            setButtonBusy(refreshQrBtn, false);
+        });
+
+        async function handleLogoutSession() {
+            if (isLoggingOut) return;
+            setLogoutLoadingState(true);
+            try {
+                const data = await callApi('/logout', 'POST', null, 20000);
+                lastConnectedState = false; setConnectedState(false, 'Belum terhubung'); setPairingCodeDisplay('');
+                await renderQr(null, 'Menyiapkan QR...', true);
+                logMsg('Logout WA', data);
+            } catch (err) { logMsg('Error Logout WA', err.message); }
+            finally { setLogoutLoadingState(false); }
+        }
+
+        logoutBtn.addEventListener('click', handleLogoutSession);
+        connectedLogoutBtn.addEventListener('click', handleLogoutSession);
+        mobileLogoutBtn.addEventListener('click', async () => { await handleLogoutSession(); if (mobileSidebar.classList.contains('active')) toggleSidebar(); });
+
+        pairBtn.addEventListener('click', async () => {
+            if (isRequestingPairing) return;
+            const phone = toApiPhone(pairPhoneEl.value);
+            if (!phone) return logMsg('Peringatan', 'Masukkan nomor HP.');
+            saveToLocalStorage(); setPairingCodeDisplay(''); setPairingLoadingState(true);
+            try {
+                const data = await callApi('/pairing-code', 'POST', { phone }, 25000);
+                if (data.pairingCode || data.code) setPairingCodeDisplay(data.pairingCode || data.code);
+                logMsg('Pairing Code', data);
+            } catch (err) { logMsg('Error Pairing', err.message); }
+            finally { setPairingLoadingState(false); }
+        });
+
+        sendOtpBtn.addEventListener('click', async () => {
+            const phone = toApiPhone(otpPhoneEl.value);
+            if (!phone) return logMsg('Peringatan', 'Masukkan nomor HP.');
+            setButtonBusy(sendOtpBtn, true, 'Mengirim...');
+            otpLoadingText.innerHTML = `Mengirim OTP<span class="typing-dots"><span></span><span></span><span></span></span>`;
+            otpLoadingBanner.classList.add('active');
+            try {
+                const customCode = otpCustomCodeEl.value.trim();
+                const payload = customCode ? { phone, code: customCode, expiryMinutes: Number(otpExpiryEl.value) } : { phone, length: Number(otpLengthEl.value), expiryMinutes: Number(otpExpiryEl.value) };
+                const data = await callApi('/otp/send', 'POST', payload);
+                if (customCode && !otpCodeEl.value.trim()) otpCodeEl.value = customCode;
+                saveToLocalStorage(); logMsg('Kirim OTP', data);
+            } catch (err) { logMsg('Error OTP', err.message); }
+            finally { setButtonBusy(sendOtpBtn, false); otpLoadingBanner.classList.remove('active'); }
+        });
+
+        verifyOtpBtn.addEventListener('click', async () => {
+            const phone = toApiPhone(otpPhoneEl.value);
+            const otp = otpCodeEl.value.trim();
+            if (!phone || !otp) return logMsg('Peringatan', 'Nomor dan kode OTP wajib diisi.');
+            setButtonBusy(verifyOtpBtn, true, 'Memverifikasi...');
+            otpLoadingText.innerHTML = `Memverifikasi OTP<span class="typing-dots"><span></span><span></span><span></span></span>`;
+            otpLoadingBanner.classList.add('active');
+            try { logMsg('Verifikasi OTP', await callApi('/otp/verify', 'POST', { phone, otp })); }
+            catch (err) { logMsg('Error Verifikasi', err.message); }
+            finally { setButtonBusy(verifyOtpBtn, false); otpLoadingBanner.classList.remove('active'); }
+        });
+
+        function renderRuleList() {
+            replyList.innerHTML = '';
+            rules.forEach((r, i) => {
+                const div = document.createElement('div');
+                div.className = 'rule-item';
+                div.innerHTML = `<div><strong>${r.keyword}</strong> -> ${r.reply}</div>`;
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button'; delBtn.className = 'btn btn-outline btn-small'; delBtn.dataset.idx = String(i); delBtn.textContent = 'Hapus';
+                div.appendChild(delBtn);
+                replyList.appendChild(div);
+            });
+        }
+
+        async function pushAutoReplyConfig(logTitle = 'Simpan Konfigurasi') {
+            aiEnabled = aiToggleEl.value === 'true';
+            aiBaseUrl = aiBaseUrlInputEl.value.trim();
+            aiModel = aiModelInputEl.value.trim();
+            systemPrompt = aiPromptEl.value.trim() || systemPrompt;
+            const activeKey = getActiveAiApiKey();
+            saveToLocalStorage();
+            const payload = { aiEnabled, aiBaseUrl, aiModel, systemPrompt, rules };
+            if (activeKey) payload.aiApiKey = activeKey;
+            setButtonBusy(saveReplyBtn, true, 'Menyimpan...');
+            aiLoadingBanner.classList.add('active');
+            try { logMsg(logTitle, await callApi('/auto-reply', 'POST', payload)); }
+            finally { setButtonBusy(saveReplyBtn, false); aiLoadingBanner.classList.remove('active'); }
+        }
+
+        async function loadAutoReplyConfig() {
+            try {
+                const data = await callApi('/auto-reply', 'GET');
+                updateAiKeyBadge(Boolean(getActiveAiApiKey() || data.hasAiApiKey));
+                if (typeof data.aiEnabled === 'boolean') { aiEnabled = data.aiEnabled; aiToggleEl.value = String(aiEnabled); }
+                if (data.aiBaseUrl && !aiBaseUrlInputEl.value.trim()) { aiBaseUrl = data.aiBaseUrl.trim(); aiBaseUrlInputEl.value = aiBaseUrl; renderBaseUrlSuggestions(); }
+                if (data.aiModel && !aiModelInputEl.value.trim()) { aiModel = data.aiModel.trim(); aiModelInputEl.value = aiModel; renderModelSuggestions(); }
+                if (data.systemPrompt?.trim()) { systemPrompt = data.systemPrompt.trim(); aiPromptEl.value = systemPrompt; }
+                if (Array.isArray(data.rules) && data.rules.length > 0) { rules = data.rules; renderRuleList(); }
+                saveToLocalStorage();
+            } catch (err) { logMsg('Info Auto-Reply', err.message); }
+        }
+
+        replyList.addEventListener('click', async (e) => {
+            if (!e.target.dataset.idx) return;
+            rules.splice(Number(e.target.dataset.idx), 1);
+            renderRuleList(); saveToLocalStorage();
+            try { await pushAutoReplyConfig('Update Aturan'); } catch (err) { logMsg('Error Update', err.message); }
+        });
+
+        aiToggleEl.addEventListener('change', async () => {
+            saveToLocalStorage();
+            try { await pushAutoReplyConfig('Ubah Mode'); } catch (err) { logMsg('Error Mode', err.message); }
+        });
+
+        saveReplyBtn.addEventListener('click', async () => {
+            const keyword = document.getElementById('replyKeyword').value.trim().toLowerCase();
+            const reply = document.getElementById('replyText').value.trim();
+            if ((keyword && !reply) || (!keyword && reply)) return logMsg('Peringatan', 'Isi keyword dan balasan.');
+            if (keyword && reply) {
+                const idx = rules.findIndex((item) => item.keyword === keyword);
+                if (idx >= 0) rules[idx].reply = reply; else rules.push({ keyword, reply });
+                renderRuleList();
+                document.getElementById('replyKeyword').value = '';
+                document.getElementById('replyText').value = '';
+            }
+            try { await pushAutoReplyConfig('Simpan Konfigurasi'); } catch (err) { logMsg('Error Simpan', err.message); }
+        });
+
+        sendBlastBtn.addEventListener('click', async () => {
+            const validRecipients = blastRecipients.map((r) => ({ name: String(r.name || '').trim(), phone: toApiPhone(r.phoneDisplay) })).filter((r) => Boolean(r.phone));
+            const rawMessage = blastMessageEl.value.trim();
+            if (!validRecipients.length || !rawMessage) return logMsg('Peringatan', 'Minimal 1 nomor valid dan isi pesan wajib diisi.');
+            setButtonBusy(sendBlastBtn, true, 'Mengirim...');
+            blastLoadingBanner.classList.add('active');
+            try {
+                logMsg('Blast', await callApi('/blast/send', 'POST', {
+                    numbers: validRecipients.map((r) => r.phone),
+                    recipients: validRecipients,
+                    messages: validRecipients.map((r) => ({ name: r.name, phone: r.phone, message: renderBlastMessageTemplate(rawMessage, r) })),
+                    message: rawMessage,
+                    delayMinSec: Number(delayMinEl.value),
+                    delayMaxSec: Number(delayMaxEl.value),
+                }, 30000));
+            } catch (err) { logMsg('Error Blast', err.message); }
+            finally { setButtonBusy(sendBlastBtn, false); blastLoadingBanner.classList.remove('active'); }
+        });
+
+        createSchedBtn.addEventListener('click', async () => {
+            const phone = toApiPhone(schedPhoneEl.value);
+            const scheduleValue = schedValueEl.value.trim();
+            const message = schedMessageEl.value.trim();
+            if (!phone || !scheduleValue || !message) return logMsg('Peringatan', 'Nomor, jadwal, dan pesan wajib diisi.');
+            setButtonBusy(createSchedBtn, true, 'Menyimpan...');
+            schedLoadingBanner.classList.add('active');
+            try { logMsg('Jadwal', await callApi('/schedule/create', 'POST', { phone, mode: schedModeEl.value, scheduleValue, message })); }
+            catch (err) { logMsg('Error Jadwal', err.message); }
+            finally { setButtonBusy(createSchedBtn, false); schedLoadingBanner.classList.remove('active'); }
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            stopAutoSync();
+            if (!user) {
+                window.location.replace('./index.html');
+                return;
+            }
+
+            currentUserId = user.uid;
+            renderUserProfile(user);
+            consoleShell.classList.add('authenticated');
+
+            loadFromLocalStorage();
+            await updateOtpCurlPreview();
+            logMsg('Login Berhasil', { uid: user.uid, name: user.displayName || null, email: user.email || null });
+            await loadAutoReplyConfig();
+            await loadCorsOrigins();
+            startAutoSync();
+        });
+    </script>
+</body>
+</html>
