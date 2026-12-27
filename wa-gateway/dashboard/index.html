@@ -47,7 +47,7 @@
             --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -10px rgba(15, 23, 42, 0.06);
             --shadow-float: 0 20px 44px -14px rgba(15, 23, 42, 0.18);
             --shadow-btn: 0 4px 14px rgba(37, 99, 235, 0.25);
-            --sidebar-w: 268px;
+            --sidebar-w: 256px;
             --topbar-h: 64px;
             --radius-sm: 8px;
             --radius-md: 10px;
@@ -110,40 +110,76 @@
             100% { opacity: 1; transform: translateY(0); }
         }
 
-        /* Brand Header in Sidebar */
+        /* Brand & Navbar Links */
         .logo {
             display: inline-flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.55rem;
             font-weight: 700;
             flex-shrink: 0;
         }
 
         .logo-img {
-            height: 34px;
-            width: 34px;
-            border-radius: 9px;
+            height: 32px;
+            width: 32px;
+            border-radius: 8px;
             object-fit: cover;
             border: 1px solid var(--border-subtle);
         }
 
-        .logo-stack { display: flex; flex-direction: column; line-height: 1.15; }
-        .logo-text { font-size: 0.96rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.02em; }
-        .logo-subtext { font-size: 0.68rem; font-weight: 600; color: var(--primary); }
+        .logo-stack { display: flex; flex-direction: column; line-height: 1.12; }
+        .logo-text { font-size: 0.92rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.02em; }
+        .logo-subtext { font-size: 0.66rem; font-weight: 600; color: var(--primary); }
+
+        .topbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-left: 0.75rem;
+        }
+
+        .topbar-nav-link {
+            padding: 0.38rem 0.7rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .topbar-nav-link:hover {
+            color: var(--text-main);
+            background: var(--bg-surface-2);
+        }
+
+        .topbar-nav-link.active {
+            color: var(--primary-strong);
+            background: var(--primary-soft);
+            border-color: rgba(37, 99, 235, 0.2);
+            font-weight: 700;
+        }
 
         /* User & Profile */
         .user-chip {
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
-            padding: 0.25rem 0.65rem 0.25rem 0.28rem;
+            gap: 0.42rem;
+            padding: 0.22rem 0.6rem 0.22rem 0.25rem;
             border-radius: var(--radius-sm);
             background: var(--bg-surface-2);
             border: 1px solid var(--border-subtle);
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 600;
             color: var(--text-main);
-            max-width: 220px;
+            max-width: 190px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -300,10 +336,10 @@
             position: sticky;
             top: 0;
             height: var(--topbar-h);
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-subtle);
-            padding: 0 1.5rem;
+            padding: 0 1.25rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -311,12 +347,12 @@
             z-index: 1000;
         }
 
-        .topbar-left { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+        .topbar-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
         .topbar-page-info { display: flex; flex-direction: column; min-width: 0; }
-        .topbar-title { font-size: 0.95rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .topbar-sub { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .topbar-title { font-size: 0.9rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .topbar-sub { font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        .nav-actions { display: flex; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+        .nav-actions { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
 
         /* Status Indicators */
         .status-lamp {
@@ -337,15 +373,15 @@
         .status-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
-            padding: 0.32rem 0.7rem;
+            gap: 0.42rem;
+            padding: 0.3rem 0.65rem;
             border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 700;
             background-color: #fef2f2;
             color: #b91c1c;
             border: 1px solid rgba(239, 68, 68, 0.22);
-            max-width: 195px;
+            max-width: 175px;
         }
 
         .status-pill.connected {
@@ -405,7 +441,7 @@
             align-items: center;
             justify-content: center;
             gap: 0.45rem;
-            padding: 0.62rem 1.1rem;
+            padding: 0.58rem 1.05rem;
             font-size: 0.8rem;
             font-weight: 600;
             border-radius: var(--radius-sm);
@@ -422,7 +458,7 @@
         .btn-primary:hover:not(:disabled) { background-color: var(--primary-strong); }
         .btn-danger-soft { background-color: #fef2f2; color: #dc2626; border-color: rgba(239, 68, 68, 0.22); }
         .btn-danger-soft:hover:not(:disabled) { background-color: #fee2e2; color: #b91c1c; }
-        .btn-small { padding: 0.34rem 0.65rem; font-size: 0.72rem; border-radius: 7px; }
+        .btn-small { padding: 0.34rem 0.62rem; font-size: 0.72rem; border-radius: 7px; }
         .btn-full { width: 100%; }
         .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.5rem; }
 
@@ -460,14 +496,14 @@
         .sidebar-status-box, .sidebar-actions { display: none; }
 
         /* Layout & Workspace Header */
-        .container { max-width: 1380px; width: 100%; margin: 0 auto; padding: 0 1.5rem; }
-        .console-hero { padding: 1rem 0 0.75rem 0; }
+        .container { max-width: 1380px; width: 100%; margin: 0 auto; padding: 0 1.25rem; }
+        .console-hero { padding: 0.9rem 0 0.7rem 0; }
 
         .hero-box {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 0.9rem 1.25rem;
+            padding: 0.85rem 1.15rem;
             box-shadow: var(--shadow-card);
             display: flex; align-items: center; justify-content: space-between;
             gap: 1rem; flex-wrap: wrap;
@@ -478,15 +514,15 @@
             padding: 0.16rem 0.55rem;
             background: var(--primary-soft); color: var(--primary-strong);
             border-radius: 6px; font-size: 0.66rem; font-weight: 700;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.22rem;
         }
 
-        .hero-box h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.1rem; }
+        .hero-box h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.1rem; }
         .hero-box h1 span { color: var(--primary); }
-        .hero-box p { font-size: 0.76rem; color: var(--text-muted); }
+        .hero-box p { font-size: 0.75rem; color: var(--text-muted); }
 
         .console-main { flex: 1; padding: 0 0 1rem 0; display: flex; flex-direction: column; }
-        .console-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(310px, 0.9fr); gap: 1.1rem; align-items: stretch; flex: 1; }
+        .console-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(300px, 0.88fr); gap: 1rem; align-items: stretch; flex: 1; }
         .console-side { display: flex; flex-direction: column; }
 
         .panel { display: none; height: 100%; }
@@ -499,7 +535,7 @@
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 1.1rem 1.25rem;
+            padding: 1.05rem 1.2rem;
             margin-bottom: 1rem;
             box-shadow: var(--shadow-card);
         }
@@ -519,31 +555,31 @@
         .card h3 i { width: 26px; height: 26px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary); font-size: 0.78rem; }
 
         .tag-pill { font-size: 0.66rem; font-weight: 700; color: var(--primary-strong); background-color: var(--primary-soft); padding: 0.18rem 0.6rem; border-radius: 999px; }
-        .hint { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.55rem; line-height: 1.45; }
+        .hint { font-size: 0.74rem; color: var(--text-muted); margin-bottom: 0.5rem; line-height: 1.45; }
 
         code { background-color: var(--bg-surface-2); color: var(--text-main); padding: 0.12rem 0.4rem; border-radius: 5px; font-size: 0.7rem; font-weight: 500; border: 1px solid var(--border-subtle); }
 
-        label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--text-main); margin-top: 0.55rem; margin-bottom: 0.22rem; }
+        label { display: block; font-size: 0.73rem; font-weight: 600; color: var(--text-main); margin-top: 0.5rem; margin-bottom: 0.2rem; }
 
         input, textarea, select {
-            width: 100%; padding: 0.52rem 0.75rem;
+            width: 100%; padding: 0.5rem 0.72rem;
             border-radius: var(--radius-sm); border: 1px solid var(--border-medium);
             background-color: var(--bg-surface-2); color: var(--text-main);
             font-family: inherit; font-size: 0.8rem; transition: var(--transition);
         }
 
         input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); background-color: #ffffff; box-shadow: 0 0 0 3px var(--primary-glow); }
-        textarea { min-height: 68px; resize: vertical; }
+        textarea { min-height: 66px; resize: vertical; }
         .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
 
         /* Blast Table */
-        .blast-table-wrap { margin-top: 0.65rem; max-height: 210px; overflow: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background-color: #ffffff; }
+        .blast-table-wrap { margin-top: 0.65rem; max-height: 205px; overflow: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background-color: #ffffff; }
         .blast-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
-        .blast-table th, .blast-table td { padding: 0.45rem 0.6rem; text-align: left; border-bottom: 1px solid var(--border-subtle); }
-        .blast-table th { position: sticky; top: 0; background-color: var(--bg-surface-2); font-weight: 700; color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        .blast-table th, .blast-table td { padding: 0.44rem 0.58rem; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+        .blast-table th { position: sticky; top: 0; background-color: var(--bg-surface-2); font-weight: 700; color: var(--text-muted); font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.04em; }
         .blast-table input { padding: 0.34rem 0.5rem; font-size: 0.75rem; margin-top: 0; }
 
-        .blast-preview-box { margin-top: 0.55rem; padding: 0.6rem 0.75rem; border-radius: var(--radius-sm); background-color: var(--bg-surface-2); border: 1px solid var(--border-subtle); font-size: 0.73rem; white-space: pre-wrap; }
+        .blast-preview-box { margin-top: 0.55rem; padding: 0.58rem 0.72rem; border-radius: var(--radius-sm); background-color: var(--bg-surface-2); border: 1px solid var(--border-subtle); font-size: 0.73rem; white-space: pre-wrap; }
 
         /* QR & Pairing */
         .qr-area {
@@ -570,7 +606,7 @@
 
         .rule-item { display: flex; justify-content: space-between; align-items: center; gap: 0.55rem; padding: 0.5rem 0.75rem; margin-top: 0.45rem; border-radius: var(--radius-sm); background-color: var(--bg-surface-2); border: 1px solid var(--border-subtle); font-size: 0.76rem; }
 
-        .api-meta-box { margin-top: 0.8rem; background-color: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem 0.85rem; font-size: 0.72rem; color: var(--text-muted); }
+        .api-meta-box { margin-top: 0.75rem; background-color: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.7rem 0.85rem; font-size: 0.72rem; color: var(--text-muted); }
         .api-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
         .api-meta-row + .api-meta-row { margin-top: 0.4rem; }
 
@@ -592,7 +628,7 @@
             background-color: var(--bg-card);
             border-top: 1px solid var(--border-subtle);
             color: var(--text-muted);
-            padding: 0.6rem 1.5rem;
+            padding: 0.6rem 1.25rem;
             font-size: 0.72rem;
             display: flex; align-items: center; justify-content: space-between;
             gap: 0.75rem; flex-wrap: wrap;
@@ -600,6 +636,10 @@
 
         .footer-links { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-weight: 600; }
         .footer-links a:hover { color: var(--primary); }
+
+        @media (max-width: 1180px) {
+            .topbar-nav { display: none; }
+        }
 
         @media (max-width: 1080px) {
             .console-grid { grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
@@ -661,10 +701,10 @@
                 <div>
                     <div class="sidebar-group-title">Workspace</div>
                     <ul class="sidebar-menu">
-                        <li><button type="button" class="tab-btn sidebar-link active" data-tab="tautkan"><i class="fas fa-qrcode"></i> <span>Koneksi Perangkat</span></button></li>
-                        <li><button type="button" class="tab-btn sidebar-link" data-tab="otp"><i class="fas fa-key"></i> <span>OTP & CORS</span></button></li>
-                        <li><button type="button" class="tab-btn sidebar-link" data-tab="autoreply"><i class="fas fa-robot"></i> <span>Auto-Reply AI</span></button></li>
-                        <li><button type="button" class="tab-btn sidebar-link" data-tab="blast"><i class="fas fa-paper-plane"></i> <span>Blast & Jadwal</span></button></li>
+                        <li><button type="button" class="tab-btn sidebar-link active" data-tab="tautkan"><i class="fas fa-qrcode"></i> <span>1. Tautkan WA</span></button></li>
+                        <li><button type="button" class="tab-btn sidebar-link" data-tab="otp"><i class="fas fa-key"></i> <span>2. OTP API</span></button></li>
+                        <li><button type="button" class="tab-btn sidebar-link" data-tab="autoreply"><i class="fas fa-robot"></i> <span>3. Auto-Reply</span></button></li>
+                        <li><button type="button" class="tab-btn sidebar-link" data-tab="blast"><i class="fas fa-paper-plane"></i> <span>4. Blast & Jadwal</span></button></li>
                     </ul>
                 </div>
 
@@ -695,10 +735,16 @@
             <header class="console-topbar">
                 <div class="topbar-left">
                     <button class="hamburger" id="hamburgerBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
-                    <div class="topbar-page-info">
-                        <div class="topbar-title" id="topbarPageTitle">1. Tautkan WA</div>
-                        <div class="topbar-sub">Manajemen Sesi, API &amp; Otomatisasi Pesan</div>
-                    </div>
+                    <a href="./https://sitenexs.com/wa-gateway" class="logo">
+                        <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs" class="logo-img" onerror="this.style.display='none'">
+                        <span class="logo-text">Sitenexs</span>
+                    </a>
+                    <nav class="topbar-nav" aria-label="Navigasi Utama">
+                        <button type="button" class="tab-btn topbar-nav-link active" data-tab="tautkan"><i class="fas fa-qrcode"></i> <span>Tautkan WA</span></button>
+                        <button type="button" class="tab-btn topbar-nav-link" data-tab="otp"><i class="fas fa-key"></i> <span>OTP API</span></button>
+                        <button type="button" class="tab-btn topbar-nav-link" data-tab="autoreply"><i class="fas fa-robot"></i> <span>Auto-Reply</span></button>
+                        <button type="button" class="tab-btn topbar-nav-link" data-tab="blast"><i class="fas fa-paper-plane"></i> <span>Blast &amp; Jadwal</span></button>
+                    </nav>
                 </div>
 
                 <div class="nav-actions">
@@ -720,9 +766,9 @@
                 <div class="container">
                     <div class="hero-box">
                         <div>
-                            <div class="badge-pill"><i class="fas fa-sliders"></i> Konsol Operasional</div>
+                            <div class="badge-pill"><i class="fas fa-sliders"></i> <span id="topbarPageTitle">1. Tautkan WA</span></div>
                             <h1>WhatsApp <span>Gateway Dashboard</span></h1>
-                            <p>Pantau status sesi, uji endpoint OTP, atur aturan auto-reply, dan kirim kampanye pesan.</p>
+                            <p>Manajemen sesi perangkat, endpoint OTP &amp; CORS, auto-reply AI, serta blast &amp; jadwal pesan.</p>
                         </div>
                         <div class="status-pill" id="heroConnBadge">
                             <span id="heroLamp" class="status-lamp"></span>
@@ -875,10 +921,10 @@
                                 <h3><i class="fas fa-robot"></i> Konfigurasi Auto-Reply</h3>
                                 <span class="tag-pill" id="aiKeyBadge">AI Key</span>
                             </div>
-                            <p class="hint">Preferensi lokal disimpan otomatis pada penyimpanan browser akun aktif.</p>
+                            <p class="hint">Default endpoint, API key, dan model sudah disiapkan untuk seluruh user serta disimpan di <code>localStorage</code> per akun.</p>
 
                             <label for="aiBaseUrlInput">Base URL Endpoint</label>
-                            <input id="aiBaseUrlInput" type="text" list="aiBaseUrlSuggestions" placeholder="https://api.openai.com/v1/chat/completions" />
+                            <input id="aiBaseUrlInput" type="text" list="aiBaseUrlSuggestions" value="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" placeholder="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" />
                             <datalist id="aiBaseUrlSuggestions"></datalist>
 
                             <div class="btn-row">
@@ -891,10 +937,10 @@
                             <div class="grid-2">
                                 <div>
                                     <label for="aiApiKeyInput" style="margin-top:0;">Kredensial API Key</label>
-                                    <input id="aiApiKeyInput" type="password" list="savedApiKeysDatalist" placeholder="Masukkan API key" autocomplete="off" />
+                                    <input id="aiApiKeyInput" type="password" list="savedApiKeysDatalist" value="AQ.Ab8RN6K2dnzfcoNYOCTJ_zgcZ6t6d3DpbhqTKLwkIofLug2Ojg" placeholder="Masukkan API key" autocomplete="off" />
                                     <datalist id="savedApiKeysDatalist"></datalist>
                                 </div>
-                                <div><label for="aiApiKeyLabel" style="margin-top:0;">Nama Label (Opsional)</label><input id="aiApiKeyLabel" type="text" placeholder="Key Utama" /></div>
+                                <div><label for="aiApiKeyLabel" style="margin-top:0;">Nama Label (Opsional)</label><input id="aiApiKeyLabel" type="text" value="Default Gemini" placeholder="Key Utama" /></div>
                             </div>
 
                             <div class="btn-row">
@@ -915,7 +961,7 @@
                                 </div>
                                 <div>
                                     <label for="aiModelInput" style="margin-top:0;">Model LLM</label>
-                                    <input id="aiModelInput" type="text" list="aiModelSuggestions" placeholder="Nama model" />
+                                    <input id="aiModelInput" type="text" list="aiModelSuggestions" value="gemini-flash-lite-latest" placeholder="gemini-flash-lite-latest" />
                                     <datalist id="aiModelSuggestions"></datalist>
                                 </div>
                             </div>
@@ -1063,6 +1109,10 @@
         const BASE_URL = 'https://api.sitenexs.com';
         const STORAGE_KEY_PREFIX = 'sitenexs_wa_console_custom_ai_v1';
 
+        const DEFAULT_AI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+        const DEFAULT_AI_API_KEY = 'AQ.Ab8RN6K2dnzfcoNYOCTJ_zgcZ6t6d3DpbhqTKLwkIofLug2Ojg';
+        const DEFAULT_AI_MODEL = 'gemini-flash-lite-latest';
+
         const firebaseConfig = {
             apiKey: "AIzaSyDuN4zlRaSnmcUSuXE_E84IE7d3Mz8E-N4",
             authDomain: "sitenexs-62919.firebaseapp.com",
@@ -1186,10 +1236,10 @@
         let isLoggingOut = false;
         let isSyncingStatus = false;
         let rules = [];
-        let savedApiKeys = [];
-        let selectedApiKeyId = '';
-        let customModels = [];
-        let customBaseUrls = [];
+        let savedApiKeys = [{ id: 'default_gemini_key', label: 'Default Gemini', key: DEFAULT_AI_API_KEY }];
+        let selectedApiKeyId = 'default_gemini_key';
+        let customModels = [DEFAULT_AI_MODEL];
+        let customBaseUrls = [DEFAULT_AI_BASE_URL];
         let allowedDomainList = [];
         let blastRecipients = [];
         let lastRenderedQr = '';
@@ -1197,8 +1247,8 @@
         let lastConnectedState = null;
 
         let aiEnabled = true;
-        let aiBaseUrl = '';
-        let aiModel = '';
+        let aiBaseUrl = DEFAULT_AI_BASE_URL;
+        let aiModel = DEFAULT_AI_MODEL;
         let systemPrompt = 'Asisten WA Sitenexs. Jawab singkat, jelas, ramah, bahasa Indonesia.';
         aiPromptEl.value = systemPrompt;
 
@@ -1535,7 +1585,16 @@
             if (!currentUserId) return;
             try {
                 const raw = localStorage.getItem(getStorageKey());
-                if (!raw) return;
+                if (!raw) {
+                    aiBaseUrlInputEl.value = DEFAULT_AI_BASE_URL;
+                    aiApiKeyInputEl.value = DEFAULT_AI_API_KEY;
+                    aiApiKeyLabelEl.value = 'Default Gemini';
+                    aiModelInputEl.value = DEFAULT_AI_MODEL;
+                    renderBaseUrlSuggestions();
+                    renderSavedApiKeysSelect();
+                    renderModelSuggestions();
+                    return;
+                }
                 const saved = JSON.parse(raw);
                 if (typeof saved.pairPhone === 'string') pairPhoneEl.value = format08xx(saved.pairPhone);
                 if (typeof saved.otpPhone === 'string') otpPhoneEl.value = format08xx(saved.otpPhone);
@@ -1544,17 +1603,22 @@
                 if (saved.otpExpiry !== undefined) otpExpiryEl.value = String(saved.otpExpiry);
                 if (typeof saved.otpCode === 'string') otpCodeEl.value = saved.otpCode;
                 if (Array.isArray(saved.allowedDomainList)) { allowedDomainList = saved.allowedDomainList; renderCorsOriginList(); }
-                if (typeof saved.aiBaseUrl === 'string') { aiBaseUrl = saved.aiBaseUrl.trim(); aiBaseUrlInputEl.value = aiBaseUrl; }
-                if (Array.isArray(saved.customBaseUrls)) customBaseUrls = saved.customBaseUrls;
+                if (typeof saved.aiBaseUrl === 'string' && saved.aiBaseUrl.trim()) { aiBaseUrl = saved.aiBaseUrl.trim(); aiBaseUrlInputEl.value = aiBaseUrl; }
+                else aiBaseUrlInputEl.value = DEFAULT_AI_BASE_URL;
+                if (Array.isArray(saved.customBaseUrls) && saved.customBaseUrls.length) customBaseUrls = Array.from(new Set([...saved.customBaseUrls, DEFAULT_AI_BASE_URL]));
+                else customBaseUrls = [DEFAULT_AI_BASE_URL];
                 renderBaseUrlSuggestions();
-                if (Array.isArray(saved.savedApiKeys)) savedApiKeys = saved.savedApiKeys;
+                if (Array.isArray(saved.savedApiKeys) && saved.savedApiKeys.length) savedApiKeys = saved.savedApiKeys;
                 if (typeof saved.selectedApiKeyId === 'string') selectedApiKeyId = saved.selectedApiKeyId;
                 if (typeof saved.aiApiKeyLabel === 'string') aiApiKeyLabelEl.value = saved.aiApiKeyLabel;
-                if (typeof saved.aiApiKeyInput === 'string') aiApiKeyInputEl.value = saved.aiApiKeyInput;
+                if (typeof saved.aiApiKeyInput === 'string' && saved.aiApiKeyInput.trim()) aiApiKeyInputEl.value = saved.aiApiKeyInput;
+                else aiApiKeyInputEl.value = DEFAULT_AI_API_KEY;
                 renderSavedApiKeysSelect();
-                if (Array.isArray(saved.customModels)) customModels = saved.customModels;
+                if (Array.isArray(saved.customModels) && saved.customModels.length) customModels = Array.from(new Set([...saved.customModels, DEFAULT_AI_MODEL]));
+                else customModels = [DEFAULT_AI_MODEL];
                 if (typeof saved.aiEnabled === 'boolean') { aiEnabled = saved.aiEnabled; aiToggleEl.value = String(aiEnabled); }
-                if (typeof saved.aiModel === 'string') { aiModel = saved.aiModel.trim(); aiModelInputEl.value = aiModel; }
+                if (typeof saved.aiModel === 'string' && saved.aiModel.trim()) { aiModel = saved.aiModel.trim(); aiModelInputEl.value = aiModel; }
+                else aiModelInputEl.value = DEFAULT_AI_MODEL;
                 renderModelSuggestions();
                 if (typeof saved.systemPrompt === 'string' && saved.systemPrompt.trim()) { systemPrompt = saved.systemPrompt.trim(); aiPromptEl.value = systemPrompt; }
                 if (Array.isArray(saved.rules)) { rules = saved.rules; renderRuleList(); }
@@ -1924,10 +1988,10 @@
 
         async function pushAutoReplyConfig(logTitle = 'Simpan Konfigurasi') {
             aiEnabled = aiToggleEl.value === 'true';
-            aiBaseUrl = aiBaseUrlInputEl.value.trim();
-            aiModel = aiModelInputEl.value.trim();
+            aiBaseUrl = aiBaseUrlInputEl.value.trim() || DEFAULT_AI_BASE_URL;
+            aiModel = aiModelInputEl.value.trim() || DEFAULT_AI_MODEL;
             systemPrompt = aiPromptEl.value.trim() || systemPrompt;
-            const activeKey = getActiveAiApiKey();
+            const activeKey = getActiveAiApiKey() || DEFAULT_AI_API_KEY;
             saveToLocalStorage();
             const payload = { aiEnabled, aiBaseUrl, aiModel, systemPrompt, rules };
             if (activeKey) payload.aiApiKey = activeKey;
