@@ -189,6 +189,7 @@
         .card h3 i { width: 22px; height: 22px; border-radius: var(--radius-xs); display: inline-flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary); font-size: 0.7rem; border: 1px solid rgba(37, 99, 235, 0.15); flex-shrink: 0; }
 
         .tag-pill { font-size: 0.6rem; font-weight: 700; color: var(--primary-strong); background-color: var(--primary-soft); border: 1px solid rgba(37, 99, 235, 0.18); padding: 0.1rem 0.4rem; border-radius: var(--radius-xs); white-space: nowrap; line-height: 1.3; }
+        .tag-pill-muted { font-size: 0.6rem; font-weight: 700; color: var(--text-secondary); background-color: var(--bg-surface-3); border: 1px solid var(--border-subtle); padding: 0.1rem 0.4rem; border-radius: var(--radius-xs); white-space: nowrap; line-height: 1.3; }
         .hint { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.45rem; line-height: 1.4; }
         code { background-color: var(--bg-surface-2); color: var(--text-secondary); padding: 0.08rem 0.3rem; border-radius: var(--radius-xs); font-size: 0.66rem; font-weight: 500; border: 1px solid var(--border-subtle); word-break: break-all; }
 
@@ -821,17 +822,39 @@
             if (!corsOriginListEl || !corsCountBadge) return;
             corsCountBadge.textContent = `${allowedDomainList.length} Domain`;
             corsOriginListEl.innerHTML = '';
-            allowedDomainList.forEach((origin) => {
+            allowedDomainList.forEach((entry) => {
+                const origin = typeof entry === 'string' ? entry : entry.origin;
+                const isOwner = typeof entry === 'string' ? true : entry.isOwner !== false;
+                const canDelete = typeof entry === 'string' ? true : entry.canDelete !== false;
+
                 const row = document.createElement('div');
                 row.className = 'rule-item';
+
+                const leftWrap = document.createElement('div');
+                leftWrap.style.display = 'flex';
+                leftWrap.style.alignItems = 'center';
+                leftWrap.style.gap = '0.4rem';
+                leftWrap.style.flexWrap = 'wrap';
+
                 const codeEl = document.createElement('code');
                 codeEl.textContent = origin;
-                const delBtn = document.createElement('button');
-                delBtn.type = 'button';
-                delBtn.className = 'btn btn-danger-soft btn-small';
-                delBtn.dataset.removeOrigin = origin;
-                delBtn.textContent = 'Hapus';
-                row.append(codeEl, delBtn);
+
+                const ownerPill = document.createElement('span');
+                ownerPill.className = isOwner ? 'tag-pill' : 'tag-pill-muted';
+                ownerPill.textContent = isOwner ? 'Milik Anda' : 'User Lain';
+
+                leftWrap.append(codeEl, ownerPill);
+                row.appendChild(leftWrap);
+
+                if (canDelete) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn btn-danger-soft btn-small';
+                    delBtn.dataset.removeOrigin = origin;
+                    delBtn.textContent = 'Hapus';
+                    row.appendChild(delBtn);
+                }
+
                 corsOriginListEl.appendChild(row);
             });
         }
@@ -839,7 +862,11 @@
         async function loadCorsOrigins() {
             try {
                 const data = await callApi('/cors/origins', 'GET');
-                if (Array.isArray(data.dynamicOrigins)) {
+                if (Array.isArray(data.items)) {
+                    allowedDomainList = data.items;
+                    renderCorsOriginList();
+                    saveToLocalStorage();
+                } else if (Array.isArray(data.dynamicOrigins)) {
                     allowedDomainList = data.dynamicOrigins;
                     renderCorsOriginList();
                     saveToLocalStorage();
@@ -855,7 +882,9 @@
             setButtonBusy(addCorsOriginBtn, true, 'Menyimpan...');
             try {
                 const data = await callApi('/cors/origins', 'POST', { origin: normalized });
-                allowedDomainList = Array.isArray(data.dynamicOrigins) ? data.dynamicOrigins : Array.from(new Set([...allowedDomainList, normalized]));
+                allowedDomainList = Array.isArray(data.items)
+                    ? data.items
+                    : (Array.isArray(data.dynamicOrigins) ? data.dynamicOrigins : allowedDomainList);
                 corsOriginInputEl.value = '';
                 renderCorsOriginList();
                 saveToLocalStorage();
@@ -872,7 +901,9 @@
             if (!targetOrigin) return;
             try {
                 const data = await callApi(`/cors/origins?origin=${encodeURIComponent(targetOrigin)}`, 'DELETE');
-                allowedDomainList = Array.isArray(data.dynamicOrigins) ? data.dynamicOrigins : allowedDomainList.filter((item) => item !== targetOrigin);
+                allowedDomainList = Array.isArray(data.items)
+                    ? data.items
+                    : (Array.isArray(data.dynamicOrigins) ? data.dynamicOrigins : allowedDomainList.filter((item) => (typeof item === 'string' ? item : item.origin) !== targetOrigin));
                 renderCorsOriginList();
                 saveToLocalStorage();
                 logMsg('Domain Dihapus', data);
