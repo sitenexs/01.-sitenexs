@@ -34,7 +34,6 @@
             --primary-glow: rgba(37, 99, 235, 0.16);
             --accent: #10b981;
             --bg-body: #f1f5f9;
-            --bg-sidebar: #ffffff;
             --bg-card: #ffffff;
             --bg-surface-2: #f8fafc;
             --bg-code: #0b1120;
@@ -45,13 +44,13 @@
             --border-primary: rgba(37, 99, 235, 0.32);
             --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
             --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -10px rgba(15, 23, 42, 0.06);
-            --shadow-float: 0 20px 44px -14px rgba(15, 23, 42, 0.18);
+            --shadow-float: 0 22px 48px -12px rgba(15, 23, 42, 0.28);
             --shadow-btn: 0 4px 14px rgba(37, 99, 235, 0.25);
-            --sidebar-w: 256px;
-            --topbar-h: 64px;
+            --topbar-h: 62px;
+            --bottomnav-h: 66px;
             --radius-sm: 8px;
-            --radius-md: 10px;
-            --radius-lg: 14px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
             --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
             --transition: all 0.2s var(--ease-smooth);
         }
@@ -82,7 +81,7 @@
 
         @keyframes lampPulse {
             0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.2); opacity: 0.75; }
+            50% { transform: scale(1.22); opacity: 0.72; }
         }
 
         @keyframes spinSmooth {
@@ -110,233 +109,15 @@
             100% { opacity: 1; transform: translateY(0); }
         }
 
-        /* Brand & Navbar Links */
-        .logo {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.55rem;
-            font-weight: 700;
-            flex-shrink: 0;
-        }
-
-        .logo-img {
-            height: 32px;
-            width: 32px;
-            border-radius: 8px;
-            object-fit: cover;
-            border: 1px solid var(--border-subtle);
-        }
-
-        .logo-stack { display: flex; flex-direction: column; line-height: 1.12; }
-        .logo-text { font-size: 0.92rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.02em; }
-        .logo-subtext { font-size: 0.66rem; font-weight: 600; color: var(--primary); }
-
-        .topbar-nav {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-            margin-left: 0.75rem;
-        }
-
-        .topbar-nav-link {
-            padding: 0.38rem 0.7rem;
-            border-radius: var(--radius-sm);
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            background: transparent;
-            border: 1px solid transparent;
-            cursor: pointer;
-            font-family: inherit;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            transition: var(--transition);
-            white-space: nowrap;
-        }
-
-        .topbar-nav-link:hover {
-            color: var(--text-main);
-            background: var(--bg-surface-2);
-        }
-
-        .topbar-nav-link.active {
-            color: var(--primary-strong);
-            background: var(--primary-soft);
-            border-color: rgba(37, 99, 235, 0.2);
-            font-weight: 700;
-        }
-
-        /* User & Profile */
-        .user-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.42rem;
-            padding: 0.22rem 0.6rem 0.22rem 0.25rem;
-            border-radius: var(--radius-sm);
-            background: var(--bg-surface-2);
-            border: 1px solid var(--border-subtle);
-            font-size: 0.74rem;
-            font-weight: 600;
-            color: var(--text-main);
-            max-width: 190px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .user-avatar {
-            width: 22px;
-            height: 22px;
-            border-radius: 6px;
-            object-fit: cover;
-            flex-shrink: 0;
-            background: var(--primary-soft);
-        }
-
-        .user-avatar-fallback {
-            width: 22px;
-            height: 22px;
-            border-radius: 6px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--primary-soft);
-            color: var(--primary);
-            font-size: 0.7rem;
-            flex-shrink: 0;
-        }
-
-        .sidebar-profile-card {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            padding: 0.65rem 0.75rem;
-            border-radius: var(--radius-md);
-            background: var(--bg-surface-2);
-            border: 1px solid var(--border-subtle);
-        }
-
-        .sidebar-profile-card .user-avatar,
-        .sidebar-profile-card .user-avatar-fallback { width: 34px; height: 34px; font-size: 0.85rem; border-radius: 9px; }
-        .sidebar-profile-meta { min-width: 0; flex: 1; }
-        .sidebar-profile-name { font-size: 0.8rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .sidebar-profile-sub { font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-        /* Shell & Sidebar */
-        .console-shell { display: none; min-height: 100dvh; }
+        .console-shell { display: none; min-height: 100dvh; flex-direction: column; }
         .console-shell.authenticated { display: flex; }
 
-        .console-sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: var(--sidebar-w);
-            height: 100dvh;
-            background: var(--bg-sidebar);
-            border-right: 1px solid var(--border-subtle);
-            display: flex;
-            flex-direction: column;
-            z-index: 1002;
-            transition: transform 0.25s var(--ease-smooth);
-        }
-
-        .sidebar-brand {
-            height: var(--topbar-h);
-            padding: 0 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-
-        .sidebar-body {
-            flex: 1;
-            overflow-y: auto;
-            padding: 0.85rem 0.75rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1.1rem;
-        }
-
-        .sidebar-group-title {
-            font-size: 0.66rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-            color: var(--text-muted);
-            padding: 0 0.65rem 0.35rem 0.65rem;
-        }
-
-        .sidebar-menu { display: flex; flex-direction: column; gap: 0.2rem; }
-
-        .tab-btn, .sidebar-link {
-            width: 100%;
-            text-align: left;
-            padding: 0.56rem 0.75rem;
-            border-radius: var(--radius-sm);
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--text-muted);
-            font-family: inherit;
-            font-size: 0.81rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            transition: var(--transition);
-        }
-
-        .tab-btn i, .sidebar-link i {
-            width: 18px;
-            text-align: center;
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            flex-shrink: 0;
-        }
-
-        .tab-btn:hover, .sidebar-link:hover {
-            color: var(--text-main);
-            background-color: var(--bg-surface-2);
-        }
-
-        .tab-btn.active, .sidebar-link.active {
-            color: var(--primary-strong);
-            background: var(--primary-soft);
-            border-color: rgba(37, 99, 235, 0.2);
-            font-weight: 700;
-        }
-
-        .tab-btn.active i, .sidebar-link.active i { color: var(--primary); }
-
-        .sidebar-footer {
-            padding: 0.75rem 1rem;
-            border-top: 1px solid var(--border-subtle);
-            background: var(--bg-surface-2);
-            font-size: 0.72rem;
-            color: var(--text-muted);
-        }
-
-        .sidebar-footer-links { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 0.35rem; font-weight: 600; }
-        .sidebar-footer-links a:hover { color: var(--primary); }
-
-        /* Main Area */
-        .console-main-wrap {
-            margin-left: var(--sidebar-w);
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            min-height: 100dvh;
-        }
-
+        /* Top Header */
         header.console-topbar {
             position: sticky;
             top: 0;
             height: var(--topbar-h);
-            background: rgba(255, 255, 255, 0.94);
+            background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-subtle);
             padding: 0 1.25rem;
@@ -347,12 +128,77 @@
             z-index: 1000;
         }
 
-        .topbar-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
-        .topbar-page-info { display: flex; flex-direction: column; min-width: 0; }
-        .topbar-title { font-size: 0.9rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .topbar-sub { font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
 
-        .nav-actions { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
+        .logo-img {
+            height: 34px;
+            width: 34px;
+            border-radius: 9px;
+            object-fit: cover;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .logo-stack { display: flex; flex-direction: column; line-height: 1.15; }
+        .logo-text { font-size: 0.94rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.02em; }
+        .logo-subtext { font-size: 0.68rem; font-weight: 700; color: var(--primary); }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.25rem 0.65rem 0.25rem 0.28rem;
+            border-radius: 999px;
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #userAccountLabel {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--primary-soft);
+        }
+
+        .user-avatar-fallback {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 0.72rem;
+            flex-shrink: 0;
+        }
 
         /* Status Indicators */
         .status-lamp {
@@ -373,15 +219,15 @@
         .status-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.42rem;
-            padding: 0.3rem 0.65rem;
+            gap: 0.45rem;
+            padding: 0.34rem 0.75rem;
             border-radius: 999px;
-            font-size: 0.72rem;
+            font-size: 0.73rem;
             font-weight: 700;
             background-color: #fef2f2;
             color: #b91c1c;
             border: 1px solid rgba(239, 68, 68, 0.22);
-            max-width: 175px;
+            max-width: 210px;
         }
 
         .status-pill.connected {
@@ -462,80 +308,85 @@
         .btn-full { width: 100%; }
         .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.5rem; }
 
-        /* Mobile Drawer */
-        .hamburger {
-            display: none;
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-sm);
-            width: 34px; height: 34px;
-            align-items: center; justify-content: center;
-            color: var(--text-main); cursor: pointer;
+        /* Main Workspace */
+        .container { max-width: 1120px; width: 100%; margin: 0 auto; padding: 0 1.25rem; }
+
+        .console-main {
+            flex: 1;
+            padding: 1.15rem 0 calc(var(--bottomnav-h) + 1.5rem) 0;
         }
 
-        .sidebar-close {
-            display: none;
-            background: var(--bg-surface-2);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-sm);
-            width: 30px; height: 30px;
-            align-items: center; justify-content: center;
-            color: var(--text-muted); cursor: pointer;
-        }
-
-        .sidebar-overlay {
-            position: fixed; inset: 0;
-            background: rgba(15, 23, 42, 0.48);
-            backdrop-filter: blur(3px);
-            opacity: 0; visibility: hidden;
-            transition: var(--transition);
-            z-index: 1001;
-        }
-
-        .sidebar-overlay.active { opacity: 1; visibility: visible; }
-        .sidebar-status-box, .sidebar-actions { display: none; }
-
-        /* Layout & Workspace Header */
-        .container { max-width: 1380px; width: 100%; margin: 0 auto; padding: 0 1.25rem; }
-        .console-hero { padding: 0.9rem 0 0.7rem 0; }
-
-        .hero-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            padding: 0.85rem 1.15rem;
-            box-shadow: var(--shadow-card);
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 1rem; flex-wrap: wrap;
-        }
-
-        .badge-pill {
-            display: inline-flex; align-items: center; gap: 0.35rem;
-            padding: 0.16rem 0.55rem;
-            background: var(--primary-soft); color: var(--primary-strong);
-            border-radius: 6px; font-size: 0.66rem; font-weight: 700;
-            margin-bottom: 0.22rem;
-        }
-
-        .hero-box h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.1rem; }
-        .hero-box h1 span { color: var(--primary); }
-        .hero-box p { font-size: 0.75rem; color: var(--text-muted); }
-
-        .console-main { flex: 1; padding: 0 0 1rem 0; display: flex; flex-direction: column; }
-        .console-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(300px, 0.88fr); gap: 1rem; align-items: stretch; flex: 1; }
-        .console-side { display: flex; flex-direction: column; }
-
-        .panel { display: none; height: 100%; }
+        .panel { display: none; }
         .panel.active { display: block; animation: panelEnter 0.22s var(--ease-smooth); }
 
-        .link-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; height: 100%; }
+        /* 2-Column Stats & Quick Menu on Home */
+        .stats-2col {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1rem;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+        }
+
+        .stat-label { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+        .stat-value { font-size: 0.95rem; font-weight: 800; color: var(--text-main); margin-top: 0.15rem; }
+        .stat-icon {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--primary-soft); color: var(--primary); font-size: 0.95rem; flex-shrink: 0;
+        }
+
+        .quick-menu-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.7rem;
+            margin-top: 0.5rem;
+        }
+
+        .quick-menu-btn {
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 0.65rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quick-menu-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary-strong);
+        }
+
+        .quick-menu-btn i { font-size: 1rem; color: var(--primary); }
+
+        .link-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
         .link-grid .card { margin-bottom: 0; display: flex; flex-direction: column; }
 
         .card {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 1.05rem 1.2rem;
+            padding: 1.1rem 1.25rem;
             margin-bottom: 1rem;
             box-shadow: var(--shadow-card);
         }
@@ -551,7 +402,7 @@
         }
 
         .card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.25rem; flex-wrap: wrap; }
-        .card h3 { font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+        .card h3 { font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
         .card h3 i { width: 26px; height: 26px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary); font-size: 0.78rem; }
 
         .tag-pill { font-size: 0.66rem; font-weight: 700; color: var(--primary-strong); background-color: var(--primary-soft); padding: 0.18rem 0.6rem; border-radius: 999px; }
@@ -559,10 +410,10 @@
 
         code { background-color: var(--bg-surface-2); color: var(--text-main); padding: 0.12rem 0.4rem; border-radius: 5px; font-size: 0.7rem; font-weight: 500; border: 1px solid var(--border-subtle); }
 
-        label { display: block; font-size: 0.73rem; font-weight: 600; color: var(--text-main); margin-top: 0.5rem; margin-bottom: 0.2rem; }
+        label { display: block; font-size: 0.73rem; font-weight: 600; color: var(--text-main); margin-top: 0.55rem; margin-bottom: 0.22rem; }
 
         input, textarea, select {
-            width: 100%; padding: 0.5rem 0.72rem;
+            width: 100%; padding: 0.52rem 0.75rem;
             border-radius: var(--radius-sm); border: 1px solid var(--border-medium);
             background-color: var(--bg-surface-2); color: var(--text-main);
             font-family: inherit; font-size: 0.8rem; transition: var(--transition);
@@ -571,6 +422,31 @@
         input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); background-color: #ffffff; box-shadow: 0 0 0 3px var(--primary-glow); }
         textarea { min-height: 66px; resize: vertical; }
         .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+
+        /* Custom AI Mode Box */
+        .custom-ai-fields {
+            display: none;
+            margin-top: 0.6rem;
+            padding: 0.75rem 0.85rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .custom-ai-fields.active {
+            display: block;
+            animation: panelEnter 0.2s var(--ease-smooth);
+        }
+
+        .default-ai-summary {
+            margin-top: 0.6rem;
+            padding: 0.7rem 0.85rem;
+            border-radius: var(--radius-md);
+            background: var(--primary-soft);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            font-size: 0.74rem;
+            color: var(--primary-strong);
+        }
 
         /* Blast Table */
         .blast-table-wrap { margin-top: 0.65rem; max-height: 205px; overflow: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background-color: #ffffff; }
@@ -583,7 +459,7 @@
 
         /* QR & Pairing */
         .qr-area {
-            flex: 1; min-height: 190px;
+            flex: 1; min-height: 185px;
             border: 1px dashed var(--border-medium);
             border-radius: var(--radius-md);
             background-color: var(--bg-surface-2);
@@ -612,489 +488,524 @@
 
         .code-snippet { margin-top: 0.45rem; background-color: var(--bg-code); border: 1px solid #1e293b; border-radius: var(--radius-sm); padding: 0.65rem 0.75rem; font-size: 0.69rem; line-height: 1.5; color: #93c5fd; white-space: pre-wrap; overflow-x: auto; }
 
-        /* Activity Log */
-        .log-card { margin-bottom: 0; height: 100%; display: flex; flex-direction: column; }
-        .log-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+        /* Floating Draggable & Closable Console Log */
+        .floating-log-toggle {
+            position: fixed;
+            right: 1rem;
+            bottom: calc(var(--bottomnav-h) + 0.85rem);
+            z-index: 1040;
+            box-shadow: var(--shadow-float);
+            border-radius: 999px;
+            padding: 0.5rem 0.9rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .floating-log-window {
+            position: fixed;
+            right: 1rem;
+            bottom: calc(var(--bottomnav-h) + 3.6rem);
+            width: min(390px, calc(100vw - 2rem));
+            height: 300px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-float);
+            display: none;
+            flex-direction: column;
+            z-index: 1050;
+            overflow: hidden;
+        }
+
+        .floating-log-window.open {
+            display: flex;
+            animation: panelEnter 0.18s var(--ease-smooth);
+        }
+
+        .floating-log-header {
+            padding: 0.55rem 0.8rem;
+            background: var(--bg-surface-2);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .floating-log-header:active { cursor: grabbing; }
+
+        .floating-log-title {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .floating-log-controls { display: flex; align-items: center; gap: 0.35rem; }
+
+        .floating-log-body {
+            flex: 1;
+            padding: 0.65rem;
+            background: var(--bg-code);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
 
         #logBox {
-            flex: 1; background-color: var(--bg-code); border: 1px solid #1e293b;
-            border-radius: var(--radius-sm); padding: 0.75rem 0.85rem;
-            font-size: 0.7rem; line-height: 1.5; color: #e2e8f0;
-            white-space: pre-wrap; min-height: 220px; max-height: calc(100dvh - 180px); overflow-y: auto;
+            flex: 1;
+            background-color: transparent;
+            color: #e2e8f0;
+            font-size: 0.69rem;
+            line-height: 1.48;
+            white-space: pre-wrap;
+            overflow-y: auto;
         }
 
-        /* Footer */
-        footer.console-footer {
-            background-color: var(--bg-card);
+        /* Bottom Navigation */
+        nav.bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--bottomnav-h);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
             border-top: 1px solid var(--border-subtle);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            z-index: 1020;
+            padding: 0 0.25rem;
+        }
+
+        .tab-btn.bottom-nav-btn {
+            border: none;
+            background: transparent;
             color: var(--text-muted);
-            padding: 0.6rem 1.25rem;
-            font-size: 0.72rem;
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 0.75rem; flex-wrap: wrap;
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.22rem;
+            cursor: pointer;
+            transition: var(--transition);
         }
 
-        .footer-links { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-weight: 600; }
-        .footer-links a:hover { color: var(--primary); }
+        .tab-btn.bottom-nav-btn i { font-size: 1rem; }
 
-        @media (max-width: 1180px) {
-            .topbar-nav { display: none; }
+        .tab-btn.bottom-nav-btn.active {
+            color: var(--primary-strong);
+            font-weight: 700;
         }
 
-        @media (max-width: 1080px) {
-            .console-grid { grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
-            #logBox { min-height: 140px; max-height: 185px; }
-        }
-
-        @media (max-width: 820px) {
-            .console-sidebar { transform: translateX(-100%); }
-            .console-sidebar.active { transform: translateX(0); box-shadow: var(--shadow-float); }
-            .console-main-wrap { margin-left: 0; }
-            .hamburger, .sidebar-close { display: inline-flex; }
-            .nav-actions { display: none; }
-            .sidebar-status-box { display: flex; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.55rem 0.7rem; align-items: center; justify-content: space-between; font-size: 0.74rem; font-weight: 600; }
-            .sidebar-actions { display: flex; flex-direction: column; gap: 0.45rem; margin-top: auto; padding-top: 0.65rem; }
+        @media (max-width: 768px) {
+            .stats-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+            .quick-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .link-grid { grid-template-columns: minmax(0, 1fr); }
-            .container, header.console-topbar { padding-left: 0.9rem; padding-right: 0.9rem; }
-        }
-
-        @media (max-width: 600px) {
             .grid-2 { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
+            .user-chip { max-width: 135px; }
+            header.console-topbar { padding: 0 0.85rem; }
+            .container { padding: 0 0.85rem; }
+            #signOutUserBtn span, #logoutBtn span { display: none; }
         }
     </style>
 </head>
 <body>
     <div id="consoleShell" class="console-shell">
-        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <header class="console-topbar">
+            <a href="./https://sitenexs.com/wa-gateway" class="logo">
+                <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs Logo" class="logo-img" onerror="this.style.display='none'">
+                <span class="logo-stack">
+                    <span class="logo-text">Sitenexs</span>
+                    <span class="logo-subtext">WA Gateway</span>
+                </span>
+            </a>
 
-        <aside class="console-sidebar" id="mobileSidebar">
-            <div class="sidebar-brand">
-                <a href="./https://sitenexs.com/wa-gateway" class="logo">
-                    <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs Logo" class="logo-img" onerror="this.style.display='none'">
-                    <span class="logo-stack">
-                        <span class="logo-text">Sitenexs</span>
-                        <span class="logo-subtext">Gateway Console</span>
-                    </span>
-                </a>
-                <button class="sidebar-close" id="sidebarClose" aria-label="Tutup">
-                    <i class="fas fa-times"></i>
-                </button>
+            <div class="topbar-right">
+                <div id="userAccountBadge" class="user-chip" title="">
+                    <img id="topbarAvatarImg" class="user-avatar" alt="Foto Profil" style="display:none;" referrerpolicy="no-referrer">
+                    <span id="topbarAvatarFallback" class="user-avatar-fallback"><i class="fas fa-user"></i></span>
+                    <span id="userAccountLabel">Akun</span>
+                </div>
+                <button id="logoutBtn" type="button" class="btn btn-danger-soft btn-small" title="Logout WA"><i class="fas fa-power-off"></i> <span>Logout WA</span></button>
+                <button id="signOutUserBtn" type="button" class="btn btn-outline btn-small" title="Keluar Akun"><i class="fas fa-arrow-right-from-bracket"></i> <span>Keluar</span></button>
             </div>
+        </header>
 
-            <div class="sidebar-body">
-                <div id="drawerProfileCard" class="sidebar-profile-card">
-                    <img id="drawerAvatarImg" class="user-avatar" alt="Foto Profil" style="display:none;" referrerpolicy="no-referrer">
-                    <span id="drawerAvatarFallback" class="user-avatar-fallback"><i class="fas fa-user"></i></span>
-                    <div class="sidebar-profile-meta">
-                        <div id="drawerProfileName" class="sidebar-profile-name">Pengguna</div>
-                        <div id="drawerProfileSub" class="sidebar-profile-sub">Akun aktif</div>
+        <main class="console-main">
+            <div class="container">
+                <!-- Panel 1: Beranda / Tautkan WA -->
+                <div id="panel-tautkan" class="panel active">
+                    <div class="stats-2col">
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">Status WhatsApp</div>
+                                <div class="stat-value" id="connBadge">
+                                    <span style="display:inline-flex;align-items:center;gap:0.4rem;">
+                                        <span id="statusLamp" class="status-lamp"></span>
+                                        <span id="connLabel">Belum terhubung</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="stat-icon"><i class="fab fa-whatsapp"></i></span>
+                        </div>
+
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">Penerima Blast</div>
+                                <div class="stat-value" id="blastCountBadge">0 Penerima</div>
+                            </div>
+                            <span class="stat-icon"><i class="fas fa-bullhorn"></i></span>
+                        </div>
+                    </div>
+
+                    <div id="connectedStatusCard" class="card" style="display: none;">
+                        <div class="card-head">
+                            <h3><i class="fas fa-circle-check" style="color:#10b981;background:#ecfdf5;"></i> Status WhatsApp: Tersambung</h3>
+                            <span class="tag-pill" style="background:#ecfdf5;color:#047857;">Tersambung</span>
+                        </div>
+                        <div id="connectedBanner" class="connected-banner">
+                            <div>
+                                <div style="font-weight: 700; font-size: 0.86rem;"><i class="fas fa-circle-check"></i> WhatsApp Tersambung</div>
+                                <div id="connectedDetailText" style="font-size: 0.75rem; opacity: 0.92; margin-top: 0.15rem;">Sesi WhatsApp aktif.</div>
+                            </div>
+                            <button id="connectedLogoutBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-power-off"></i> <span>Putuskan</span></button>
+                        </div>
+                        <div id="logoutLoadingBanner" class="action-loading-banner danger">
+                            <span class="loader-orbit"></span>
+                            <span>Menghentikan sesi<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                        </div>
+                    </div>
+
+                    <div id="linkMethodsGrid" class="link-grid" style="margin-bottom: 1rem;">
+                        <div id="qrCard" class="card">
+                            <div class="card-head">
+                                <h3><i class="fas fa-qrcode"></i> Kode QR</h3>
+                                <span class="tag-pill">Scan QR</span>
+                            </div>
+                            <p class="hint">Pindai QR untuk menautkan WhatsApp.</p>
+                            <div class="qr-area">
+                                <div id="qrLoaderStage" class="loader-qr-stage">
+                                    <div class="loader-qr-ring"></div>
+                                    <div class="loader-qr-ring-inner"></div>
+                                    <div class="loader-qr-core"></div>
+                                </div>
+                                <canvas id="qrCanvas" style="display: none;"></canvas>
+                                <span id="qrText" class="hint" style="margin:0;">Menyiapkan QR...</span>
+                            </div>
+                            <div class="btn-row" style="margin-top: 0;">
+                                <button id="autoPollBtn" type="button" class="btn btn-outline" style="flex:1;"><i class="fas fa-sync-alt"></i> <span>Auto-Sinkron: ON</span></button>
+                                <button id="refreshQrBtn" type="button" class="btn btn-outline btn-small" title="Muat Ulang QR"><i class="fas fa-rotate-right"></i></button>
+                            </div>
+                        </div>
+
+                        <div id="pairingCard" class="card">
+                            <div class="card-head">
+                                <h3><i class="fas fa-mobile-screen"></i> Kode Pairing</h3>
+                                <span class="tag-pill">Nomor HP</span>
+                            </div>
+                            <p class="hint">Format nomor <code>08xx xxxx xxxx</code>.</p>
+
+                            <label for="pairPhone">Nomor WhatsApp</label>
+                            <input id="pairPhone" type="tel" inputmode="tel" pattern="[0-9\s]*" placeholder="0812 3456 7890" />
+
+                            <button id="pairBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.75rem;"><i class="fas fa-link"></i> <span>Minta Kode Pairing</span></button>
+
+                            <div id="pairingLoading" class="action-loading-banner">
+                                <span class="loader-orbit"></span>
+                                <span>Membuat kode pairing<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                            </div>
+
+                            <div id="pairingWrap" class="pairing-wrap">
+                                <div id="pairingBox" class="pairing-code" title="Salin kode"></div>
+                                <div class="pairing-actions">
+                                    <span id="copyHint">Klik kode untuk menyalin.</span>
+                                    <button id="copyPairBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-copy"></i> <span>Salin</span></button>
+                                </div>
+                            </div>
+
+                            <div class="pairing-steps">WA &rarr; <em>Perangkat tertaut</em> &rarr; <em>Tautkan dengan nomor telepon</em> &rarr; masukkan kode.</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h3><i class="fas fa-bolt"></i> Menu Cepat</h3>
+                            <span class="tag-pill" id="aiKeyBadge">Default</span>
+                        </div>
+                        <div class="quick-menu-grid">
+                            <button type="button" class="quick-menu-btn" data-quick-tab="otp"><i class="fas fa-key"></i> <span>Kirim OTP</span></button>
+                            <button type="button" class="quick-menu-btn" data-quick-tab="autoreply"><i class="fas fa-robot"></i> <span>Auto-Reply</span></button>
+                            <button type="button" class="quick-menu-btn" data-quick-tab="blast"><i class="fas fa-paper-plane"></i> <span>Blast Pesan</span></button>
+                            <button type="button" class="quick-menu-btn" id="quickOpenLogBtn"><i class="fas fa-terminal"></i> <span>Buka Log</span></button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="sidebar-status-box">
-                    <span style="display:inline-flex;align-items:center;gap:0.45rem;min-width:0;">
-                        <span id="drawerLamp" class="status-lamp"></span>
-                        <span id="drawerConnLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Belum terhubung</span>
-                    </span>
-                </div>
-
-                <div>
-                    <div class="sidebar-group-title">Workspace</div>
-                    <ul class="sidebar-menu">
-                        <li><button type="button" class="tab-btn sidebar-link active" data-tab="tautkan"><i class="fas fa-qrcode"></i> <span>1. Tautkan WA</span></button></li>
-                        <li><button type="button" class="tab-btn sidebar-link" data-tab="otp"><i class="fas fa-key"></i> <span>2. OTP API</span></button></li>
-                        <li><button type="button" class="tab-btn sidebar-link" data-tab="autoreply"><i class="fas fa-robot"></i> <span>3. Auto-Reply</span></button></li>
-                        <li><button type="button" class="tab-btn sidebar-link" data-tab="blast"><i class="fas fa-paper-plane"></i> <span>4. Blast & Jadwal</span></button></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <div class="sidebar-group-title">Referensi</div>
-                    <ul class="sidebar-menu">
-                        <li><a href="./https://sitenexs.com/wa-gateway" class="sidebar-link"><i class="fas fa-arrow-up-right-from-square"></i> <span>Halaman Utama</span></a></li>
-                        <li><a href="mailto:admin@sitenexs.com" class="sidebar-link"><i class="fas fa-headset"></i> <span>Dukungan Teknis</span></a></li>
-                    </ul>
-                </div>
-
-                <div class="sidebar-actions">
-                    <button id="mobileLogoutBtn" type="button" class="btn btn-danger-soft btn-full"><i class="fas fa-right-from-bracket"></i> <span>Putuskan WA</span></button>
-                    <button id="mobileSignOutUserBtn" type="button" class="btn btn-outline btn-full"><i class="fas fa-arrow-right-from-bracket"></i> <span>Keluar Akun</span></button>
-                </div>
-            </div>
-
-            <div class="sidebar-footer">
-                <div>Endpoint: <code>api.sitenexs.com</code></div>
-                <div class="sidebar-footer-links">
-                    <a href="./https://sitenexs.com/wa-gateway">Beranda</a>
-                    <a href="mailto:admin@sitenexs.com">admin@sitenexs.com</a>
-                </div>
-            </div>
-        </aside>
-
-        <div class="console-main-wrap">
-            <header class="console-topbar">
-                <div class="topbar-left">
-                    <button class="hamburger" id="hamburgerBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
-                    <a href="./https://sitenexs.com/wa-gateway" class="logo">
-                        <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs" class="logo-img" onerror="this.style.display='none'">
-                        <span class="logo-text">Sitenexs</span>
-                    </a>
-                    <nav class="topbar-nav" aria-label="Navigasi Utama">
-                        <button type="button" class="tab-btn topbar-nav-link active" data-tab="tautkan"><i class="fas fa-qrcode"></i> <span>Tautkan WA</span></button>
-                        <button type="button" class="tab-btn topbar-nav-link" data-tab="otp"><i class="fas fa-key"></i> <span>OTP API</span></button>
-                        <button type="button" class="tab-btn topbar-nav-link" data-tab="autoreply"><i class="fas fa-robot"></i> <span>Auto-Reply</span></button>
-                        <button type="button" class="tab-btn topbar-nav-link" data-tab="blast"><i class="fas fa-paper-plane"></i> <span>Blast &amp; Jadwal</span></button>
-                    </nav>
-                </div>
-
-                <div class="nav-actions">
-                    <div id="userAccountBadge" class="user-chip" title="">
-                        <img id="topbarAvatarImg" class="user-avatar" alt="Foto Profil" style="display:none;" referrerpolicy="no-referrer">
-                        <span id="topbarAvatarFallback" class="user-avatar-fallback"><i class="fas fa-user"></i></span>
-                        <span id="userAccountLabel">Akun</span>
+                <!-- Panel 2: OTP & CORS -->
+                <div id="panel-otp" class="card panel">
+                    <div class="card-head">
+                        <h3><i class="fas fa-key"></i> OTP API &amp; CORS</h3>
+                        <span class="tag-pill">REST API</span>
                     </div>
-                    <div id="connBadge" class="status-pill">
-                        <span id="statusLamp" class="status-lamp"></span>
-                        <span id="connLabel">Belum terhubung</span>
-                    </div>
-                    <button id="logoutBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-power-off"></i> <span>Putuskan WA</span></button>
-                    <button id="signOutUserBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-arrow-right-from-bracket"></i> <span>Keluar</span></button>
-                </div>
-            </header>
+                    <p class="hint">Kosongkan kode kustom untuk generate otomatis.</p>
 
-            <section class="console-hero">
-                <div class="container">
-                    <div class="hero-box">
+                    <div class="grid-2">
+                        <div><label for="otpPhone">Nomor HP</label><input id="otpPhone" type="tel" inputmode="tel" pattern="[0-9\s]*" placeholder="0812 3456 7890" /></div>
+                        <div><label for="otpCustomCode">Kode OTP (Opsional)</label><input id="otpCustomCode" type="text" inputmode="numeric" placeholder="839201" /></div>
+                    </div>
+
+                    <div class="grid-2">
                         <div>
-                            <div class="badge-pill"><i class="fas fa-sliders"></i> <span id="topbarPageTitle">1. Tautkan WA</span></div>
-                            <h1>WhatsApp <span>Gateway Dashboard</span></h1>
-                            <p>Manajemen sesi perangkat, endpoint OTP &amp; CORS, auto-reply AI, serta blast &amp; jadwal pesan.</p>
+                            <label for="otpLength">Panjang Digit</label>
+                            <select id="otpLength">
+                                <option value="4">4 Digit</option>
+                                <option value="6" selected>6 Digit</option>
+                                <option value="8">8 Digit</option>
+                            </select>
                         </div>
-                        <div class="status-pill" id="heroConnBadge">
-                            <span id="heroLamp" class="status-lamp"></span>
-                            <span id="heroConnLabel">Belum terhubung</span>
+                        <div><label for="otpExpiry">Berlaku (Menit)</label><input id="otpExpiry" type="number" inputmode="numeric" value="5" min="1" max="60" /></div>
+                    </div>
+
+                    <button id="sendOtpBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.75rem;"><i class="fas fa-paper-plane"></i> <span>Kirim OTP</span></button>
+
+                    <div id="otpLoadingBanner" class="action-loading-banner">
+                        <span class="loader-orbit"></span>
+                        <span id="otpLoadingText">Memproses OTP<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <div class="grid-2" style="align-items: end;">
+                        <div><label for="otpCode" style="margin-top: 0;">Kode Verifikasi</label><input id="otpCode" type="text" inputmode="numeric" placeholder="Masukkan kode OTP" /></div>
+                        <div><button id="verifyOtpBtn" type="button" class="btn btn-outline btn-full"><i class="fas fa-check-circle"></i> <span>Verifikasi</span></button></div>
+                    </div>
+
+                    <div class="api-meta-box">
+                        <div class="api-meta-row">
+                            <span><strong>Send:</strong> <code>POST /otp/send</code></span>
+                            <span><strong>Verify:</strong> <code>POST /otp/verify</code></span>
+                        </div>
+                        <div class="api-meta-row">
+                            <span id="copyCurlStatus">cURL:</span>
+                            <button id="copyOtpCurlBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-copy"></i> Salin cURL</button>
+                        </div>
+                        <div id="otpCurlBox" class="code-snippet"></div>
+                    </div>
+
+                    <div class="api-meta-box" id="corsDomainBox">
+                        <div class="api-meta-row">
+                            <strong>Domain / Origin Diizinkan (CORS)</strong>
+                            <span class="tag-pill" id="corsCountBadge">0 Domain</span>
+                        </div>
+                        <div class="grid-2" style="align-items: end; margin-top: 0.35rem;">
+                            <div><label for="corsOriginInput" style="margin-top:0;">Domain / Origin</label><input id="corsOriginInput" type="text" placeholder="https://account.sitenexs.com" /></div>
+                            <div><button id="addCorsOriginBtn" type="button" class="btn btn-primary btn-full"><i class="fas fa-plus"></i> <span>Tambah Domain</span></button></div>
+                        </div>
+                        <div id="corsOriginList" style="margin-top:0.45rem;"></div>
+                    </div>
+                </div>
+
+                <!-- Panel 3: Auto-Reply -->
+                <div id="panel-autoreply" class="card panel">
+                    <div class="card-head">
+                        <h3><i class="fas fa-robot"></i> Auto-Reply AI</h3>
+                        <span class="tag-pill" id="aiProviderModeBadge">Default</span>
+                    </div>
+                    <p class="hint">Pilih <strong>Default</strong> tanpa input tambahan, atau pilih <strong>Kostum</strong> untuk mengisi API, Endpoint, dan Model.</p>
+
+                    <div class="grid-2">
+                        <div>
+                            <label for="aiPresetMode" style="margin-top:0;">Pilihan Konfigurasi AI</label>
+                            <select id="aiPresetMode">
+                                <option value="default" selected>Default (Gemini Flash Lite)</option>
+                                <option value="custom">Kostum (API, Endpoint, Model)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="aiAutoReplyToggle" style="margin-top:0;">Mode Balasan</label>
+                            <select id="aiAutoReplyToggle">
+                                <option value="true" selected>AI + Keyword</option>
+                                <option value="false">Keyword Saja</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="defaultAiSummary" class="default-ai-summary">
+                        <div><strong>Model:</strong> <code>gemini-flash-lite-latest</code></div>
+                        <div style="margin-top:0.2rem;"><strong>Endpoint:</strong> <code>https://generativelanguage.googleapis.com/v1beta/openai/chat/completions</code></div>
+                    </div>
+
+                    <div id="customAiFields" class="custom-ai-fields">
+                        <label for="aiBaseUrlInput" style="margin-top:0;">Endpoint</label>
+                        <input id="aiBaseUrlInput" type="text" placeholder="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" />
+
+                        <div class="grid-2">
+                            <div>
+                                <label for="aiApiKeyInput">API Key</label>
+                                <input id="aiApiKeyInput" type="password" placeholder="Masukkan API key kostum" autocomplete="off" />
+                            </div>
+                            <div>
+                                <label for="aiModelInput">Model</label>
+                                <input id="aiModelInput" type="text" placeholder="gemini-flash-lite-latest" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden compatibility elements kept for existing script logic -->
+                    <div style="display:none;">
+                        <datalist id="aiBaseUrlSuggestions"></datalist>
+                        <button id="saveBaseUrlBtn" type="button"></button>
+                        <button id="deleteBaseUrlBtn" type="button"></button>
+                        <datalist id="savedApiKeysDatalist"></datalist>
+                        <input id="aiApiKeyLabel" type="text" />
+                        <button id="toggleApiKeyVisBtn" type="button"></button>
+                        <button id="saveApiKeyBtn" type="button"></button>
+                        <button id="deleteApiKeyBtn" type="button"></button>
+                        <datalist id="aiModelSuggestions"></datalist>
+                        <button id="saveModelBtn" type="button"></button>
+                        <button id="deleteModelBtn" type="button"></button>
+                    </div>
+
+                    <label for="aiSystemPrompt">Instruksi AI</label>
+                    <textarea id="aiSystemPrompt" placeholder="Peran AI saat membalas pesan..."></textarea>
+
+                    <div class="grid-2">
+                        <div><label for="replyKeyword">Keyword (Opsional)</label><input id="replyKeyword" type="text" placeholder="info, harga" /></div>
+                        <div><label for="replyText">Balasan (Opsional)</label><input id="replyText" type="text" placeholder="Teks balasan..." /></div>
+                    </div>
+
+                    <button id="saveReplyBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.75rem;"><i class="fas fa-floppy-disk"></i> <span>Simpan Konfigurasi</span></button>
+
+                    <div id="aiLoadingBanner" class="action-loading-banner">
+                        <span class="loader-orbit"></span>
+                        <span>Menyimpan konfigurasi<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                    </div>
+
+                    <div id="replyList"></div>
+                </div>
+
+                <!-- Panel 4: Blast & Jadwal -->
+                <div id="panel-blast" class="panel">
+                    <div class="link-grid">
+                        <div class="card">
+                            <div class="card-head">
+                                <h3><i class="fas fa-bullhorn"></i> Blast Berjeda</h3>
+                                <span class="tag-pill">Variabel</span>
+                            </div>
+                            <p class="hint">Gunakan <code>{nama}</code> dan <code>{nomor_hp}</code>.</p>
+
+                            <label for="blastPasteInput">Tempel Nama &amp; Nomor (1 baris = 1 penerima)</label>
+                            <textarea id="blastPasteInput" placeholder="Budi Santoso, 0812 3456 7890&#10;Siti | 0856-7890-1234&#10;0813 9988 7766"></textarea>
+                            <div class="btn-row">
+                                <button id="parseBlastPasteBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-table"></i> Isi ke Tabel</button>
+                                <button id="addBlastRowBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-plus"></i> Baris</button>
+                                <button id="clearBlastRowsBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-trash"></i> Kosongkan</button>
+                            </div>
+
+                            <div class="blast-table-wrap">
+                                <table class="blast-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 34%;">Nama</th>
+                                            <th style="width: 40%;">Nomor HP</th>
+                                            <th style="width: 26%;">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="blastRecipientsBody"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="grid-2">
+                                <div><label for="delayMin">Jeda Min (detik)</label><input id="delayMin" type="number" inputmode="numeric" value="3" min="1" max="120" /></div>
+                                <div><label for="delayMax">Jeda Maks (detik)</label><input id="delayMax" type="number" inputmode="numeric" value="7" min="1" max="120" /></div>
+                            </div>
+
+                            <label for="blastMessage">Pesan</label>
+                            <textarea id="blastMessage" placeholder="Halo {nama}, konfirmasi ke {nomor_hp}..."></textarea>
+
+                            <div class="blast-preview-box">
+                                <strong>Pratinjau Pesan:</strong>
+                                <div id="blastMessagePreview" style="margin-top: 0.2rem; color: var(--primary-strong); font-weight: 600;">-</div>
+                            </div>
+
+                            <button id="sendBlastBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.75rem;"><i class="fas fa-paper-plane"></i> <span>Kirim Blast</span></button>
+
+                            <div id="blastLoadingBanner" class="action-loading-banner">
+                                <span class="loader-orbit"></span>
+                                <span>Mengirim blast<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-head">
+                                <h3><i class="fas fa-clock"></i> Pesan Terjadwal</h3>
+                                <span class="tag-pill">Scheduler</span>
+                            </div>
+                            <p class="hint">Jam <code>HH:MM</code> atau interval menit.</p>
+
+                            <label for="schedPhone">Nomor Tujuan</label>
+                            <input id="schedPhone" type="tel" inputmode="tel" pattern="[0-9\s]*" placeholder="0812 3456 7890" />
+
+                            <div class="grid-2">
+                                <div>
+                                    <label for="schedMode">Mode</label>
+                                    <select id="schedMode">
+                                        <option value="once">Sekali (HH:MM)</option>
+                                        <option value="interval">Interval (Menit)</option>
+                                    </select>
+                                </div>
+                                <div><label for="schedValue">Jadwal</label><input id="schedValue" type="text" placeholder="08:00 atau 60" /></div>
+                            </div>
+
+                            <label for="schedMessage">Pesan</label>
+                            <textarea id="schedMessage" placeholder="Pesan otomatis..."></textarea>
+
+                            <button id="createSchedBtn" type="button" class="btn btn-outline btn-full" style="margin-top: 0.75rem;"><i class="fas fa-calendar-check"></i> <span>Simpan Jadwal</span></button>
+
+                            <div id="schedLoadingBanner" class="action-loading-banner">
+                                <span class="loader-orbit"></span>
+                                <span>Menyimpan jadwal<span class="typing-dots"><span></span><span></span><span></span></span></span>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </section>
+            </div>
+        </main>
 
-            <main class="console-main">
-                <div class="container console-grid">
-                    <section>
-                        <div id="panel-tautkan" class="panel active">
-                            <div id="connectedStatusCard" class="card" style="display: none;">
-                                <div class="card-head">
-                                    <h3><i class="fas fa-circle-check" style="color:#10b981;background:#ecfdf5;"></i> Status Sesi Perangkat</h3>
-                                    <span class="tag-pill" style="background:#ecfdf5;color:#047857;">Aktif</span>
-                                </div>
-                                <div id="connectedBanner" class="connected-banner">
-                                    <div>
-                                        <div style="font-weight: 700; font-size: 0.85rem;"><i class="fas fa-circle-check"></i> Perangkat Terhubung</div>
-                                        <div id="connectedDetailText" style="font-size: 0.75rem; opacity: 0.92; margin-top: 0.15rem;">Sesi WhatsApp aktif.</div>
-                                    </div>
-                                    <button id="connectedLogoutBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-power-off"></i> <span>Putuskan</span></button>
-                                </div>
-                                <div id="logoutLoadingBanner" class="action-loading-banner danger">
-                                    <span class="loader-orbit"></span>
-                                    <span>Menghentikan sesi<span class="typing-dots"><span></span><span></span><span></span></span></span>
-                                </div>
-                            </div>
+        <!-- Floating Draggable & Closable Console Log -->
+        <button id="toggleFloatingLogBtn" type="button" class="btn btn-primary floating-log-toggle">
+            <i class="fas fa-terminal"></i> <span>Console Log</span>
+        </button>
 
-                            <div id="linkMethodsGrid" class="link-grid">
-                                <div id="qrCard" class="card">
-                                    <div class="card-head">
-                                        <h3><i class="fas fa-qrcode"></i> Pemindaian QR</h3>
-                                        <span class="tag-pill">Sinkronisasi</span>
-                                    </div>
-                                    <p class="hint">Kode QR disegarkan otomatis saat sesi belum aktif.</p>
-                                    <div class="qr-area">
-                                        <div id="qrLoaderStage" class="loader-qr-stage">
-                                            <div class="loader-qr-ring"></div>
-                                            <div class="loader-qr-ring-inner"></div>
-                                            <div class="loader-qr-core"></div>
-                                        </div>
-                                        <canvas id="qrCanvas" style="display: none;"></canvas>
-                                        <span id="qrText" class="hint" style="margin:0;">Menyiapkan QR...</span>
-                                    </div>
-                                    <div class="btn-row" style="margin-top: 0;">
-                                        <button id="autoPollBtn" type="button" class="btn btn-outline" style="flex:1;"><i class="fas fa-sync-alt"></i> <span>Auto-Sinkron: ON</span></button>
-                                        <button id="refreshQrBtn" type="button" class="btn btn-outline btn-small" title="Muat Ulang QR"><i class="fas fa-rotate-right"></i></button>
-                                    </div>
-                                </div>
-
-                                <div id="pairingCard" class="card">
-                                    <div class="card-head">
-                                        <h3><i class="fas fa-mobile-screen"></i> Kode Tautan Nomor</h3>
-                                        <span class="tag-pill">Pairing</span>
-                                    </div>
-                                    <p class="hint">Masukkan nomor tujuan dengan format <code>08xx xxxx xxxx</code>.</p>
-
-                                    <label for="pairPhone">Nomor WhatsApp</label>
-                                    <input id="pairPhone" type="tel" inputmode="tel" pattern="[0-9\s]*" placeholder="0812 3456 7890" />
-
-                                    <button id="pairBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.75rem;"><i class="fas fa-link"></i> <span>Buat Pairing Code</span></button>
-
-                                    <div id="pairingLoading" class="action-loading-banner">
-                                        <span class="loader-orbit"></span>
-                                        <span>Membuat kode tautan<span class="typing-dots"><span></span><span></span><span></span></span></span>
-                                    </div>
-
-                                    <div id="pairingWrap" class="pairing-wrap">
-                                        <div id="pairingBox" class="pairing-code" title="Salin kode"></div>
-                                        <div class="pairing-actions">
-                                            <span id="copyHint">Klik kode untuk menyalin.</span>
-                                            <button id="copyPairBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-copy"></i> <span>Salin</span></button>
-                                        </div>
-                                    </div>
-
-                                    <div class="pairing-steps">Buka WhatsApp &rarr; <em>Perangkat tertaut</em> &rarr; <em>Tautkan dengan nomor telepon</em> &rarr; masukkan kode.</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div id="panel-otp" class="card panel">
-                            <div class="card-head">
-                                <h3><i class="fas fa-key"></i> Layanan OTP &amp; Akses Origin</h3>
-                                <span class="tag-pill">REST API</span>
-                            </div>
-                            <p class="hint">Biarkan kolom kode kosong untuk membuat kode acak otomatis.</p>
-
-                            <div class="grid-2">
-                                <div><label for="otpPhone">Nomor Penerima</label><input id="otpPhone" type="tel" inputmode="tel" pattern="[0-9\s]*" placeholder="0812 3456 7890" /></div>
-                                <div><label for="otpCustomCode">Kode Kustom (Opsional)</label><input id="otpCustomCode" type="text" inputmode="numeric" placeholder="839201" /></div>
-                            </div>
-
-                            <div class="grid-2">
-                                <div>
-                                    <label for="otpLength">Jumlah Digit</label>
-                                    <select id="otpLength">
-                                        <option value="4">4 Digit</option>
-                                        <option value="6" selected>6 Digit</option>
-                                        <option value="8">8 Digit</option>
-                                    </select>
-                                </div>
-                                <div><label for="otpExpiry">Durasi Berlaku (Menit)</label><input id="otpExpiry" type="number" inputmode="numeric" value="5" min="1" max="60" /></div>
-                            </div>
-
-                            <button id="sendOtpBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.75rem;"><i class="fas fa-paper-plane"></i> <span>Kirim Kode OTP</span></button>
-
-                            <div id="otpLoadingBanner" class="action-loading-banner">
-                                <span class="loader-orbit"></span>
-                                <span id="otpLoadingText">Memproses permintaan OTP<span class="typing-dots"><span></span><span></span><span></span></span></span>
-                            </div>
-
-                            <hr class="section-divider">
-
-                            <div class="grid-2" style="align-items: end;">
-                                <div><label for="otpCode" style="margin-top: 0;">Kode Verifikasi</label><input id="otpCode" type="text" inputmode="numeric" placeholder="Masukkan kode OTP" /></div>
-                                <div><button id="verifyOtpBtn" type="button" class="btn btn-outline btn-full"><i class="fas fa-check-circle"></i> <span>Verifikasi Kode</span></button></div>
-                            </div>
-
-                            <div class="api-meta-box">
-                                <div class="api-meta-row">
-                                    <span><strong>Send:</strong> <code>POST /otp/send</code></span>
-                                    <span><strong>Verify:</strong> <code>POST /otp/verify</code></span>
-                                </div>
-                                <div class="api-meta-row">
-                                    <span id="copyCurlStatus">Contoh Perintah cURL:</span>
-                                    <button id="copyOtpCurlBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-copy"></i> Salin cURL</button>
-                                </div>
-                                <div id="otpCurlBox" class="code-snippet"></div>
-                            </div>
-
-                            <div class="api-meta-box" id="corsDomainBox">
-                                <div class="api-meta-row">
-                                    <strong>Daftar Origin CORS</strong>
-                                    <span class="tag-pill" id="corsCountBadge">0 Domain</span>
-                                </div>
-                                <p class="hint" style="margin-top:0.25rem;">Tambahkan origin aplikasi web yang diizinkan memanggil API dari browser (contoh: <code>https://account.sitenexs.com</code>).</p>
-                                <div class="grid-2" style="align-items: end; margin-top: 0.35rem;">
-                                    <div><label for="corsOriginInput" style="margin-top:0;">URL Origin</label><input id="corsOriginInput" type="text" placeholder="https://account.sitenexs.com" /></div>
-                                    <div><button id="addCorsOriginBtn" type="button" class="btn btn-primary btn-full"><i class="fas fa-plus"></i> <span>Tambah Origin</span></button></div>
-                                </div>
-                                <div id="corsOriginList" style="margin-top:0.45rem;"></div>
-                            </div>
-                        </div>
-
-                        <div id="panel-autoreply" class="card panel">
-                            <div class="card-head">
-                                <h3><i class="fas fa-robot"></i> Konfigurasi Auto-Reply</h3>
-                                <span class="tag-pill" id="aiKeyBadge">AI Key</span>
-                            </div>
-                            <p class="hint">Default endpoint, API key, dan model sudah disiapkan untuk seluruh user serta disimpan di <code>localStorage</code> per akun.</p>
-
-                            <label for="aiBaseUrlInput">Base URL Endpoint</label>
-                            <input id="aiBaseUrlInput" type="text" list="aiBaseUrlSuggestions" value="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" placeholder="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" />
-                            <datalist id="aiBaseUrlSuggestions"></datalist>
-
-                            <div class="btn-row">
-                                <button id="saveBaseUrlBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-plus"></i> Simpan URL</button>
-                                <button id="deleteBaseUrlBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-trash"></i> Hapus URL</button>
-                            </div>
-
-                            <hr class="section-divider">
-
-                            <div class="grid-2">
-                                <div>
-                                    <label for="aiApiKeyInput" style="margin-top:0;">Kredensial API Key</label>
-                                    <input id="aiApiKeyInput" type="password" list="savedApiKeysDatalist" value="AQ.Ab8RN6K2dnzfcoNYOCTJ_zgcZ6t6d3DpbhqTKLwkIofLug2Ojg" placeholder="Masukkan API key" autocomplete="off" />
-                                    <datalist id="savedApiKeysDatalist"></datalist>
-                                </div>
-                                <div><label for="aiApiKeyLabel" style="margin-top:0;">Nama Label (Opsional)</label><input id="aiApiKeyLabel" type="text" value="Default Gemini" placeholder="Key Utama" /></div>
-                            </div>
-
-                            <div class="btn-row">
-                                <button id="toggleApiKeyVisBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-eye"></i> Tampilkan</button>
-                                <button id="saveApiKeyBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-bookmark"></i> Simpan Key</button>
-                                <button id="deleteApiKeyBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-trash"></i> Hapus Key</button>
-                            </div>
-
-                            <hr class="section-divider">
-
-                            <div class="grid-2">
-                                <div>
-                                    <label for="aiAutoReplyToggle" style="margin-top:0;">Mode Respon</label>
-                                    <select id="aiAutoReplyToggle">
-                                        <option value="true" selected>Asisten AI + Keyword</option>
-                                        <option value="false">Hanya Keyword</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="aiModelInput" style="margin-top:0;">Model LLM</label>
-                                    <input id="aiModelInput" type="text" list="aiModelSuggestions" value="gemini-flash-lite-latest" placeholder="gemini-flash-lite-latest" />
-                                    <datalist id="aiModelSuggestions"></datalist>
-                                </div>
-                            </div>
-
-                            <div class="btn-row">
-                                <button id="saveModelBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-plus"></i> Simpan Model</button>
-                                <button id="deleteModelBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-trash"></i> Hapus Model</button>
-                            </div>
-
-                            <label for="aiSystemPrompt">System Prompt</label>
-                            <textarea id="aiSystemPrompt" placeholder="Instruksi perilaku asisten saat membalas pesan..."></textarea>
-
-                            <div class="grid-2">
-                                <div><label for="replyKeyword">Kata Kunci (Opsional)</label><input id="replyKeyword" type="text" placeholder="info, harga" /></div>
-                                <div><label for="replyText">Teks Balasan (Opsional)</label><input id="replyText" type="text" placeholder="Balasan otomatis..." /></div>
-                            </div>
-
-                            <button id="saveReplyBtn" type="button" class="btn btn-primary btn-full" style="margin-top: 0.75rem;"><i class="fas fa-check"></i> <span>Terapkan Konfigurasi</span></button>
-
-                            <div id="aiLoadingBanner" class="action-loading-banner">
-                                <span class="loader-orbit"></span>
-                                <span>Menyimpan pengaturan<span class="typing-dots"><span></span><span></span><span></span></span></span>
-                            </div>
-
-                            <div id="replyList"></div>
-                        </div>
-
-                        <div id="panel-blast" class="panel">
-                            <div class="link-grid">
-                                <div class="card">
-                                    <div class="card-head">
-                                        <h3><i class="fas fa-paper-plane"></i> Kampanye Blast</h3>
-                                        <span class="tag-pill" id="blastCountBadge">0 Penerima</span>
-                                    </div>
-                                    <p class="hint">Dukungan placeholder dinamis <code>{nama}</code> dan <code>{nomor_hp}</code>.</p>
-
-                                    <label for="blastPasteInput">Impor Cepat Penerima (Satu Baris per Kontak)</label>
-                                    <textarea id="blastPasteInput" placeholder="Budi Santoso, 0812 3456 7890&#10;Siti | 0856-7890-1234&#10;0813 9988 7766"></textarea>
-                                    <div class="btn-row">
-                                        <button id="parseBlastPasteBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-table"></i> Masukkan ke Tabel</button>
-                                        <button id="addBlastRowBtn" type="button" class="btn btn-outline btn-small"><i class="fas fa-plus"></i> Tambah Baris</button>
-                                        <button id="clearBlastRowsBtn" type="button" class="btn btn-danger-soft btn-small"><i class="fas fa-trash"></i> Reset Tabel</button>
-                                    </div>
-
-                                    <div class="blast-table-wrap">
-                                        <table class="blast-table">
-                                            <thead>
-                                                <tr>
-                                                    <th style="width: 34%;">Nama</th>
-                                                    <th style="width: 40%;">Nomor HP</th>
-                                                    <th style="width: 26%;">Opsi</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="blastRecipientsBody"></tbody>
-                                        </table>
-                                    </div>
-
-                                    <div class="grid-2">
-                                        <div><label for="delayMin">Interval Min (Detik)</label><input id="delayMin" type="number" inputmode="numeric" value="3" min="1" max="120" /></div>
-                                        <div><label for="delayMax">Interval Maks (Detik)</label><input id="delayMax" type="number" inputmode="numeric" value="7" min="1" max="120" /></div>
-                                    </div>
-
-                                    <label for="blastMessage">Isi Pesan</label>
-                                    <textarea id="blastMessage" placeholder="Halo {nama}, informasi untuk nomor {nomor_hp}..."></textarea>
-
-                                    <div class="blast-preview-box">
-                                        <strong>Pratinjau Kontak Pertama:</strong>
-                                        <div id="blastMessagePreview" style="margin-top: 0.2rem; color: var(--primary-strong); font-weight: 600;">-</div>
-                                    </div>
-
-                                    <button id="sendBlastBtn" type="button" class="btn btn-primary btn-full" style="margin-top: auto;"><i class="fas fa-play"></i> <span>Jalankan Blast</span></button>
-
-                                    <div id="blastLoadingBanner" class="action-loading-banner">
-                                        <span class="loader-orbit"></span>
-                                        <span>Memproses antrean blast<span class="typing-dots"><span></span><span></span><span></span></span></span>
-                                    </div>
-                                </div>
-
-                                <div class="card">
-                                    <div class="card-head">
-                                        <h3><i class="fas fa-clock"></i> Tugas Terjadwal</h3>
-                                        <span class="tag-pill">Scheduler</span>
-                                    </div>
-                                    <p class="hint">Atur waktu harian <code>HH:MM</code> atau pengulangan per menit.</p>
-
-                                    <label for="schedPhone">Nomor Tujuan</label>
-                                    <input id="schedPhone" type="tel" inputmode="tel" pattern="[0-9\s]*" placeholder="0812 3456 7890" />
-
-                                    <div class="grid-2">
-                                        <div>
-                                            <label for="schedMode">Tipe Jadwal</label>
-                                            <select id="schedMode">
-                                                <option value="once">Harian (HH:MM)</option>
-                                                <option value="interval">Interval (Menit)</option>
-                                            </select>
-                                        </div>
-                                        <div><label for="schedValue">Nilai Waktu</label><input id="schedValue" type="text" placeholder="08:00 atau 60" /></div>
-                                    </div>
-
-                                    <label for="schedMessage">Konten Pesan</label>
-                                    <textarea id="schedMessage" placeholder="Pesan terjadwal..."></textarea>
-
-                                    <button id="createSchedBtn" type="button" class="btn btn-outline btn-full" style="margin-top: auto;"><i class="fas fa-calendar-plus"></i> <span>Buat Jadwal</span></button>
-
-                                    <div id="schedLoadingBanner" class="action-loading-banner">
-                                        <span class="loader-orbit"></span>
-                                        <span>Menyimpan jadwal tugas<span class="typing-dots"><span></span><span></span><span></span></span></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <aside class="console-side">
-                        <div class="card log-card">
-                            <div class="log-head">
-                                <h3><i class="fas fa-terminal"></i> Konsol Log</h3>
-                                <button id="clearLogBtn" type="button" class="btn btn-outline btn-small">Bersihkan</button>
-                            </div>
-                            <div id="logBox">Siap.</div>
-                        </div>
-                    </aside>
+        <div id="floatingLogWindow" class="floating-log-window" role="dialog" aria-label="Console Log">
+            <div id="floatingLogHeader" class="floating-log-header">
+                <span class="floating-log-title"><i class="fas fa-terminal"></i> Console Log</span>
+                <div class="floating-log-controls">
+                    <button id="clearLogBtn" type="button" class="btn btn-outline btn-small">Bersihkan</button>
+                    <button id="closeFloatingLogBtn" type="button" class="btn btn-danger-soft btn-small" title="Tutup Log"><i class="fas fa-times"></i></button>
                 </div>
-            </main>
-
-            <footer class="console-footer">
-                <div class="footer-links">
-                    <a href="./https://sitenexs.com/wa-gateway">Halaman Utama</a>
-                    <a href="mailto:admin@sitenexs.com">admin@sitenexs.com</a>
-                </div>
-                <p>&copy; 2026 Sitenexs.</p>
-            </footer>
+            </div>
+            <div class="floating-log-body">
+                <div id="logBox">Siap.</div>
+            </div>
         </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" aria-label="Navigasi Bawah">
+            <button type="button" class="tab-btn bottom-nav-btn active" data-tab="tautkan"><i class="fas fa-home"></i> <span>Beranda</span></button>
+            <button type="button" class="tab-btn bottom-nav-btn" data-tab="otp"><i class="fas fa-key"></i> <span>OTP API</span></button>
+            <button type="button" class="tab-btn bottom-nav-btn" data-tab="autoreply"><i class="fas fa-robot"></i> <span>Auto-Reply</span></button>
+            <button type="button" class="tab-btn bottom-nav-btn" data-tab="blast"><i class="fas fa-paper-plane"></i> <span>Blast</span></button>
+        </nav>
     </div>
 
     <script type="module">
@@ -1133,22 +1044,10 @@
         const userAccountLabel = document.getElementById('userAccountLabel');
         const topbarAvatarImg = document.getElementById('topbarAvatarImg');
         const topbarAvatarFallback = document.getElementById('topbarAvatarFallback');
-        const drawerAvatarImg = document.getElementById('drawerAvatarImg');
-        const drawerAvatarFallback = document.getElementById('drawerAvatarFallback');
-        const drawerProfileName = document.getElementById('drawerProfileName');
-        const drawerProfileSub = document.getElementById('drawerProfileSub');
         const signOutUserBtn = document.getElementById('signOutUserBtn');
-        const mobileSignOutUserBtn = document.getElementById('mobileSignOutUserBtn');
 
         const statusLamp = document.getElementById('statusLamp');
-        const heroLamp = document.getElementById('heroLamp');
-        const drawerLamp = document.getElementById('drawerLamp');
-        const connBadge = document.getElementById('connBadge');
-        const heroConnBadge = document.getElementById('heroConnBadge');
         const connLabel = document.getElementById('connLabel');
-        const heroConnLabel = document.getElementById('heroConnLabel');
-        const drawerConnLabel = document.getElementById('drawerConnLabel');
-        const topbarPageTitle = document.getElementById('topbarPageTitle');
         const connectedStatusCard = document.getElementById('connectedStatusCard');
         const connectedDetailText = document.getElementById('connectedDetailText');
         const linkMethodsGrid = document.getElementById('linkMethodsGrid');
@@ -1158,7 +1057,6 @@
         const refreshQrBtn = document.getElementById('refreshQrBtn');
         const logoutBtn = document.getElementById('logoutBtn');
         const connectedLogoutBtn = document.getElementById('connectedLogoutBtn');
-        const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
         const logoutLoadingBanner = document.getElementById('logoutLoadingBanner');
         const pairBtn = document.getElementById('pairBtn');
         const pairingLoading = document.getElementById('pairingLoading');
@@ -1179,7 +1077,14 @@
         const otpCurlBox = document.getElementById('otpCurlBox');
         const copyCurlStatus = document.getElementById('copyCurlStatus');
         const aiKeyBadge = document.getElementById('aiKeyBadge');
+        const aiProviderModeBadge = document.getElementById('aiProviderModeBadge');
         const logBox = document.getElementById('logBox');
+
+        const floatingLogWindow = document.getElementById('floatingLogWindow');
+        const floatingLogHeader = document.getElementById('floatingLogHeader');
+        const toggleFloatingLogBtn = document.getElementById('toggleFloatingLogBtn');
+        const closeFloatingLogBtn = document.getElementById('closeFloatingLogBtn');
+        const quickOpenLogBtn = document.getElementById('quickOpenLogBtn');
 
         const corsOriginInputEl = document.getElementById('corsOriginInput');
         const addCorsOriginBtn = document.getElementById('addCorsOriginBtn');
@@ -1193,23 +1098,13 @@
         const otpExpiryEl = document.getElementById('otpExpiry');
         const otpCodeEl = document.getElementById('otpCode');
 
+        const aiPresetModeEl = document.getElementById('aiPresetMode');
+        const defaultAiSummaryEl = document.getElementById('defaultAiSummary');
+        const customAiFieldsEl = document.getElementById('customAiFields');
         const aiBaseUrlInputEl = document.getElementById('aiBaseUrlInput');
-        const aiBaseUrlSuggestions = document.getElementById('aiBaseUrlSuggestions');
-        const saveBaseUrlBtn = document.getElementById('saveBaseUrlBtn');
-        const deleteBaseUrlBtn = document.getElementById('deleteBaseUrlBtn');
-
-        const savedApiKeysDatalist = document.getElementById('savedApiKeysDatalist');
-        const aiApiKeyLabelEl = document.getElementById('aiApiKeyLabel');
         const aiApiKeyInputEl = document.getElementById('aiApiKeyInput');
-        const toggleApiKeyVisBtn = document.getElementById('toggleApiKeyVisBtn');
-        const saveApiKeyBtnEl = document.getElementById('saveApiKeyBtn');
-        const deleteApiKeyBtnEl = document.getElementById('deleteApiKeyBtn');
-
         const aiToggleEl = document.getElementById('aiAutoReplyToggle');
         const aiModelInputEl = document.getElementById('aiModelInput');
-        const aiModelSuggestions = document.getElementById('aiModelSuggestions');
-        const saveModelBtn = document.getElementById('saveModelBtn');
-        const deleteModelBtn = document.getElementById('deleteModelBtn');
         const aiPromptEl = document.getElementById('aiSystemPrompt');
 
         const blastPasteInputEl = document.getElementById('blastPasteInput');
@@ -1236,10 +1131,6 @@
         let isLoggingOut = false;
         let isSyncingStatus = false;
         let rules = [];
-        let savedApiKeys = [{ id: 'default_gemini_key', label: 'Default Gemini', key: DEFAULT_AI_API_KEY }];
-        let selectedApiKeyId = 'default_gemini_key';
-        let customModels = [DEFAULT_AI_MODEL];
-        let customBaseUrls = [DEFAULT_AI_BASE_URL];
         let allowedDomainList = [];
         let blastRecipients = [];
         let lastRenderedQr = '';
@@ -1252,12 +1143,67 @@
         let systemPrompt = 'Asisten WA Sitenexs. Jawab singkat, jelas, ramah, bahasa Indonesia.';
         aiPromptEl.value = systemPrompt;
 
-        const tabTitles = {
-            tautkan: '1. Tautkan WA',
-            otp: '2. OTP API',
-            autoreply: '3. Auto-Reply',
-            blast: '4. Blast & Jadwal',
-        };
+        function syncAiPresetVisibility() {
+            const isCustom = aiPresetModeEl?.value === 'custom';
+            customAiFieldsEl?.classList.toggle('active', isCustom);
+            if (defaultAiSummaryEl) defaultAiSummaryEl.style.display = isCustom ? 'none' : 'block';
+            if (aiProviderModeBadge) aiProviderModeBadge.textContent = isCustom ? 'Kostum' : 'Default';
+            if (!isCustom) {
+                aiBaseUrlInputEl.value = DEFAULT_AI_BASE_URL;
+                aiApiKeyInputEl.value = DEFAULT_AI_API_KEY;
+                aiModelInputEl.value = DEFAULT_AI_MODEL;
+            }
+            if (aiKeyBadge) aiKeyBadge.textContent = isCustom ? 'Kostum' : 'Default';
+        }
+
+        aiPresetModeEl?.addEventListener('change', () => {
+            syncAiPresetVisibility();
+            saveToLocalStorage();
+        });
+
+        // Draggable Floating Log Window
+        let isDraggingLog = false;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+
+        toggleFloatingLogBtn?.addEventListener('click', () => {
+            floatingLogWindow.classList.toggle('open');
+        });
+
+        quickOpenLogBtn?.addEventListener('click', () => {
+            floatingLogWindow.classList.add('open');
+        });
+
+        closeFloatingLogBtn?.addEventListener('click', () => {
+            floatingLogWindow.classList.remove('open');
+        });
+
+        floatingLogHeader?.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button')) return;
+            isDraggingLog = true;
+            const rect = floatingLogWindow.getBoundingClientRect();
+            floatingLogWindow.style.right = 'auto';
+            floatingLogWindow.style.bottom = 'auto';
+            floatingLogWindow.style.left = `${rect.left}px`;
+            floatingLogWindow.style.top = `${rect.top}px`;
+            dragOffsetX = e.clientX - rect.left;
+            dragOffsetY = e.clientY - rect.top;
+            floatingLogHeader.setPointerCapture(e.pointerId);
+        });
+
+        floatingLogHeader?.addEventListener('pointermove', (e) => {
+            if (!isDraggingLog) return;
+            const maxX = Math.max(8, window.innerWidth - floatingLogWindow.offsetWidth - 8);
+            const maxY = Math.max(8, window.innerHeight - floatingLogWindow.offsetHeight - 8);
+            const nextX = Math.min(maxX, Math.max(8, e.clientX - dragOffsetX));
+            const nextY = Math.min(maxY, Math.max(8, e.clientY - dragOffsetY));
+            floatingLogWindow.style.left = `${nextX}px`;
+            floatingLogWindow.style.top = `${nextY}px`;
+        });
+
+        floatingLogHeader?.addEventListener('pointerup', () => {
+            isDraggingLog = false;
+        });
 
         function normalizeFrontendOrigin(raw) {
             const val = String(raw || '').trim();
@@ -1367,10 +1313,7 @@
             const subInfo = user.email || `UID: ${user.uid}`;
             userAccountLabel.textContent = nameOrEmail;
             userAccountBadge.title = `${nameOrEmail} (${subInfo})`;
-            drawerProfileName.textContent = nameOrEmail;
-            drawerProfileSub.textContent = subInfo;
             applyAvatarToPair(topbarAvatarImg, topbarAvatarFallback, user.photoURL, nameOrEmail);
-            applyAvatarToPair(drawerAvatarImg, drawerAvatarFallback, user.photoURL, nameOrEmail);
         }
 
         async function handleSignOutAccount() {
@@ -1380,10 +1323,6 @@
         }
 
         signOutUserBtn.addEventListener('click', handleSignOutAccount);
-        mobileSignOutUserBtn.addEventListener('click', async () => {
-            await handleSignOutAccount();
-            if (mobileSidebar.classList.contains('active')) toggleSidebar();
-        });
 
         async function getIdToken() {
             const user = auth.currentUser;
@@ -1402,52 +1341,19 @@
             btn.innerHTML = busy ? `<span class="loader-orbit"></span> <span>${labelText || 'Memproses...'}</span>` : btn.dataset.defaultHtml;
         }
 
-        function maskKey(k) {
-            const clean = String(k || '').trim();
-            if (!clean) return '';
-            if (clean.length <= 8) return '********';
-            return `${clean.slice(0, 6)}...${clean.slice(-4)}`;
-        }
-
         function getActiveAiApiKey() {
+            if (aiPresetModeEl?.value !== 'custom') return DEFAULT_AI_API_KEY;
             return String(aiApiKeyInputEl.value || '').trim();
         }
 
-        function renderSavedApiKeysSelect() {
-            savedApiKeysDatalist.innerHTML = '';
-            savedApiKeys.forEach((item, idx) => {
-                const opt = document.createElement('option');
-                opt.value = item.key;
-                opt.label = item.label || `Key #${idx + 1}`;
-                savedApiKeysDatalist.appendChild(opt);
-            });
-            updateAiKeyBadge(Boolean(getActiveAiApiKey()));
+        function getActiveAiBaseUrl() {
+            if (aiPresetModeEl?.value !== 'custom') return DEFAULT_AI_BASE_URL;
+            return String(aiBaseUrlInputEl.value || '').trim();
         }
 
-        function renderModelSuggestions() {
-            aiModelSuggestions.innerHTML = '';
-            const activeModel = String(aiModelInputEl.value || '').trim();
-            Array.from(new Set([...customModels, activeModel].filter(Boolean))).forEach((m) => {
-                const opt = document.createElement('option');
-                opt.value = m;
-                opt.label = 'Kustom';
-                aiModelSuggestions.appendChild(opt);
-            });
-        }
-
-        function renderBaseUrlSuggestions() {
-            aiBaseUrlSuggestions.innerHTML = '';
-            const activeUrl = String(aiBaseUrlInputEl.value || '').trim();
-            Array.from(new Set([...customBaseUrls, activeUrl].filter(Boolean))).forEach((u) => {
-                const opt = document.createElement('option');
-                opt.value = u;
-                opt.label = 'Endpoint';
-                aiBaseUrlSuggestions.appendChild(opt);
-            });
-        }
-
-        function updateAiKeyBadge(hasKey) {
-            aiKeyBadge.textContent = hasKey ? 'Key Aktif' : 'Key Kosong';
+        function getActiveAiModel() {
+            if (aiPresetModeEl?.value !== 'custom') return DEFAULT_AI_MODEL;
+            return String(aiModelInputEl.value || '').trim();
         }
 
         function extractLocal8Digits(raw) {
@@ -1570,9 +1476,12 @@
                 localStorage.setItem(getStorageKey(), JSON.stringify({
                     pairPhone: pairPhoneEl.value, otpPhone: otpPhoneEl.value, otpCustomCode: otpCustomCodeEl.value,
                     otpLength: otpLengthEl.value, otpExpiry: otpExpiryEl.value, otpCode: otpCodeEl.value,
-                    allowedDomainList, aiBaseUrl: aiBaseUrlInputEl.value, customBaseUrls,
-                    savedApiKeys, selectedApiKeyId, aiApiKeyLabel: aiApiKeyLabelEl.value, aiApiKeyInput: aiApiKeyInputEl.value,
-                    aiEnabled: aiToggleEl.value === 'true', aiModel: aiModelInputEl.value, customModels,
+                    allowedDomainList,
+                    aiPresetMode: aiPresetModeEl?.value || 'default',
+                    aiBaseUrl: aiBaseUrlInputEl.value,
+                    aiApiKeyInput: aiApiKeyInputEl.value,
+                    aiEnabled: aiToggleEl.value === 'true',
+                    aiModel: aiModelInputEl.value,
                     systemPrompt: aiPromptEl.value, rules,
                     blastPasteInput: blastPasteInputEl ? blastPasteInputEl.value : '', blastRecipients,
                     delayMin: delayMinEl.value, delayMax: delayMaxEl.value, blastMessage: blastMessageEl.value,
@@ -1586,13 +1495,7 @@
             try {
                 const raw = localStorage.getItem(getStorageKey());
                 if (!raw) {
-                    aiBaseUrlInputEl.value = DEFAULT_AI_BASE_URL;
-                    aiApiKeyInputEl.value = DEFAULT_AI_API_KEY;
-                    aiApiKeyLabelEl.value = 'Default Gemini';
-                    aiModelInputEl.value = DEFAULT_AI_MODEL;
-                    renderBaseUrlSuggestions();
-                    renderSavedApiKeysSelect();
-                    renderModelSuggestions();
+                    syncAiPresetVisibility();
                     return;
                 }
                 const saved = JSON.parse(raw);
@@ -1603,23 +1506,12 @@
                 if (saved.otpExpiry !== undefined) otpExpiryEl.value = String(saved.otpExpiry);
                 if (typeof saved.otpCode === 'string') otpCodeEl.value = saved.otpCode;
                 if (Array.isArray(saved.allowedDomainList)) { allowedDomainList = saved.allowedDomainList; renderCorsOriginList(); }
-                if (typeof saved.aiBaseUrl === 'string' && saved.aiBaseUrl.trim()) { aiBaseUrl = saved.aiBaseUrl.trim(); aiBaseUrlInputEl.value = aiBaseUrl; }
-                else aiBaseUrlInputEl.value = DEFAULT_AI_BASE_URL;
-                if (Array.isArray(saved.customBaseUrls) && saved.customBaseUrls.length) customBaseUrls = Array.from(new Set([...saved.customBaseUrls, DEFAULT_AI_BASE_URL]));
-                else customBaseUrls = [DEFAULT_AI_BASE_URL];
-                renderBaseUrlSuggestions();
-                if (Array.isArray(saved.savedApiKeys) && saved.savedApiKeys.length) savedApiKeys = saved.savedApiKeys;
-                if (typeof saved.selectedApiKeyId === 'string') selectedApiKeyId = saved.selectedApiKeyId;
-                if (typeof saved.aiApiKeyLabel === 'string') aiApiKeyLabelEl.value = saved.aiApiKeyLabel;
+                if (typeof saved.aiPresetMode === 'string' && aiPresetModeEl) aiPresetModeEl.value = saved.aiPresetMode;
+                if (typeof saved.aiBaseUrl === 'string' && saved.aiBaseUrl.trim()) aiBaseUrlInputEl.value = saved.aiBaseUrl.trim();
                 if (typeof saved.aiApiKeyInput === 'string' && saved.aiApiKeyInput.trim()) aiApiKeyInputEl.value = saved.aiApiKeyInput;
-                else aiApiKeyInputEl.value = DEFAULT_AI_API_KEY;
-                renderSavedApiKeysSelect();
-                if (Array.isArray(saved.customModels) && saved.customModels.length) customModels = Array.from(new Set([...saved.customModels, DEFAULT_AI_MODEL]));
-                else customModels = [DEFAULT_AI_MODEL];
                 if (typeof saved.aiEnabled === 'boolean') { aiEnabled = saved.aiEnabled; aiToggleEl.value = String(aiEnabled); }
-                if (typeof saved.aiModel === 'string' && saved.aiModel.trim()) { aiModel = saved.aiModel.trim(); aiModelInputEl.value = aiModel; }
-                else aiModelInputEl.value = DEFAULT_AI_MODEL;
-                renderModelSuggestions();
+                if (typeof saved.aiModel === 'string' && saved.aiModel.trim()) aiModelInputEl.value = saved.aiModel.trim();
+                syncAiPresetVisibility();
                 if (typeof saved.systemPrompt === 'string' && saved.systemPrompt.trim()) { systemPrompt = saved.systemPrompt.trim(); aiPromptEl.value = systemPrompt; }
                 if (Array.isArray(saved.rules)) { rules = saved.rules; renderRuleList(); }
                 if (typeof saved.blastPasteInput === 'string' && blastPasteInputEl) blastPasteInputEl.value = saved.blastPasteInput;
@@ -1636,81 +1528,20 @@
             } catch {}
         }
 
-        saveBaseUrlBtn.addEventListener('click', () => {
-            const urlVal = aiBaseUrlInputEl.value.trim();
-            if (!urlVal) return logMsg('Peringatan', 'Isi endpoint API.');
-            if (!customBaseUrls.includes(urlVal)) { customBaseUrls.push(urlVal); renderBaseUrlSuggestions(); saveToLocalStorage(); }
-        });
-
-        deleteBaseUrlBtn.addEventListener('click', () => {
-            customBaseUrls = customBaseUrls.filter((u) => u !== aiBaseUrlInputEl.value.trim());
-            renderBaseUrlSuggestions(); saveToLocalStorage();
-        });
-
-        toggleApiKeyVisBtn.addEventListener('click', () => {
-            const isHidden = aiApiKeyInputEl.type === 'password';
-            aiApiKeyInputEl.type = isHidden ? 'text' : 'password';
-            toggleApiKeyVisBtn.innerHTML = isHidden ? '<i class="fas fa-eye-slash"></i> Sembunyikan' : '<i class="fas fa-eye"></i> Tampilkan';
-        });
-
-        aiApiKeyInputEl.addEventListener('input', () => {
-            updateAiKeyBadge(Boolean(getActiveAiApiKey()));
-            saveToLocalStorage();
-        });
-
-        saveApiKeyBtnEl.addEventListener('click', () => {
-            const keyVal = aiApiKeyInputEl.value.trim();
-            if (!keyVal) return logMsg('Peringatan', 'Masukkan API key.');
-            const labelVal = aiApiKeyLabelEl.value.trim();
-            const existingIdx = savedApiKeys.findIndex((i) => i.key === keyVal);
-            if (existingIdx >= 0) { if (labelVal) savedApiKeys[existingIdx].label = labelVal; selectedApiKeyId = savedApiKeys[existingIdx].id; }
-            else { const newId = `key_${Date.now()}`; savedApiKeys.push({ id: newId, label: labelVal || `Key ${savedApiKeys.length + 1}`, key: keyVal }); selectedApiKeyId = newId; }
-            renderSavedApiKeysSelect(); saveToLocalStorage(); logMsg('Key Tersimpan', { maskedKey: maskKey(keyVal) });
-        });
-
-        deleteApiKeyBtnEl.addEventListener('click', () => {
-            const keyVal = aiApiKeyInputEl.value.trim();
-            savedApiKeys = savedApiKeys.filter((i) => i.key !== keyVal && i.id !== selectedApiKeyId);
-            selectedApiKeyId = ''; aiApiKeyInputEl.value = ''; aiApiKeyLabelEl.value = '';
-            renderSavedApiKeysSelect(); saveToLocalStorage();
-        });
-
-        saveModelBtn.addEventListener('click', () => {
-            const m = aiModelInputEl.value.trim();
-            if (!m) return logMsg('Peringatan', 'Isi nama model.');
-            if (!customModels.includes(m)) { customModels.push(m); renderModelSuggestions(); saveToLocalStorage(); }
-        });
-
-        deleteModelBtn.addEventListener('click', () => {
-            customModels = customModels.filter((m) => m !== aiModelInputEl.value.trim());
-            renderModelSuggestions(); saveToLocalStorage();
-        });
-
-        const hamburgerBtn = document.getElementById('hamburgerBtn');
-        const sidebarClose = document.getElementById('sidebarClose');
-        const mobileSidebar = document.getElementById('mobileSidebar');
-        const sidebarOverlay = document.getElementById('sidebarOverlay');
-
-        function toggleSidebar() {
-            mobileSidebar.classList.toggle('active');
-            sidebarOverlay.classList.toggle('active');
-            document.body.style.overflow = mobileSidebar.classList.contains('active') ? 'hidden' : '';
-        }
-
-        hamburgerBtn.addEventListener('click', toggleSidebar);
-        sidebarClose.addEventListener('click', toggleSidebar);
-        sidebarOverlay.addEventListener('click', toggleSidebar);
-
         function activateTab(tabName) {
             document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
             document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${tabName}`));
-            if (topbarPageTitle && tabTitles[tabName]) topbarPageTitle.textContent = tabTitles[tabName];
         }
 
         document.querySelectorAll('.tab-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 activateTab(btn.dataset.tab);
-                if (mobileSidebar.classList.contains('active')) toggleSidebar();
+            });
+        });
+
+        document.querySelectorAll('[data-quick-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activateTab(btn.dataset.quickTab);
             });
         });
 
@@ -1756,7 +1587,7 @@
         clearBlastRowsBtn?.addEventListener('click', () => { blastRecipients = []; renderBlastTable(); saveToLocalStorage(); });
         blastPasteInputEl?.addEventListener('input', saveToLocalStorage);
 
-        [otpCustomCodeEl, otpLengthEl, otpExpiryEl, otpCodeEl, aiBaseUrlInputEl, aiModelInputEl, aiPromptEl, aiApiKeyLabelEl, delayMinEl, delayMaxEl, blastMessageEl, schedModeEl, schedValueEl, schedMessageEl].forEach((el) => {
+        [otpCustomCodeEl, otpLengthEl, otpExpiryEl, otpCodeEl, aiBaseUrlInputEl, aiApiKeyInputEl, aiModelInputEl, aiPromptEl, delayMinEl, delayMaxEl, blastMessageEl, schedModeEl, schedValueEl, schedMessageEl].forEach((el) => {
             el.addEventListener('input', () => { saveToLocalStorage(); updateOtpCurlPreview(); updateBlastMetaAndPreview(); });
             el.addEventListener('change', () => { saveToLocalStorage(); updateOtpCurlPreview(); updateBlastMetaAndPreview(); });
         });
@@ -1784,20 +1615,18 @@
 
         function setConnectedState(connected, text, userDetailText = '') {
             const isConn = Boolean(connected);
-            const label = text || (isConn ? 'Terhubung' : 'Belum terhubung');
-            [statusLamp, heroLamp, drawerLamp].forEach((el) => el.classList.toggle('active', isConn));
-            [connBadge, heroConnBadge].forEach((el) => el.classList.toggle('connected', isConn));
-            connLabel.textContent = label; heroConnLabel.textContent = label; drawerConnLabel.textContent = label;
+            const label = text || (isConn ? 'Tersambung' : 'Belum terhubung');
+            statusLamp.classList.toggle('active', isConn);
+            connLabel.textContent = label;
             connectedStatusCard.style.display = isConn ? 'block' : 'none';
             linkMethodsGrid.style.display = isConn ? 'none' : 'grid';
-            if (isConn) connectedDetailText.textContent = userDetailText ? `Terhubung • ${userDetailText}` : 'Sesi WhatsApp aktif.';
+            if (isConn) connectedDetailText.textContent = userDetailText ? `Tersambung • ${userDetailText}` : 'Sesi WhatsApp aktif.';
         }
 
         function setLogoutLoadingState(loading) {
             isLoggingOut = loading;
             setButtonBusy(logoutBtn, loading, 'Memutuskan...');
             setButtonBusy(connectedLogoutBtn, loading, 'Memutuskan...');
-            setButtonBusy(mobileLogoutBtn, loading, 'Memutuskan...');
             logoutLoadingBanner.classList.toggle('active', loading);
         }
 
@@ -1854,7 +1683,7 @@
             isFetchingQr = true;
             try {
                 const qrData = await callApi('/qr', 'GET', null, 8000);
-                if (qrData.connected) { stopFastQrRetry(); setConnectedState(true, 'Terhubung'); await renderQr(null, 'Terhubung', false); return; }
+                if (qrData.connected) { stopFastQrRetry(); setConnectedState(true, 'Tersambung'); await renderQr(null, 'Tersambung', false); return; }
                 const qrValue = qrData.qr || qrData.qrDataUrl || '';
                 const prevQr = lastRenderedQr;
                 await renderQr(qrValue, qrData.message || 'Menyiapkan QR...', !qrValue);
@@ -1871,16 +1700,15 @@
             isSyncingStatus = true;
             try {
                 const statusData = await callApi('/status', 'GET', null, 8000);
-                updateAiKeyBadge(Boolean(getActiveAiApiKey() || statusData.hasAiApiKey));
                 const isConn = Boolean(statusData.connected);
                 const userLabel = typeof statusData.user === 'string' ? statusData.user : (statusData.user?.id || statusData.user?.name || '');
-                setConnectedState(isConn, isConn ? 'Terhubung' : 'Menunggu tautan', userLabel);
+                setConnectedState(isConn, isConn ? 'Tersambung' : 'Menunggu tautan', userLabel);
                 const statusCode = statusData.pairingCode || statusData.code || '';
                 if (statusCode && statusCode !== lastRenderedCode) setPairingCodeDisplay(statusCode, { notifyChange: true });
                 else if (!statusCode && !isConn && lastRenderedCode && !isRequestingPairing) setPairingCodeDisplay('');
                 if (isConn) {
-                    stopFastQrRetry(); setPairingCodeDisplay(''); await renderQr(null, 'Terhubung', false);
-                    if (lastConnectedState !== true || verboseLog) logMsg('Terhubung', statusData);
+                    stopFastQrRetry(); setPairingCodeDisplay(''); await renderQr(null, 'Tersambung', false);
+                    if (lastConnectedState !== true || verboseLog) logMsg('Tersambung', statusData);
                     lastConnectedState = true; return;
                 }
                 lastConnectedState = false;
@@ -1930,7 +1758,6 @@
 
         logoutBtn.addEventListener('click', handleLogoutSession);
         connectedLogoutBtn.addEventListener('click', handleLogoutSession);
-        mobileLogoutBtn.addEventListener('click', async () => { await handleLogoutSession(); if (mobileSidebar.classList.contains('active')) toggleSidebar(); });
 
         pairBtn.addEventListener('click', async () => {
             if (isRequestingPairing) return;
@@ -1988,10 +1815,10 @@
 
         async function pushAutoReplyConfig(logTitle = 'Simpan Konfigurasi') {
             aiEnabled = aiToggleEl.value === 'true';
-            aiBaseUrl = aiBaseUrlInputEl.value.trim() || DEFAULT_AI_BASE_URL;
-            aiModel = aiModelInputEl.value.trim() || DEFAULT_AI_MODEL;
+            aiBaseUrl = getActiveAiBaseUrl();
+            aiModel = getActiveAiModel();
             systemPrompt = aiPromptEl.value.trim() || systemPrompt;
-            const activeKey = getActiveAiApiKey() || DEFAULT_AI_API_KEY;
+            const activeKey = getActiveAiApiKey();
             saveToLocalStorage();
             const payload = { aiEnabled, aiBaseUrl, aiModel, systemPrompt, rules };
             if (activeKey) payload.aiApiKey = activeKey;
@@ -2004,10 +1831,7 @@
         async function loadAutoReplyConfig() {
             try {
                 const data = await callApi('/auto-reply', 'GET');
-                updateAiKeyBadge(Boolean(getActiveAiApiKey() || data.hasAiApiKey));
                 if (typeof data.aiEnabled === 'boolean') { aiEnabled = data.aiEnabled; aiToggleEl.value = String(aiEnabled); }
-                if (data.aiBaseUrl && !aiBaseUrlInputEl.value.trim()) { aiBaseUrl = data.aiBaseUrl.trim(); aiBaseUrlInputEl.value = aiBaseUrl; renderBaseUrlSuggestions(); }
-                if (data.aiModel && !aiModelInputEl.value.trim()) { aiModel = data.aiModel.trim(); aiModelInputEl.value = aiModel; renderModelSuggestions(); }
                 if (data.systemPrompt?.trim()) { systemPrompt = data.systemPrompt.trim(); aiPromptEl.value = systemPrompt; }
                 if (Array.isArray(data.rules) && data.rules.length > 0) { rules = data.rules; renderRuleList(); }
                 saveToLocalStorage();
