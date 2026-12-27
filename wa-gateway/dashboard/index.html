@@ -28,7 +28,6 @@
 
     <style>
         :root {
-            /* Warna Utama */
             --primary: #2563eb;
             --primary-strong: #1d4ed8;
             --primary-soft: #eff6ff;
@@ -36,7 +35,6 @@
             --accent: #059669;
             --accent-soft: #ecfdf5;
 
-            /* Tema Putih Berkontras (Bukan Putih Polos) */
             --bg-body: #e8edf3;
             --bg-card: #ffffff;
             --bg-surface-2: #f4f6f9;
@@ -44,7 +42,6 @@
             --bg-code: #0f172a;
             --bg-topbar: #ffffff;
 
-            /* Teks & Border Tegas */
             --text-main: #0f172a;
             --text-secondary: #334155;
             --text-muted: #64748b;
@@ -52,7 +49,6 @@
             --border-medium: #bcc6d4;
             --border-primary: rgba(37, 99, 235, 0.35);
 
-            /* Shadow & Dimensi Sedang */
             --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
             --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
             --shadow-float: 0 14px 32px -8px rgba(15, 23, 42, 0.24);
@@ -61,7 +57,6 @@
             --topbar-h: 56px;
             --bottomnav-h: 58px;
 
-            /* Border Radius Minimalis */
             --radius-xs: 4px;
             --radius-sm: 6px;
             --radius-md: 8px;
@@ -187,7 +182,7 @@
             font-size: 0.72rem;
             font-weight: 600;
             color: var(--text-main);
-            max-width: 200px;
+            max-width: 210px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -219,6 +214,94 @@
             color: var(--primary);
             font-size: 0.68rem;
             flex-shrink: 0;
+        }
+
+        /* Switch Control (Aktif / Tidak) */
+        .switch-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.5rem 0.7rem;
+            margin-bottom: 0.65rem;
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+        }
+
+        .switch-bar-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .switch-bar-title {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .switch-bar-sub {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        .switch-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            cursor: pointer;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .switch-control input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-track {
+            position: relative;
+            width: 38px;
+            height: 20px;
+            background-color: var(--border-medium);
+            border-radius: 999px;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .switch-track::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+            transition: var(--transition);
+        }
+
+        .switch-control input:checked + .switch-track {
+            background-color: var(--accent);
+        }
+
+        .switch-control input:checked + .switch-track::after {
+            transform: translateX(18px);
+        }
+
+        .switch-control input:focus-visible + .switch-track {
+            box-shadow: 0 0 0 2.5px var(--primary-glow);
+        }
+
+        .switch-state-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            min-width: 34px;
         }
 
         /* Status Indicators */
@@ -428,6 +511,13 @@
             flex-wrap: wrap;
         }
 
+        .card-head-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
         .card h3 { font-size: 0.88rem; font-weight: 700; display: flex; align-items: center; gap: 0.45rem; color: var(--text-main); }
         .card h3 i {
             width: 24px; height: 24px; border-radius: var(--radius-xs);
@@ -484,18 +574,6 @@
         .custom-ai-fields.active {
             display: block;
             animation: panelEnter 0.18s var(--ease-smooth);
-        }
-
-        .default-ai-summary {
-            margin-top: 0.65rem;
-            padding: 0.65rem 0.8rem;
-            border-radius: var(--radius-sm);
-            background: var(--primary-soft);
-            border: 1px solid rgba(37, 99, 235, 0.2);
-            font-size: 0.72rem;
-            color: var(--primary-strong);
-            line-height: 1.5;
-            overflow-wrap: anywhere;
         }
 
         /* Blast Table */
@@ -727,7 +805,7 @@
                 <div id="userAccountBadge" class="user-chip" title="">
                     <img id="topbarAvatarImg" class="user-avatar" alt="Foto Profil" style="display:none;" referrerpolicy="no-referrer">
                     <span id="topbarAvatarFallback" class="user-avatar-fallback"><i class="fas fa-user"></i></span>
-                    <span id="userAccountLabel">Akun</span>
+                    <span id="userAccountLabel">Email</span>
                 </div>
                 <button id="logoutBtn" type="button" class="btn btn-danger-soft btn-small" title="Logout WA"><i class="fas fa-power-off"></i> <span>Logout WA</span></button>
                 <button id="signOutUserBtn" type="button" class="btn btn-outline btn-small" title="Keluar Akun"><i class="fas fa-arrow-right-from-bracket"></i> <span>Keluar</span></button>
@@ -912,35 +990,41 @@
                 <div id="panel-autoreply" class="card panel">
                     <div class="card-head">
                         <h3><i class="fas fa-robot"></i> Auto-Reply AI</h3>
-                        <span class="tag-pill" id="aiProviderModeBadge">Default</span>
+                        <div class="card-head-right">
+                            <span class="tag-pill" id="aiProviderModeBadge">Default</span>
+                            <label class="switch-control" style="margin:0;" title="Aktifkan atau nonaktifkan balasan AI">
+                                <input id="aiAutoReplySwitch" type="checkbox" checked />
+                                <span class="switch-track"></span>
+                                <span id="aiSwitchText" class="switch-state-label">Aktif</span>
+                            </label>
+                        </div>
                     </div>
+
+                    <div class="switch-bar">
+                        <div class="switch-bar-meta">
+                            <span class="switch-bar-title">Mode Balasan AI</span>
+                            <span class="switch-bar-sub" id="aiSwitchDesc">Balasan AI aktif bersama aturan keyword.</span>
+                        </div>
+                        <label class="switch-control" style="margin:0;">
+                            <input id="aiAutoReplySwitchBar" type="checkbox" checked />
+                            <span class="switch-track"></span>
+                            <span id="aiSwitchBarLabel" class="switch-state-label">Aktif</span>
+                        </label>
+                    </div>
+
                     <p class="hint">Pilih <strong>Default</strong> tanpa input tambahan, atau pilih <strong>Kostum</strong> untuk mengisi API, Endpoint, dan Model.</p>
 
-                    <div class="grid-2">
-                        <div>
-                            <label for="aiPresetMode" style="margin-top:0;">Pilihan Konfigurasi AI</label>
-                            <select id="aiPresetMode">
-                                <option value="default" selected>Default (Gemini Flash Lite)</option>
-                                <option value="custom">Kostum (API, Endpoint, Model)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="aiAutoReplyToggle" style="margin-top:0;">Mode Balasan</label>
-                            <select id="aiAutoReplyToggle">
-                                <option value="true" selected>AI + Keyword</option>
-                                <option value="false">Keyword Saja</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div id="defaultAiSummary" class="default-ai-summary">
-                        <div><strong>Model:</strong> <code>gemini-flash-lite-latest</code></div>
-                        <div style="margin-top:0.2rem;"><strong>Endpoint:</strong> <code>https://generativelanguage.googleapis.com/v1beta/openai/chat/completions</code></div>
+                    <div>
+                        <label for="aiPresetMode" style="margin-top:0;">Pilihan Konfigurasi AI</label>
+                        <select id="aiPresetMode">
+                            <option value="default" selected>Default (Flash Lite)</option>
+                            <option value="custom">Kostum (API, Endpoint, Model)</option>
+                        </select>
                     </div>
 
                     <div id="customAiFields" class="custom-ai-fields">
                         <label for="aiBaseUrlInput" style="margin-top:0;">Endpoint</label>
-                        <input id="aiBaseUrlInput" type="text" placeholder="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" />
+                        <input id="aiBaseUrlInput" type="text" placeholder="https://..." />
 
                         <div class="grid-2">
                             <div>
@@ -949,7 +1033,7 @@
                             </div>
                             <div>
                                 <label for="aiModelInput">Model</label>
-                                <input id="aiModelInput" type="text" placeholder="gemini-flash-lite-latest" />
+                                <input id="aiModelInput" type="text" placeholder="Nama model" />
                             </div>
                         </div>
                     </div>
@@ -1178,11 +1262,14 @@
         const otpCodeEl = document.getElementById('otpCode');
 
         const aiPresetModeEl = document.getElementById('aiPresetMode');
-        const defaultAiSummaryEl = document.getElementById('defaultAiSummary');
         const customAiFieldsEl = document.getElementById('customAiFields');
         const aiBaseUrlInputEl = document.getElementById('aiBaseUrlInput');
         const aiApiKeyInputEl = document.getElementById('aiApiKeyInput');
-        const aiToggleEl = document.getElementById('aiAutoReplyToggle');
+        const aiSwitchEl = document.getElementById('aiAutoReplySwitch');
+        const aiSwitchBarEl = document.getElementById('aiAutoReplySwitchBar');
+        const aiSwitchTextEl = document.getElementById('aiSwitchText');
+        const aiSwitchBarLabelEl = document.getElementById('aiSwitchBarLabel');
+        const aiSwitchDescEl = document.getElementById('aiSwitchDesc');
         const aiModelInputEl = document.getElementById('aiModelInput');
         const aiPromptEl = document.getElementById('aiSystemPrompt');
 
@@ -1222,10 +1309,23 @@
         let systemPrompt = 'Asisten WA Sitenexs. Jawab singkat, jelas, ramah, bahasa Indonesia.';
         aiPromptEl.value = systemPrompt;
 
+        function setAiSwitchState(enabled) {
+            aiEnabled = Boolean(enabled);
+            if (aiSwitchEl) aiSwitchEl.checked = aiEnabled;
+            if (aiSwitchBarEl) aiSwitchBarEl.checked = aiEnabled;
+            const statusText = aiEnabled ? 'Aktif' : 'Tidak';
+            if (aiSwitchTextEl) aiSwitchTextEl.textContent = statusText;
+            if (aiSwitchBarLabelEl) aiSwitchBarLabelEl.textContent = statusText;
+            if (aiSwitchDescEl) {
+                aiSwitchDescEl.textContent = aiEnabled
+                    ? 'Balasan AI aktif bersama aturan keyword.'
+                    : 'Balasan AI nonaktif, hanya aturan keyword yang dipakai.';
+            }
+        }
+
         function syncAiPresetVisibility() {
             const isCustom = aiPresetModeEl?.value === 'custom';
             customAiFieldsEl?.classList.toggle('active', isCustom);
-            if (defaultAiSummaryEl) defaultAiSummaryEl.style.display = isCustom ? 'none' : 'block';
             if (aiProviderModeBadge) aiProviderModeBadge.textContent = isCustom ? 'Kostum' : 'Default';
             if (!isCustom) {
                 aiBaseUrlInputEl.value = DEFAULT_AI_BASE_URL;
@@ -1370,7 +1470,7 @@
             }
         });
 
-        function applyAvatarToPair(imgEl, fallbackEl, photoUrl, displayName) {
+        function applyAvatarToPair(imgEl, fallbackEl, photoUrl, labelText) {
             if (!imgEl || !fallbackEl) return;
             const cleanUrl = String(photoUrl || '').trim();
             if (!cleanUrl) {
@@ -1379,7 +1479,7 @@
                 fallbackEl.style.display = 'inline-flex';
                 return;
             }
-            imgEl.alt = displayName ? `Foto profil ${displayName}` : 'Foto profil';
+            imgEl.alt = labelText ? `Foto profil ${labelText}` : 'Foto profil';
             imgEl.onerror = () => { imgEl.style.display = 'none'; fallbackEl.style.display = 'inline-flex'; };
             imgEl.onload = () => { fallbackEl.style.display = 'none'; imgEl.style.display = 'block'; };
             imgEl.src = cleanUrl;
@@ -1387,11 +1487,10 @@
 
         function renderUserProfile(user) {
             if (!user) return;
-            const nameOrEmail = user.displayName || user.email || user.uid;
-            const subInfo = user.email || `UID: ${user.uid}`;
-            userAccountLabel.textContent = nameOrEmail;
-            userAccountBadge.title = `${nameOrEmail} (${subInfo})`;
-            applyAvatarToPair(topbarAvatarImg, topbarAvatarFallback, user.photoURL, nameOrEmail);
+            const emailOnly = user.email || user.uid;
+            userAccountLabel.textContent = emailOnly;
+            userAccountBadge.title = emailOnly;
+            applyAvatarToPair(topbarAvatarImg, topbarAvatarFallback, user.photoURL, emailOnly);
         }
 
         async function handleSignOutAccount() {
@@ -1558,7 +1657,7 @@
                     aiPresetMode: aiPresetModeEl?.value || 'default',
                     aiBaseUrl: aiBaseUrlInputEl.value,
                     aiApiKeyInput: aiApiKeyInputEl.value,
-                    aiEnabled: aiToggleEl.value === 'true',
+                    aiEnabled: Boolean(aiSwitchEl?.checked ?? aiEnabled),
                     aiModel: aiModelInputEl.value,
                     systemPrompt: aiPromptEl.value, rules,
                     blastPasteInput: blastPasteInputEl ? blastPasteInputEl.value : '', blastRecipients,
@@ -1573,6 +1672,7 @@
             try {
                 const raw = localStorage.getItem(getStorageKey());
                 if (!raw) {
+                    setAiSwitchState(true);
                     syncAiPresetVisibility();
                     return;
                 }
@@ -1587,7 +1687,7 @@
                 if (typeof saved.aiPresetMode === 'string' && aiPresetModeEl) aiPresetModeEl.value = saved.aiPresetMode;
                 if (typeof saved.aiBaseUrl === 'string' && saved.aiBaseUrl.trim()) aiBaseUrlInputEl.value = saved.aiBaseUrl.trim();
                 if (typeof saved.aiApiKeyInput === 'string' && saved.aiApiKeyInput.trim()) aiApiKeyInputEl.value = saved.aiApiKeyInput;
-                if (typeof saved.aiEnabled === 'boolean') { aiEnabled = saved.aiEnabled; aiToggleEl.value = String(aiEnabled); }
+                if (typeof saved.aiEnabled === 'boolean') setAiSwitchState(saved.aiEnabled);
                 if (typeof saved.aiModel === 'string' && saved.aiModel.trim()) aiModelInputEl.value = saved.aiModel.trim();
                 syncAiPresetVisibility();
                 if (typeof saved.systemPrompt === 'string' && saved.systemPrompt.trim()) { systemPrompt = saved.systemPrompt.trim(); aiPromptEl.value = systemPrompt; }
@@ -1892,7 +1992,8 @@
         }
 
         async function pushAutoReplyConfig(logTitle = 'Simpan Konfigurasi') {
-            aiEnabled = aiToggleEl.value === 'true';
+            aiEnabled = Boolean(aiSwitchEl?.checked ?? aiSwitchBarEl?.checked ?? aiEnabled);
+            setAiSwitchState(aiEnabled);
             aiBaseUrl = getActiveAiBaseUrl();
             aiModel = getActiveAiModel();
             systemPrompt = aiPromptEl.value.trim() || systemPrompt;
@@ -1909,7 +2010,7 @@
         async function loadAutoReplyConfig() {
             try {
                 const data = await callApi('/auto-reply', 'GET');
-                if (typeof data.aiEnabled === 'boolean') { aiEnabled = data.aiEnabled; aiToggleEl.value = String(aiEnabled); }
+                if (typeof data.aiEnabled === 'boolean') setAiSwitchState(data.aiEnabled);
                 if (data.systemPrompt?.trim()) { systemPrompt = data.systemPrompt.trim(); aiPromptEl.value = systemPrompt; }
                 if (Array.isArray(data.rules) && data.rules.length > 0) { rules = data.rules; renderRuleList(); }
                 saveToLocalStorage();
@@ -1923,10 +2024,14 @@
             try { await pushAutoReplyConfig('Update Aturan'); } catch (err) { logMsg('Error Update', err.message); }
         });
 
-        aiToggleEl.addEventListener('change', async () => {
+        async function handleSwitchToggle(sourceEl) {
+            setAiSwitchState(Boolean(sourceEl?.checked));
             saveToLocalStorage();
             try { await pushAutoReplyConfig('Ubah Mode'); } catch (err) { logMsg('Error Mode', err.message); }
-        });
+        }
+
+        aiSwitchEl?.addEventListener('change', () => handleSwitchToggle(aiSwitchEl));
+        aiSwitchBarEl?.addEventListener('change', () => handleSwitchToggle(aiSwitchBarEl));
 
         saveReplyBtn.addEventListener('click', async () => {
             const keyword = document.getElementById('replyKeyword').value.trim().toLowerCase();
@@ -1986,7 +2091,7 @@
 
             loadFromLocalStorage();
             await updateOtpCurlPreview();
-            logMsg('Login Berhasil', { uid: user.uid, name: user.displayName || null, email: user.email || null });
+            logMsg('Login Berhasil', { uid: user.uid, email: user.email || null });
             await loadAutoReplyConfig();
             await loadCorsOrigins();
             startAutoSync();
