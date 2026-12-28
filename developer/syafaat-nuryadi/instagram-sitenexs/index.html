@@ -1030,46 +1030,50 @@
             </div>
 
             <div class="ig-preview-wrap">
-              <div class="ig-card">
-                <div class="ig-header">
-                  <div class="ig-user">
-                    <div class="ig-avatar">SX</div>
-                    <div style="line-height:1.2;">
-                      <div style="font-size:12.5px; font-weight:600;">sitenexs</div>
-                      <div id="preview-format-sub" style="font-size:10.5px; color:var(--text-muted);">Carousel • Live Preview</div>
+              <div style="width:100%; max-width:350px; display:flex; flex-direction:column; gap:10px;">
+                <div class="ig-card">
+                  <div class="ig-header">
+                    <div class="ig-user">
+                      <div class="ig-avatar">SX</div>
+                      <div style="line-height:1.2;">
+                        <div style="font-size:12.5px; font-weight:600;">sitenexs</div>
+                        <div id="preview-format-sub" style="font-size:10.5px; color:var(--text-muted);">Carousel • Live Preview</div>
+                      </div>
                     </div>
+                    <i data-lucide="more-horizontal" style="width:16px;height:16px;color:var(--text-muted);"></i>
                   </div>
-                  <i data-lucide="more-horizontal" style="width:16px;height:16px;color:var(--text-muted);"></i>
-                </div>
-                <div class="ig-visual">
-                  <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-size:10px; letter-spacing:0.1em; opacity:0.75;">SITENEXS</span>
-                    <span id="preview-pill" style="font-size:10px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,0.16);">CAROUSEL</span>
+
+                  <div class="ig-visual" style="position:relative; padding:0; overflow:hidden;">
+                    <canvas id="studio-canvas" width="1080" height="1080" style="display:none;"></canvas>
+                    <img id="studio-generated-img" alt="Pratinjau Gambar Konten" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                    <span id="preview-pill" style="display:none;">CAROUSEL</span>
+                    <h4 id="preview-headline" style="display:none;">5 AI Workflows That Save 10 Hours/Week for UMKM</h4>
                   </div>
-                  <h4 id="preview-headline">5 AI Workflows That Save 10 Hours/Week for UMKM</h4>
-                  <div style="display:flex; justify-content:space-between; font-size:11px; opacity:0.8;">
-                    <span>Swipe for framework →</span>
-                    <span>01 / 06</span>
-                  </div>
-                </div>
-                <div class="ig-footer">
-                  <div class="ig-actions">
-                    <div class="ig-actions-left">
-                      <i data-lucide="heart"></i>
-                      <i data-lucide="message-circle"></i>
-                      <i data-lucide="send"></i>
+
+                  <div class="ig-footer">
+                    <div class="ig-actions">
+                      <div class="ig-actions-left">
+                        <i data-lucide="heart"></i>
+                        <i data-lucide="message-circle"></i>
+                        <i data-lucide="send"></i>
+                      </div>
+                      <i data-lucide="bookmark"></i>
                     </div>
-                    <i data-lucide="bookmark"></i>
+                    <div style="font-weight:600;">1,248 likes (simulated)</div>
+                    <p style="line-height:1.45;">
+                      <strong>sitenexs</strong>
+                      <span id="preview-caption" class="text-secondary">Most UMKM owners lose 10+ hours every week on copy-paste admin work. Here are 5 practical AI workflows you can set up today without coding. Save this post for later!</span>
+                    </p>
+                    <p id="preview-hashtags" class="text-accent" style="font-size:11.5px;">#AIWorkflow #UMKMDigital #DigitalBusiness #ContentStrategy #SmartAutomation</p>
                   </div>
-                  <div style="font-weight:600;">1,248 likes (simulated)</div>
-                  <p style="line-height:1.45;">
-                    <strong>sitenexs</strong>
-                    <span id="preview-caption" class="text-secondary">Most UMKM owners lose 10+ hours every week on copy-paste admin work. Here are 5 practical AI workflows you can set up today without coding. Save this post for later!</span>
-                  </p>
-                  <p id="preview-hashtags" class="text-accent" style="font-size:11.5px;">#AIWorkflow #UMKMDigital #DigitalBusiness #ContentStrategy #SmartAutomation</p>
                 </div>
+
+                <a id="studio-download-link" download="sitenexs-content.png" class="btn btn-secondary btn-sm btn-full">
+                  Unduh Gambar Pratinjau (PNG)
+                </a>
               </div>
             </div>
+
           </div>
         </section>
 
@@ -1451,7 +1455,6 @@
 
         const igUser = data.profile?.username || "sitenexs";
 
-        // Update topbar pill & hide mobile simulated banner
         document.querySelectorAll(".sim-pill-desktop").forEach(el => {
           el.className = "badge badge-success sim-pill-desktop";
           el.innerHTML = `<span class="dot dot-green"></span>@${igUser} Connected`;
@@ -1459,7 +1462,6 @@
         const mobileBanner = document.querySelector("#view-overview .mobile-banner");
         if (mobileBanner) mobileBanner.style.display = "none";
 
-        // Update sidebar status widget
         const sidebarIg = document.getElementById("sidebar-ig-status");
         if (sidebarIg) {
           sidebarIg.className = "status-value text-success";
@@ -1468,7 +1470,6 @@
         const sidebarDot = document.getElementById("sidebar-ig-dot");
         if (sidebarDot) sidebarDot.className = "dot dot-green";
 
-        // Update Settings page status
         const settingsIg = document.getElementById("settings-ig-status");
         if (settingsIg) {
           settingsIg.className = "text-success";
@@ -1767,17 +1768,107 @@
     /* ============================================================
        AI CONTENT STUDIO
        ============================================================ */
-    function syncStudioPreview() {
-      const topic = document.getElementById('studio-topic').value.trim() || 'Untitled Topic';
-      const format = document.getElementById('studio-format').value;
-      const caption = document.getElementById('out-caption').value;
-      const hashtags = document.getElementById('out-hashtags').textContent;
+    let renderStudioTimer = null;
 
-      document.getElementById('preview-headline').textContent = topic;
-      document.getElementById('preview-pill').textContent = format.toUpperCase();
-      document.getElementById('preview-format-sub').textContent = `${format} • Live Preview`;
-      document.getElementById('preview-caption').textContent = caption;
-      document.getElementById('preview-hashtags').textContent = hashtags;
+    function renderStudioImage() {
+      const canvas = document.getElementById('studio-canvas');
+      const imgEl = document.getElementById('studio-generated-img');
+      const dlLink = document.getElementById('studio-download-link');
+      if (!canvas || !imgEl) return;
+
+      const ctx = canvas.getContext('2d');
+      const headline = (document.getElementById('studio-topic')?.value || '5 AI Workflows That Save 10 Hours/Week for UMKM').trim();
+      const format = (document.getElementById('studio-format')?.value || 'Carousel').toUpperCase();
+      const visualDesc = (document.getElementById('out-visual')?.textContent || '').trim();
+
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+      grad.addColorStop(0, '#0F172A');
+      grad.addColorStop(0.6, '#1E293B');
+      grad.addColorStop(1, '#1D4ED8');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      ctx.fillStyle = '#93C5FD';
+      ctx.font = '700 26px Inter, sans-serif';
+      ctx.fillText('SITENEXS • @SITENEXS', 72, 92);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(760, 62, 248, 44);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 20px Inter, sans-serif';
+      ctx.fillText(format, 784, 91);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 56px Inter, sans-serif';
+      const words = headline.split(' ');
+      let line = '';
+      let y = 300;
+      for (const word of words) {
+        const testLine = line + word + ' ';
+        if (ctx.measureText(testLine).width > 936 && line !== '') {
+          ctx.fillText(line.trim(), 72, y);
+          line = word + ' ';
+          y += 72;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line.trim()) {
+        ctx.fillText(line.trim(), 72, y);
+        y += 84;
+      }
+
+      if (visualDesc) {
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = '400 28px Inter, sans-serif';
+        const descWords = visualDesc.split(' ');
+        let dLine = '';
+        let dy = Math.max(y + 16, 720);
+        for (const w of descWords) {
+          const testD = dLine + w + ' ';
+          if (ctx.measureText(testD).width > 936 && dLine !== '') {
+            ctx.fillText(dLine.trim(), 72, dy);
+            dLine = w + ' ';
+            dy += 40;
+          } else {
+            dLine = testD;
+          }
+        }
+        if (dLine.trim() && dy < 950) {
+          ctx.fillText(dLine.trim(), 72, dy);
+        }
+      }
+
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.font = '500 24px Inter, sans-serif';
+      ctx.fillText('Swipe for framework →', 72, 1015);
+      ctx.fillText('01 / 06', 910, 1015);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      imgEl.src = dataUrl;
+      if (dlLink) dlLink.href = dataUrl;
+    }
+
+    function syncStudioPreview() {
+      const topic = document.getElementById('studio-topic')?.value.trim() || 'Untitled Topic';
+      const format = document.getElementById('studio-format')?.value || 'Carousel';
+      const caption = document.getElementById('out-caption')?.value || '';
+      const hashtags = document.getElementById('out-hashtags')?.textContent || '';
+
+      const headlineEl = document.getElementById('preview-headline');
+      const pillEl = document.getElementById('preview-pill');
+      const subEl = document.getElementById('preview-format-sub');
+      const capEl = document.getElementById('preview-caption');
+      const hashEl = document.getElementById('preview-hashtags');
+
+      if (headlineEl) headlineEl.textContent = topic;
+      if (pillEl) pillEl.textContent = format.toUpperCase();
+      if (subEl) subEl.textContent = `${format} • Live Preview`;
+      if (capEl) capEl.textContent = caption;
+      if (hashEl) hashEl.textContent = hashtags;
+
+      clearTimeout(renderStudioTimer);
+      renderStudioTimer = setTimeout(renderStudioImage, 120);
     }
 
     function generateHook() {
@@ -1803,37 +1894,37 @@
       document.getElementById('out-visual').textContent = format === 'Reels'
         ? 'Crisp 30s vertical video with bold kinetic captions, clean white cards, and electric blue callouts.'
         : 'Minimal white slide layout, bold black typography, subtle borders, and numbered step indicators.';
+      syncStudioPreview();
       showToast('Visual concept updated (simulated)');
     }
-   async function generateStudioAll() {
-  const topic = document.getElementById('studio-topic').value.trim() || 'AI Productivity';
-  const format = document.getElementById('studio-format').value;
-  const audience = document.getElementById('studio-audience').value.trim() || 'Founders & UMKM';
-  const style = document.getElementById('studio-style').value;
+    async function generateStudioAll() {
+      const topic = document.getElementById('studio-topic').value.trim() || 'AI Productivity';
+      const format = document.getElementById('studio-format').value;
+      const audience = document.getElementById('studio-audience').value.trim() || 'Founders & UMKM';
+      const style = document.getElementById('studio-style').value;
 
-  showToast('Menghasilkan konten dengan Gemini AI...');
-  try {
-    const res = await fetch(`${API_BASE}/api/studio/generate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic, format, audience, tone: style })
-    });
-    const data = await res.json();
-    if (!res.ok || data.error) {
-      throw new Error(data.error || ('HTTP ' + res.status));
+      showToast('Menghasilkan konten dengan Gemini AI...');
+      try {
+        const res = await fetch(`${API_BASE}/api/studio/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, format, audience, tone: style })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error || ('HTTP ' + res.status));
+        }
+
+        document.getElementById('out-hook').textContent = `"${data.hooks[0]}"`;
+        document.getElementById('out-caption').value = data.caption;
+        if (data.hashtags) document.getElementById('out-hashtags').textContent = data.hashtags;
+        if (data.visualConcept) document.getElementById('out-visual').textContent = data.visualConcept;
+        syncStudioPreview();
+        showToast('Konten berhasil dibuat oleh Gemini AI!');
+      } catch (err) {
+        showToast('Gagal generate AI: ' + err.message);
+      }
     }
-
-    document.getElementById('out-hook').textContent = `"${data.hooks[0]}"`;
-    document.getElementById('out-caption').value = data.caption;
-    if (data.hashtags) document.getElementById('out-hashtags').textContent = data.hashtags;
-    if (data.visualConcept) document.getElementById('out-visual').textContent = data.visualConcept;
-    syncStudioPreview();
-    showToast('Konten berhasil dibuat oleh Gemini AI!');
-  } catch (err) {
-    showToast('Gagal generate AI: ' + err.message);
-  }
-}
-
 
     /* ============================================================
        CONTENT CALENDAR
@@ -1841,7 +1932,7 @@
     function renderCalendar() {
       const grid = document.getElementById('calendar-grid');
       const list = document.getElementById('calendar-list-view');
-      const offset = 2; // Dec 1, 2026 = Tuesday
+      const offset = 2;
       let html = '';
       for (let i = 0; i < offset; i++) html += `<div class="cal-cell empty"></div>`;
       for (let d = 1; d <= 31; d++) {
@@ -2147,6 +2238,7 @@
       renderPublishing();
       renderAgents();
       initCharts();
+      renderStudioImage();
       checkBackendHealth();
       loadInstagramOverview();
       loadTrendsFromAPI();
