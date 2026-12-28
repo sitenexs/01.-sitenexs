@@ -2257,7 +2257,7 @@
     /* ============================================================
        BACKEND API CONFIG (Sitenexs api-core)
        ============================================================ */
-    const API_BASE = "http://191.222.39.249:3000";
+    const API_BASE = "https://api.sitenexs.com";
 
     async function checkBackendHealth() {
       try {
@@ -2271,8 +2271,26 @@
         });
         return true;
       } catch (err) {
-        console.warn("Backend tidak terjangkau (Mixed Content/Offline), pakai mode simulasi.", err);
+        console.warn("Backend tidak terjangkau, pakai mode simulasi.", err);
         return false;
+      }
+    }
+
+    async function loadTrendsFromAPI() {
+      try {
+        const res = await fetch(`${API_BASE}/api/trends`);
+        if (!res.ok) throw new Error("Gagal mengambil trends");
+        const data = await res.json();
+        if (Array.isArray(data.trends) && data.trends.length) {
+          trendsData.splice(0, trendsData.length, ...data.trends.map(t => ({
+            ...t,
+            relevance: t.relevance || 'High',
+            competition: t.competition || 'Low'
+          })));
+          renderTrends();
+        }
+      } catch (err) {
+        console.warn("Menggunakan data trends simulasi lokal.", err);
       }
     }
 
@@ -2588,7 +2606,7 @@
         generateCaption();
         generateHashtags();
         generateVisual();
-        showToast('Menggunakan simulasi lokal (VPS API HTTP terblokir/offline)');
+        showToast('Menggunakan simulasi lokal (VPS API offline)');
       }
     }
 
@@ -2874,6 +2892,7 @@
       renderAgents();
       initCharts();
       checkBackendHealth();
+      loadTrendsFromAPI();
     });
   </script>
 </body>
