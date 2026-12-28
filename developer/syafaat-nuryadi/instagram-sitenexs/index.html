@@ -424,7 +424,9 @@
       width: 48px; height: 48px; border-radius: var(--radius-md);
       background-color: #0F172A; color: #FFFFFF; display: flex; align-items: center;
       justify-content: center; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; flex-shrink: 0;
+      overflow: hidden;
     }
+    .content-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .content-thumb.blue { background-color: var(--accent); }
     .content-thumb.slate { background-color: #334155; }
 
@@ -439,6 +441,11 @@
       background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #2563EB 100%);
       color: #FFFFFF; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
     }
+
+    .media-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .media-card { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-subtle); display: flex; flex-direction: column; }
+    .media-card img { width: 100%; height: 160px; object-fit: cover; background: #0F172A; display: block; }
+    .media-card-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
 
     .ig-preview-wrap { display: flex; justify-content: center; }
     .ig-card { width: 100%; max-width: 350px; background-color: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
@@ -496,7 +503,7 @@
 
     @media (max-width: 1180px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-studio { grid-template-columns: 1fr; }
       .grid-viral { grid-template-columns: 1fr; }
     }
@@ -516,7 +523,7 @@
       .card { padding: 15px; }
       .stat-value { font-size: 21px; }
       .grid-stats { gap: 10px; }
-      .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+      .grid-3, .grid-4, .grid-5, .media-grid { grid-template-columns: 1fr; }
       .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-row-3, .form-row-2 { grid-template-columns: 1fr; }
       .sim-pill-desktop { display: none; }
@@ -837,9 +844,9 @@
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title">Top Performing Content</h3>
-                <button class="link-btn" onclick="navigateTo('viral')">Research</button>
+                <button class="link-btn" onclick="navigateTo('analytics')">Analytics</button>
               </div>
-              <div class="stack-md">
+              <div id="overview-top-media" class="stack-md">
                 <div class="content-item">
                   <div class="content-thumb blue">REEL</div>
                   <div style="min-width:0;">
@@ -1105,7 +1112,7 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Publishing Manager</h2>
-              <p class="section-desc">Manage scheduled posts, inspect publication history, and simulate publishing actions.</p>
+              <p class="section-desc">Manage scheduled posts, inspect publication history, and publish via Instagram Graph API.</p>
             </div>
           </div>
 
@@ -1114,7 +1121,7 @@
               <i data-lucide="unplug" class="text-warning" style="width:20px;height:20px;flex-shrink:0;margin-top:2px;"></i>
               <div>
                 <div style="font-size:13.5px; font-weight:600;">Publishing Queue synced with api-core</div>
-                <div style="font-size:12.5px; color:var(--text-secondary);">Queue actions sync with api-core when reachable and fall back to local mode otherwise.</div>
+                <div style="font-size:12.5px; color:var(--text-secondary);">Isi Media URL (HTTPS publik) saat membuat jadwal agar tombol Publish Now langsung menerbitkan ke Instagram.</div>
               </div>
             </div>
             <button class="btn btn-secondary btn-sm" onclick="navigateTo('settings')">Open Settings</button>
@@ -1135,9 +1142,9 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Instagram Analytics</h2>
-              <p class="section-desc">Simulated performance breakdown across reach, interactions, formats, and optimal hours.</p>
+              <p class="section-desc">Performa akun dan postingan terbaru dari Instagram Graph API.</p>
             </div>
-            <span class="badge badge-neutral">Last 30 Days • Simulated</span>
+            <button class="btn btn-secondary btn-sm" onclick="loadInstagramMediaFromAPI()">Refresh Media</button>
           </div>
 
           <div class="grid-5">
@@ -1146,6 +1153,18 @@
             <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Saves</div><div class="stat-value" style="font-size:20px; margin-top:4px;">4,830</div></div>
             <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Shares</div><div class="stat-value" style="font-size:20px; margin-top:4px;">2,190</div></div>
             <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Engagement Rate</div><div class="stat-value text-accent" style="font-size:20px; margin-top:4px;">6.4%</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Recent Instagram Posts (Live API)</h3>
+                <p id="ig-media-status" class="card-subtitle">Memuat postingan terbaru dari /api/instagram/media...</p>
+              </div>
+            </div>
+            <div id="analytics-media-grid" class="media-grid">
+              <div class="subtle-box text-muted" style="font-size:12.5px;">Belum ada media dari API.</div>
+            </div>
           </div>
 
           <div class="grid-2">
@@ -1335,7 +1354,7 @@
                   <div style="font-weight:600; font-size:13px;">Instagram Graph API</div>
                   <div id="settings-ig-status" class="text-warning" style="font-size:11.5px;">Checking...</div>
                 </div>
-                <button class="btn btn-secondary btn-sm" onclick="loadInstagramOverview()">Refresh</button>
+                <button class="btn btn-secondary btn-sm" onclick="loadInstagramOverview(); loadInstagramMediaFromAPI();">Refresh</button>
               </div>
               <div class="subtle-box status-row">
                 <div>
@@ -1368,7 +1387,7 @@
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label" for="modal-title">Content Title / Topic</label>
+          <label class="form-label" for="modal-title">Content Title / Caption</label>
           <input id="modal-title" class="form-control" type="text" placeholder="e.g., 3 Ways AI Speeds Up Market Research" />
         </div>
         <div class="form-row-2">
@@ -1384,6 +1403,10 @@
             <label class="form-label" for="modal-date">Publish Date</label>
             <input id="modal-date" class="form-control" type="date" value="2026-12-30" />
           </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="modal-media-url">Media URL (HTTPS publik, opsional)</label>
+          <input id="modal-media-url" class="form-control" type="url" placeholder="https://example.com/image.jpg" />
         </div>
       </div>
       <div class="modal-footer">
@@ -1487,6 +1510,84 @@
       }
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadInstagramMediaFromAPI() {
+      const statusEl = document.getElementById("ig-media-status");
+      const analyticsGrid = document.getElementById("analytics-media-grid");
+      const overviewWrap = document.getElementById("overview-top-media");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/instagram/media`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const media = Array.isArray(data.media) ? data.media : [];
+
+        if (!media.length) {
+          if (statusEl) statusEl.textContent = "Terhubung, namun belum ada postingan Instagram.";
+          if (analyticsGrid) analyticsGrid.innerHTML = `<div class="subtle-box text-muted" style="font-size:12.5px;">Belum ada postingan pada akun ini.</div>`;
+          return;
+        }
+
+        if (statusEl) statusEl.textContent = `Menampilkan ${media.length} postingan asli terbaru dari Instagram Graph API.`;
+
+        if (analyticsGrid) {
+          analyticsGrid.innerHTML = media.map(m => {
+            const title = (m.caption || "Tanpa caption").slice(0, 72);
+            const likes = Number(m.like_count || 0).toLocaleString("en-US");
+            const comments = Number(m.comments_count || 0).toLocaleString("en-US");
+            const thumb = m.media_url ? `<img src="${escapeHtml(m.media_url)}" alt="${escapeHtml(title)}" loading="lazy" />` : "";
+            const link = m.permalink ? `<a href="${escapeHtml(m.permalink)}" target="_blank" rel="noopener noreferrer" class="link-btn">Buka di Instagram</a>` : "";
+            return `
+              <div class="media-card">
+                ${thumb}
+                <div class="media-card-body">
+                  <div class="status-row">
+                    <span class="badge badge-accent">${escapeHtml(m.media_type || "POST")}</span>
+                    <span class="text-muted">${m.timestamp ? new Date(m.timestamp).toLocaleDateString("id-ID") : ""}</span>
+                  </div>
+                  <div style="font-weight:600; color:var(--text-primary);">${escapeHtml(title)}</div>
+                  <div class="text-secondary">${likes} likes • ${comments} comments</div>
+                  ${link}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        if (overviewWrap) {
+          overviewWrap.innerHTML = media.slice(0, 3).map(m => {
+            const title = (m.caption || "Tanpa caption").slice(0, 48);
+            const likes = Number(m.like_count || 0).toLocaleString("en-US");
+            const comments = Number(m.comments_count || 0).toLocaleString("en-US");
+            const label = String(m.media_type || "POST").toUpperCase().slice(0, 4);
+            const thumb = m.media_url
+              ? `<div class="content-thumb"><img src="${escapeHtml(m.media_url)}" alt="${escapeHtml(title)}" loading="lazy" /></div>`
+              : `<div class="content-thumb blue">${escapeHtml(label)}</div>`;
+            return `
+              <div class="content-item">
+                ${thumb}
+                <div style="min-width:0;">
+                  <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(title)}</div>
+                  <div style="font-size:11.5px; color:var(--text-secondary);">${escapeHtml(m.media_type || "POST")} • ${likes} likes</div>
+                  <div style="font-size:11.5px; color:var(--text-muted);">${comments} comments</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "Endpoint /api/instagram/media belum merespons (menampilkan fallback).";
+        console.warn("Media Instagram belum bisa dimuat dari API:", err);
+      }
+    }
+
     async function loadTrendsFromAPI() {
       try {
         const res = await fetch(`${API_BASE}/api/trends`);
@@ -1587,11 +1688,11 @@
     ];
 
     let publishingQueue = [
-      { id: 101, title: '5 AI Workflows for UMKM', format: 'Carousel', date: 'Dec 29, 2026 • 19:00 WIB', status: 'scheduled' },
-      { id: 102, title: '3 Hooks That Stop the Scroll', format: 'Reels', date: 'Dec 30, 2026 • 18:30 WIB', status: 'scheduled' },
-      { id: 103, title: 'Q4 Strategy Breakdown', format: 'Carousel', date: 'Dec 31, 2026 • 19:00 WIB', status: 'scheduled' },
-      { id: 104, title: 'Why Automation Beats Hustle', format: 'Reels', date: 'Dec 26, 2026 • 19:00 WIB', status: 'published' },
-      { id: 105, title: 'Weekly Tool Roundup', format: 'Single Image', date: 'Dec 24, 2026 • 12:00 WIB', status: 'failed' }
+      { id: 101, title: '5 AI Workflows for UMKM', format: 'Carousel', date: 'Dec 29, 2026 • 19:00 WIB', status: 'scheduled', mediaUrl: '' },
+      { id: 102, title: '3 Hooks That Stop the Scroll', format: 'Reels', date: 'Dec 30, 2026 • 18:30 WIB', status: 'scheduled', mediaUrl: '' },
+      { id: 103, title: 'Q4 Strategy Breakdown', format: 'Carousel', date: 'Dec 31, 2026 • 19:00 WIB', status: 'scheduled', mediaUrl: '' },
+      { id: 104, title: 'Why Automation Beats Hustle', format: 'Reels', date: 'Dec 26, 2026 • 19:00 WIB', status: 'published', mediaUrl: '' },
+      { id: 105, title: 'Weekly Tool Roundup', format: 'Single Image', date: 'Dec 24, 2026 • 12:00 WIB', status: 'failed', mediaUrl: '' }
     ];
     let currentPubTab = 'all';
 
@@ -1990,18 +2091,20 @@
       }
       container.innerHTML = list.map(p => {
         const cls = p.status === 'published' ? 'badge-success' : p.status === 'failed' ? 'badge-danger' : 'badge-accent';
+        const mediaBadge = p.mediaUrl ? `<span class="badge badge-neutral">Media Ready</span>` : '';
         return `
           <div class="card card-sm pub-item">
             <div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:2px;">
-                <strong style="font-size:13.5px;">${p.title}</strong>
-                <span class="badge ${cls}" style="text-transform:capitalize;">${p.status}</span>
+                <strong style="font-size:13.5px;">${escapeHtml(p.title)}</strong>
+                <span class="badge ${cls}" style="text-transform:capitalize;">${escapeHtml(p.status)}</span>
+                ${mediaBadge}
               </div>
-              <div class="text-muted" style="font-size:12px;">${p.format} • ${p.date}</div>
+              <div class="text-muted" style="font-size:12px;">${escapeHtml(p.format)} • ${escapeHtml(p.date)}</div>
             </div>
             <div class="pub-actions">
               ${p.status !== 'published' ? `<button class="btn btn-primary btn-sm" onclick="simPublish(${p.id})">Publish Now</button>` : ''}
-              <button class="btn btn-secondary btn-sm" onclick="showToast('Edit modal simulated for: ${p.title}')">Edit</button>
+              <button class="btn btn-secondary btn-sm" onclick="showToast('Edit modal simulated for: ${escapeHtml(p.title)}')">Edit</button>
               <button class="btn btn-secondary btn-sm" onclick="showToast('Rescheduled in simulation')">Reschedule</button>
               <button class="btn btn-danger-outline btn-sm" onclick="deleteSchedule(${p.id})">Delete</button>
             </div>
@@ -2019,16 +2122,17 @@
     async function simPublish(id) {
       try {
         const res = await fetch(`${API_BASE}/api/publish/${id}/run`, { method: 'POST' });
-        if (!res.ok) throw new Error("Gagal publish");
         const data = await res.json();
+        if (!res.ok) {
+          if (Array.isArray(data.queue)) publishingQueue = data.queue;
+          renderPublishing();
+          throw new Error(data.message || "Gagal publish");
+        }
         publishingQueue = data.queue || publishingQueue;
         renderPublishing();
         showToast(`"${data.item?.title || 'Konten'}" diproses ke status published di API`);
       } catch (err) {
-        const p = publishingQueue.find(x => x.id === id);
-        if (p) p.status = 'published';
-        renderPublishing();
-        showToast('Status diubah lokal (API belum terjangkau)');
+        showToast('Publish gagal: ' + err.message);
       }
     }
 
@@ -2109,23 +2213,25 @@
       const title = document.getElementById('modal-title').value.trim();
       const format = document.getElementById('modal-format').value;
       const date = document.getElementById('modal-date').value;
+      const mediaUrl = document.getElementById('modal-media-url').value.trim();
       if (!title) { showToast('Please enter a content title'); return; }
 
       try {
         const res = await fetch(`${API_BASE}/api/publish/schedule`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, format, date })
+          body: JSON.stringify({ title, format, date, mediaUrl })
         });
         if (!res.ok) throw new Error("Gagal menjadwalkan");
         const data = await res.json();
         publishingQueue = data.queue || publishingQueue;
       } catch (err) {
-        publishingQueue.unshift({ id: Date.now(), title, format, date: `${date} • 19:00 WIB`, status: 'scheduled' });
+        publishingQueue.unshift({ id: Date.now(), title, format, date: `${date} • 19:00 WIB`, status: 'scheduled', mediaUrl });
       }
 
       renderPublishing();
       document.getElementById('modal-title').value = '';
+      document.getElementById('modal-media-url').value = '';
       closeCreateModal();
       showToast('Konten dijadwalkan ke antrean API');
     }
@@ -2241,6 +2347,7 @@
       renderStudioImage();
       checkBackendHealth();
       loadInstagramOverview();
+      loadInstagramMediaFromAPI();
       loadTrendsFromAPI();
       loadPublishQueueFromAPI();
     });
