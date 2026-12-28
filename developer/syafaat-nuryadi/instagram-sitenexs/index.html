@@ -7,16 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
-    /* ============================================================
-       DESIGN TOKENS (Linear / Vercel / Stripe SaaS Aesthetic)
-       Pure CSS3 — Zero Tailwind CSS
-       ============================================================ */
     :root {
       --bg-canvas: #F8FAFC;
       --bg-surface: #FFFFFF;
@@ -188,7 +182,40 @@
     .nav-item:hover { background-color: var(--bg-hover); color: var(--text-primary); }
     .nav-item.active { background-color: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
-    .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); flex-shrink: 0; }
+    .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
+
+    .ig-profile-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ig-profile-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .ig-profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
     .status-widget {
       background-color: var(--bg-subtle); border: 1px solid var(--border);
@@ -219,7 +246,9 @@
     .sidebar.collapsed { width: var(--sidebar-w-collapsed); }
     .sidebar.collapsed .brand-text,
     .sidebar.collapsed .nav-label,
-    .sidebar.collapsed .status-widget { display: none; }
+    .sidebar.collapsed .status-widget,
+    .sidebar.collapsed .ig-profile-meta { display: none; }
+    .sidebar.collapsed .ig-profile-card { justify-content: center; padding: 8px; }
     .sidebar.collapsed .status-compact { display: flex; }
     .sidebar.collapsed .nav-item { justify-content: center; padding: 10px; }
     .sidebar.collapsed .sidebar-header { justify-content: center; }
@@ -272,9 +301,9 @@
     }
 
     .avatar-btn {
-      width: 32px; height: 32px; border-radius: 50%;
+      min-width: 32px; height: 32px; padding: 0 8px; border-radius: var(--radius-pill);
       background-color: var(--text-primary); color: var(--bg-surface);
-      font-size: 12px; font-weight: 600;
+      font-size: 11.5px; font-weight: 600;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
 
@@ -285,7 +314,7 @@
       border: 1px solid var(--border); border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg); z-index: 50; overflow: hidden;
     }
-    .dropdown-menu.sm { width: 220px; }
+    .dropdown-menu.sm { width: 240px; }
     .dropdown-menu.open { display: block; }
 
     .dropdown-header {
@@ -440,7 +469,9 @@
       min-height: 92px; border-radius: var(--radius-md);
       background: linear-gradient(135deg, #0F172A 0%, #1E293B 65%, #1D4ED8 100%);
       color: #FFFFFF; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      overflow: hidden;
     }
+    .viral-thumb img { width: 100%; height: 84px; object-fit: cover; border-radius: var(--radius-sm); display: block; }
 
     .media-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .media-card { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-subtle); display: flex; flex-direction: column; }
@@ -451,7 +482,8 @@
     .ig-card { width: 100%; max-width: 360px; background-color: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
     .ig-header { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
     .ig-user { display: flex; align-items: center; gap: 10px; }
-    .ig-avatar { width: 30px; height: 30px; border-radius: 50%; background-color: var(--accent); color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .ig-avatar { width: 30px; height: 30px; border-radius: 50%; background-color: var(--accent); color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+    .ig-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ig-visual {
       aspect-ratio: 1 / 1;
       background: linear-gradient(145deg, #0F172A 0%, #1E293B 60%, #1E3A8A 100%);
@@ -619,22 +651,30 @@
       </div>
 
       <div class="sidebar-footer">
+        <div class="ig-profile-card" title="Profil Instagram Terhubung">
+          <div id="sidebar-ig-avatar" class="ig-profile-avatar">...</div>
+          <div class="ig-profile-meta" style="min-width:0; flex:1;">
+            <div id="sidebar-ig-name" style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Memuat profil...</div>
+            <div id="sidebar-ig-username" class="text-muted" style="font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@loading</div>
+          </div>
+        </div>
+
         <div class="status-widget">
           <div class="status-row">
             <span class="status-label">Mesin AI</span>
-            <span class="status-value text-success"><span class="dot dot-green"></span>Aktif</span>
+            <span id="sidebar-ai-status" class="status-value text-muted"><span class="dot dot-gray"></span>Memuat...</span>
           </div>
           <div class="status-row">
             <span class="status-label">Koneksi Instagram</span>
-            <span id="sidebar-ig-status" class="status-value text-warning"><span class="dot dot-amber"></span>Belum Terhubung</span>
+            <span id="sidebar-ig-status" class="status-value text-warning"><span class="dot dot-amber"></span>Memuat...</span>
           </div>
           <div class="status-row">
-            <span class="status-label">Otomatisasi</span>
-            <span class="status-value text-muted"><span class="dot dot-gray"></span>Dijeda</span>
+            <span class="status-label">Antrean API</span>
+            <span id="sidebar-queue-status" class="status-value text-muted"><span class="dot dot-gray"></span>Memuat...</span>
           </div>
         </div>
-        <div class="status-compact" title="Mesin AI: Aktif | Status Instagram | Otomatisasi: Dijeda">
-          <span class="dot dot-green"></span>
+        <div class="status-compact" title="Status sistem & profil Instagram">
+          <span class="dot dot-gray"></span>
           <span id="sidebar-ig-dot" class="dot dot-amber"></span>
           <span class="dot dot-gray"></span>
         </div>
@@ -661,8 +701,8 @@
         </div>
 
         <div class="topbar-right">
-          <span class="badge badge-warning sim-pill-desktop">
-            <span class="dot dot-amber"></span>Mode Simulasi
+          <span class="badge badge-neutral sim-pill-desktop">
+            <span class="dot dot-gray"></span>Memuat API...
           </span>
 
           <button class="icon-btn" onclick="toggleTheme()" title="Ganti mode gelap/terang" aria-label="Ganti tema">
@@ -677,38 +717,28 @@
             <div id="notif-menu" class="dropdown-menu">
               <div class="dropdown-header">
                 <span>Notifikasi</span>
-                <button class="link-btn" onclick="showToast('Semua notifikasi ditandai sudah dibaca'); closeDropdowns();">Tandai dibaca</button>
+                <button class="link-btn" onclick="showToast('Notifikasi diperbarui'); closeDropdowns();">Segarkan</button>
               </div>
-              <div class="dropdown-item">
-                <strong>Riset tren selesai</strong>
-                <span class="text-secondary">AI menemukan 3 topik UMKM & AI berpotensi tinggi.</span>
-                <span class="text-muted" style="font-size:11px;">12 mnt lalu • Simulasi</span>
-              </div>
-              <div class="dropdown-item">
-                <strong>Jadwal publikasi diperbarui</strong>
-                <span class="text-secondary">2 postingan Carousel masuk antrean jam 19:00 WIB.</span>
-                <span class="text-muted" style="font-size:11px;">1 jam lalu • Simulasi</span>
-              </div>
-              <div class="dropdown-item">
-                <strong class="text-warning">Instagram Graph API</strong>
-                <span class="text-secondary">Sinkronisasi metrik akun & postingan dari api-core.</span>
-                <span class="text-muted" style="font-size:11px;">Info sistem</span>
+              <div id="notif-list">
+                <div class="dropdown-item">
+                  <span class="text-muted">Memuat status sinkronisasi Instagram...</span>
+                </div>
               </div>
             </div>
           </div>
 
           <div class="dropdown-wrap">
-            <button class="avatar-btn" onclick="toggleDropdown('account-menu')" aria-label="Menu akun">SX</button>
+            <button id="topbar-profile-btn" class="avatar-btn" onclick="toggleDropdown('account-menu')" aria-label="Profil Instagram">...</button>
             <div id="account-menu" class="dropdown-menu sm">
               <div class="dropdown-header" style="flex-direction:column; align-items:flex-start; gap:2px;">
-                <span>Admin Sitenexs</span>
-                <span class="text-muted" style="font-weight:400; font-size:11.5px;">workspace@sitenexs.ai</span>
+                <span id="menu-profile-name">Memuat profil...</span>
+                <span id="menu-profile-username" class="text-muted" style="font-weight:400; font-size:11.5px;">@loading</span>
               </div>
+              <button class="dropdown-link" onclick="refreshAllInstagramData(); closeDropdowns();">
+                <i data-lucide="refresh-cw"></i>Sinkronkan Ulang Instagram
+              </button>
               <button class="dropdown-link" onclick="navigateTo('settings'); closeDropdowns();">
                 <i data-lucide="settings"></i>Pengaturan
-              </button>
-              <button class="dropdown-link" onclick="navigateTo('agents'); closeDropdowns();">
-                <i data-lucide="cpu"></i>Pusat Agen AI
               </button>
             </div>
           </div>
@@ -724,42 +754,54 @@
 
         <!-- 1. RINGKASAN / OVERVIEW -->
         <section id="view-overview" class="view-section active">
-          <div class="badge badge-warning mobile-banner" style="padding:10px 12px; border-radius:var(--radius-md); white-space:normal;">
-            <span class="dot dot-amber"></span>
-            <span>Mode Simulasi — Metrik tambahan belum terhubung penuh ke Instagram Graph API.</span>
+          <div id="overview-status-banner" class="badge badge-neutral mobile-banner" style="padding:10px 12px; border-radius:var(--radius-md); white-space:normal;">
+            <span class="dot dot-gray"></span>
+            <span>Memuat data profil & metrik langsung dari Instagram Graph API...</span>
+          </div>
+
+          <div class="card card-sm" style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+              <div id="overview-ig-avatar" class="ig-avatar" style="width:44px; height:44px; font-size:13px;">...</div>
+              <div style="min-width:0;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong id="overview-ig-name" style="font-size:14.5px;">Memuat nama akun Instagram...</strong>
+                  <span id="overview-ig-handle" class="badge badge-neutral">@loading</span>
+                </div>
+                <div id="overview-ig-id" class="text-muted" style="font-size:11.5px; margin-top:2px;">IG User ID: Memuat...</div>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="refreshAllInstagramData()">
+              <i data-lucide="refresh-cw"></i>Muat Ulang Data IG
+            </button>
           </div>
 
           <div class="grid-stats">
             <div class="card card-sm">
               <div class="stat-top"><span>Total Pengikut</span><i data-lucide="users"></i></div>
-              <div class="stat-value">12,840</div>
+              <div id="stat-followers" class="stat-value">Memuat...</div>
               <div class="stat-meta">
-                <span class="badge badge-success">+14.2%</span>
-                <span class="hide-mobile">vs periode lalu</span>
+                <span id="stat-followers-meta" class="text-muted">Dari Instagram API</span>
               </div>
             </div>
             <div class="card card-sm">
               <div class="stat-top"><span>Total Jangkauan</span><i data-lucide="radio"></i></div>
-              <div class="stat-value">184,500</div>
+              <div id="stat-reach" class="stat-value">Memuat...</div>
               <div class="stat-meta">
-                <span class="badge badge-success">+22.8%</span>
-                <span class="hide-mobile">vs periode lalu</span>
+                <span id="stat-reach-meta" class="text-muted">Dari Instagram API</span>
               </div>
             </div>
             <div class="card card-sm">
               <div class="stat-top"><span>Total Interaksi</span><i data-lucide="heart"></i></div>
-              <div class="stat-value">24,680</div>
+              <div id="stat-engagement" class="stat-value">Memuat...</div>
               <div class="stat-meta">
-                <span class="badge badge-success">+18.5%</span>
-                <span class="hide-mobile">vs periode lalu</span>
+                <span id="stat-engagement-meta" class="text-muted">Dari Instagram API</span>
               </div>
             </div>
             <div class="card card-sm">
               <div class="stat-top"><span>Konten Terbit</span><i data-lucide="layers"></i></div>
-              <div class="stat-value">86</div>
+              <div id="stat-media-count" class="stat-value">Memuat...</div>
               <div class="stat-meta">
-                <span class="badge badge-accent">+12</span>
-                <span class="hide-mobile">bulan ini</span>
+                <span id="stat-media-meta" class="text-muted">Dari Instagram API</span>
               </div>
             </div>
           </div>
@@ -771,16 +813,16 @@
                   <span class="card-title text-accent" style="display:inline-flex; align-items:center; gap:6px;">
                     <i data-lucide="sparkles" style="width:15px;height:15px;"></i>Ringkasan Intelijen Viral AI
                   </span>
-                  <span class="badge badge-neutral">Analisis Pola Viral</span>
+                  <span id="ai-summary-badge" class="badge badge-neutral">Memuat...</span>
                 </div>
               </div>
               <button class="btn btn-secondary btn-sm" onclick="navigateTo('viral')">Lihat Pola Viral</button>
             </div>
-            <p style="font-size:13.5px; color:var(--text-primary); margin-bottom:8px; max-width:920px;">
-              Jangkauan naik <strong>+22.8%</strong> dalam 30 hari terakhir, didorong oleh <strong>Reels edukatif di bawah 35 detik</strong> dan <strong>Carousel checklist</strong> bertema alur kerja AI praktis untuk UMKM. Topik <em>"Agen AI untuk Operasional UMKM"</em> mencatat pertumbuhan tercepat (+42%).
+            <p id="ai-summary-text" style="font-size:13.5px; color:var(--text-secondary); margin-bottom:8px; max-width:920px;">
+              Memuat ringkasan analisis AI dari data Instagram asli...
             </p>
-            <p style="font-size:12.5px; color:var(--text-secondary);">
-              <strong>Rekomendasi Eksekusi:</strong> Gunakan hook kontradiktif/angka spesifik di 2 detik pertama, utamakan format Reels + Carousel tinggi <em>save</em>, dan unggah pada jam puncak <strong>19:00 WIB</strong>.
+            <p id="ai-summary-rec" style="font-size:12.5px; color:var(--text-muted);">
+              Menunggu data postingan & performa akun Instagram...
             </p>
           </div>
 
@@ -789,9 +831,9 @@
               <div class="card-header">
                 <div>
                   <h2 class="card-title">Pertumbuhan Pengikut</h2>
-                  <p class="card-subtitle">Akumulasi pertumbuhan 6 bulan terakhir</p>
+                  <p class="card-subtitle">Diambil dari metrik akun Instagram</p>
                 </div>
-                <span class="badge badge-success">+1,590 bersih</span>
+                <span id="chart-followers-badge" class="badge badge-neutral">Memuat...</span>
               </div>
               <div class="chart-box"><canvas id="chart-followers"></canvas></div>
             </div>
@@ -799,9 +841,9 @@
               <div class="card-header">
                 <div>
                   <h2 class="card-title">Jangkauan & Interaksi</h2>
-                  <p class="card-subtitle">Jangkauan mingguan vs interaksi (Ribu)</p>
+                  <p class="card-subtitle">Suka & komentar per postingan Instagram</p>
                 </div>
-                <span class="badge badge-neutral">6 minggu terakhir</span>
+                <span id="chart-reach-badge" class="badge badge-neutral">Memuat...</span>
               </div>
               <div class="chart-box"><canvas id="chart-reach"></canvas></div>
             </div>
@@ -810,12 +852,12 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Performa Konten 30 Hari</h2>
-                <p class="card-subtitle">Pergerakan views dan simpanan (saves) pada postingan terbit</p>
+                <h2 class="card-title">Performa Postingan Instagram</h2>
+                <p class="card-subtitle">Perbandingan suka & komentar pada postingan terbaru dari API</p>
               </div>
               <div style="display:flex; gap:12px; font-size:12px; color:var(--text-secondary);">
-                <span style="display:inline-flex; align-items:center; gap:5px;"><span class="dot dot-blue"></span>Views</span>
-                <span style="display:inline-flex; align-items:center; gap:5px;"><span class="dot dot-gray"></span>Saves</span>
+                <span style="display:inline-flex; align-items:center; gap:5px;"><span class="dot dot-blue"></span>Suka</span>
+                <span style="display:inline-flex; align-items:center; gap:5px;"><span class="dot dot-gray"></span>Komentar</span>
               </div>
             </div>
             <div class="chart-box short"><canvas id="chart-30day"></canvas></div>
@@ -824,37 +866,11 @@
           <div class="grid-3">
             <div class="card">
               <div class="card-header">
-                <h3 class="card-title">Peluang Tren Paling Ramai</h3>
+                <h3 class="card-title">Peluang Tren dari Akun</h3>
                 <button class="link-btn" onclick="navigateTo('trends')">Lihat semua</button>
               </div>
-              <div class="stack-sm">
-                <div class="subtle-box">
-                  <div class="status-row" style="margin-bottom:4px;">
-                    <strong style="font-size:13px;">Agen AI untuk UMKM</strong>
-                    <span class="badge badge-accent">Skor 94/100</span>
-                  </div>
-                  <div class="status-row" style="font-size:11.5px; color:var(--text-muted);">
-                    <span>Relevansi Sangat Tinggi • +42%</span><span>Reels</span>
-                  </div>
-                </div>
-                <div class="subtle-box">
-                  <div class="status-row" style="margin-bottom:4px;">
-                    <strong style="font-size:13px;">Otomasi Tanpa Coding</strong>
-                    <span class="badge badge-accent">Skor 88/100</span>
-                  </div>
-                  <div class="status-row" style="font-size:11.5px; color:var(--text-muted);">
-                    <span>Relevansi Tinggi • +31%</span><span>Carousel</span>
-                  </div>
-                </div>
-                <div class="subtle-box">
-                  <div class="status-row" style="margin-bottom:4px;">
-                    <strong style="font-size:13px;">Bedah Micro-SaaS</strong>
-                    <span class="badge badge-accent">Skor 82/100</span>
-                  </div>
-                  <div class="status-row" style="font-size:11.5px; color:var(--text-muted);">
-                    <span>Relevansi Tinggi • +24%</span><span>Carousel</span>
-                  </div>
-                </div>
+              <div id="overview-trends-list" class="stack-sm">
+                <div class="subtle-box text-muted" style="font-size:12.5px;">Memuat tren dari API & postingan Instagram...</div>
               </div>
             </div>
 
@@ -864,65 +880,21 @@
                 <button class="link-btn" onclick="navigateTo('analytics')">Analitik</button>
               </div>
               <div id="overview-top-media" class="stack-md">
-                <div class="content-item">
-                  <div class="content-thumb blue">REEL</div>
-                  <div style="min-width:0;">
-                    <div style="font-size:13px; font-weight:600;">3 Alat AI Pengganti Admin Manual</div>
-                    <div style="font-size:11.5px; color:var(--text-secondary);">42,1 rb views • 2,8 rb like • 610 simpan</div>
-                    <div style="font-size:11.5px; color:var(--text-muted);">194 komentar • 420 dibagikan</div>
-                  </div>
-                </div>
-                <div class="content-item">
-                  <div class="content-thumb">CAR</div>
-                  <div style="min-width:0;">
-                    <div style="font-size:13px; font-weight:600;">Framework Konten Viral 2026</div>
-                    <div style="font-size:11.5px; color:var(--text-secondary);">28,4 rb views • 1,9 rb like • 940 simpan</div>
-                    <div style="font-size:11.5px; color:var(--text-muted);">112 komentar • 318 dibagikan</div>
-                  </div>
-                </div>
-                <div class="content-item">
-                  <div class="content-thumb slate">REEL</div>
-                  <div style="min-width:0;">
-                    <div style="font-size:13px; font-weight:600;">Penyebab Produk Digital Sepi Peminat</div>
-                    <div style="font-size:11.5px; color:var(--text-secondary);">24,9 rb views • 1,5 rb like • 480 simpan</div>
-                    <div style="font-size:11.5px; color:var(--text-muted);">88 komentar • 204 dibagikan</div>
-                  </div>
-                </div>
+                <div class="subtle-box text-muted" style="font-size:12.5px;">Memuat postingan Instagram...</div>
               </div>
             </div>
 
             <div class="card">
               <div class="card-header">
-                <h3 class="card-title">Aktivitas Agen AI</h3>
-                <button class="link-btn" onclick="navigateTo('agents')">Kelola</button>
+                <h3 class="card-title">Aktivitas Sinkronisasi</h3>
+                <button class="link-btn" onclick="refreshAllInstagramData()">Segarkan</button>
               </div>
-              <div class="stack-md">
-                <div class="activity-item">
-                  <span class="dot dot-green"></span>
-                  <div>
-                    <div style="font-weight:500;">Riset Tren selesai</div>
-                    <div class="text-muted" style="font-size:11.5px;">Mengindeks 14 topik naik • 12 mnt lalu</div>
-                  </div>
-                </div>
-                <div class="activity-item">
-                  <span class="dot dot-green"></span>
-                  <div>
-                    <div style="font-weight:500;">Analisis Viral selesai</div>
-                    <div class="text-muted" style="font-size:11.5px;">Menilai 8 pola hook berpotensi • 45 mnt lalu</div>
-                  </div>
-                </div>
-                <div class="activity-item">
-                  <span class="dot dot-blue"></span>
-                  <div>
-                    <div style="font-weight:500;">Strategi Konten diperbarui</div>
-                    <div class="text-muted" style="font-size:11.5px;">Rasio pilar mingguan disesuaikan • 2 jam lalu</div>
-                  </div>
-                </div>
+              <div id="overview-activity-list" class="stack-md">
                 <div class="activity-item">
                   <span class="dot dot-gray"></span>
                   <div>
-                    <div style="font-weight:500;">Jadwal publikasi disiapkan</div>
-                    <div class="text-muted" style="font-size:11.5px;">4 konten masuk antrean • 4 jam lalu</div>
+                    <div style="font-weight:500;">Memuat status API Instagram</div>
+                    <div class="text-muted" style="font-size:11.5px;">Menghubungkan ke api-core...</div>
                   </div>
                 </div>
               </div>
@@ -934,49 +906,50 @@
         <section id="view-trends" class="view-section">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Riset Tren Paling Berpotensi Ramai</h2>
-              <p class="section-desc">Jelajahi topik yang sedang naik berdasarkan skor momentum, laju pertumbuhan, dan tingkat persaingan.</p>
+              <h2 class="section-title">Riset Tren</h2>
+              <p class="section-desc">Topik dan kata kunci yang diambil dari endpoint tren dan postingan asli Instagram.</p>
             </div>
-            <span class="badge badge-neutral">Skor Potensi Ramai</span>
+            <button class="btn btn-secondary btn-sm" onclick="loadTrendsFromAPI()">Muat Ulang Tren</button>
           </div>
           <div class="filter-bar" id="trend-filters">
             <button class="filter-pill active" data-cat="All" onclick="filterTrends('All')">Semua</button>
-            <button class="filter-pill" data-cat="Technology" onclick="filterTrends('Technology')">Teknologi</button>
-            <button class="filter-pill" data-cat="Artificial Intelligence" onclick="filterTrends('Artificial Intelligence')">Kecerdasan Buatan</button>
-            <button class="filter-pill" data-cat="Digital Business" onclick="filterTrends('Digital Business')">Bisnis Digital</button>
-            <button class="filter-pill" data-cat="UMKM" onclick="filterTrends('UMKM')">UMKM</button>
-            <button class="filter-pill" data-cat="Entrepreneurship" onclick="filterTrends('Entrepreneurship')">Kewirausahaan</button>
-            <button class="filter-pill" data-cat="Social Media" onclick="filterTrends('Social Media')">Media Sosial</button>
+            <button class="filter-pill" data-cat="Instagram" onclick="filterTrends('Instagram')">Instagram</button>
+            <button class="filter-pill" data-cat="AI & Konten" onclick="filterTrends('AI & Konten')">AI & Konten</button>
+            <button class="filter-pill" data-cat="Bisnis" onclick="filterTrends('Bisnis')">Bisnis</button>
           </div>
-          <div id="trends-grid" class="grid-3"></div>
+          <div id="trends-grid" class="grid-3">
+            <div class="card card-sm text-muted">Memuat data riset tren dari Instagram & API...</div>
+          </div>
         </section>
 
         <!-- 3. ANALISIS VIRAL / VIRAL RESEARCH -->
         <section id="view-viral" class="view-section">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Analisis Konten Paling Viral & Berpotensi Ramai</h2>
-              <p class="section-desc">Bandingkan pola konten dengan skor potensi viral tertinggi, alasan audiens berhenti scroll, dan struktur retensinya.</p>
+              <h2 class="section-title">Analisis Konten Paling Viral</h2>
+              <p class="section-desc">Diurutkan berdasarkan interaksi nyata (suka & komentar) dari postingan Instagram kamu.</p>
             </div>
-            <span class="badge badge-accent">Fokus Pola Viral</span>
+            <button class="btn btn-secondary btn-sm" onclick="loadInstagramMediaFromAPI()">Muat Ulang Analisis</button>
           </div>
           <div class="grid-viral">
-            <div id="viral-cards-grid" class="grid-2"></div>
+            <div id="viral-cards-grid" class="grid-2">
+              <div class="card card-sm text-muted">Memuat analisis konten viral dari Instagram...</div>
+            </div>
             <div class="card stack-md" style="position:sticky; top:84px;">
               <div style="display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:0.06em;">
                 <i data-lucide="sparkles" style="width:15px;height:15px;"></i>Panel Bedah Viral AI
               </div>
               <div>
-                <h3 id="va-title" class="card-title" style="font-size:15px;">Pilih konsep konten</h3>
-                <p id="va-meta" class="card-subtitle" style="margin-top:4px;">Klik salah satu kartu untuk melihat alasan konten bisa ramai.</p>
+                <h3 id="va-title" class="card-title" style="font-size:15px;">Memuat konten...</h3>
+                <p id="va-meta" class="card-subtitle" style="margin-top:4px;">Mengambil data postingan Instagram...</p>
               </div>
               <div class="subtle-box">
-                <div style="font-size:12px; font-weight:600; margin-bottom:4px;">Mengapa berpotensi ramai & menarik like/save</div>
-                <p id="va-why" style="font-size:12.5px; color:var(--text-secondary);">—</p>
+                <div style="font-size:12px; font-weight:600; margin-bottom:4px;">Performa Interaksi Nyata</div>
+                <p id="va-why" style="font-size:12.5px; color:var(--text-secondary);">Memuat...</p>
               </div>
               <div class="subtle-box">
-                <div style="font-size:12px; font-weight:600; margin-bottom:4px;">Struktur alur & hook</div>
-                <p id="va-structure" style="font-size:12.5px; color:var(--text-secondary);">—</p>
+                <div style="font-size:12px; font-weight:600; margin-bottom:4px;">Cuplikan Caption & Format</div>
+                <p id="va-structure" style="font-size:12.5px; color:var(--text-secondary);">Memuat...</p>
               </div>
               <button class="btn btn-primary btn-full" onclick="adaptSelectedViralInStudio()">Gunakan Pola Ini di Studio Konten AI</button>
             </div>
@@ -988,7 +961,7 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Studio Konten AI</h2>
-              <p class="section-desc">Susun hook, caption, hashtag, dan konsep visual berbasis pola viral—tanpa teks berantakan di dalam gambar.</p>
+              <p class="section-desc">Susun hook, caption, hashtag, dan gambar AI bersih tanpa teks berantakan di dalam gambar.</p>
             </div>
             <span class="badge badge-neutral">Gemini AI + Cloudflare Flux</span>
           </div>
@@ -997,8 +970,8 @@
             <div class="stack-md">
               <div class="card stack-md">
                 <div class="form-group">
-                  <label class="form-label" for="studio-topic">Topik / Sudut Pandang Viral</label>
-                  <input id="studio-topic" class="form-control" type="text" value="5 Alur Kerja AI yang Menghemat 10 Jam/Minggu untuk UMKM" oninput="syncStudioPreview()" />
+                  <label class="form-label" for="studio-topic">Topik / Sudut Pandang Konten</label>
+                  <input id="studio-topic" class="form-control" type="text" placeholder="Masukkan topik konten..." oninput="syncStudioPreview()" />
                 </div>
                 <div class="form-row-3">
                   <div class="form-group">
@@ -1011,7 +984,7 @@
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="studio-audience">Target Audiens</label>
-                    <input id="studio-audience" class="form-control" type="text" value="Founder & Pelaku UMKM" />
+                    <input id="studio-audience" class="form-control" type="text" placeholder="Contoh: Audiens Instagram" />
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="studio-style">Gaya Bahasa</label>
@@ -1031,29 +1004,29 @@
                   <button class="btn btn-secondary btn-sm" onclick="generateVisual()">Konsep Visual</button>
                 </div>
                 <div id="studio-image-status" class="text-muted" style="font-size:12px;">
-                  Klik <strong>Buat Gambar AI Bersih</strong> untuk menghasilkan ilustrasi dari Cloudflare Workers AI, atau gunakan teks/hook di bawah untuk menyusun slide/video dengan tipografi tajam.
+                  Siap membuat gambar dari Cloudflare Workers AI atau teks dari Gemini AI.
                 </div>
               </div>
 
               <div class="grid-2">
                 <div class="card card-sm">
-                  <div class="card-title" style="margin-bottom:6px; font-size:12.5px;">Hook Pembuka (2 Detik Pertama)</div>
-                  <p id="out-hook" style="font-size:12.5px; color:var(--text-secondary);">"Berhenti mengerjakan tugas admin berulang secara manual. 5 alur kerja AI ini bisa merapikan operasional usaha kecil lebih cepat."</p>
+                  <div class="card-title" style="margin-bottom:6px; font-size:12.5px;">Hook Pembuka</div>
+                  <p id="out-hook" style="font-size:12.5px; color:var(--text-secondary);">Menunggu pembuatan hook...</p>
                 </div>
                 <div class="card card-sm">
-                  <div class="card-title" style="margin-bottom:6px; font-size:12.5px;">Arahan Konsep Visual (Tanpa Teks Acak)</div>
-                  <p id="out-visual" style="font-size:12.5px; color:var(--text-secondary);" oninput="syncStudioPreview()">Ilustrasi minimalis bersih bertema produktivitas kerja modern, pencahayaan lembut, subjek utama jelas, tanpa teks kecil atau kotak bertumpuk.</p>
+                  <div class="card-title" style="margin-bottom:6px; font-size:12.5px;">Arahan Konsep Visual</div>
+                  <p id="out-visual" style="font-size:12.5px; color:var(--text-secondary);">Ilustrasi bersih tanpa teks bertumpuk.</p>
                 </div>
               </div>
 
               <div class="card card-sm stack-sm">
                 <label class="card-title" for="out-caption" style="font-size:12.5px;">Draf Caption</label>
-                <textarea id="out-caption" class="form-control" rows="3" oninput="syncStudioPreview()">Banyak pemilik UMKM menghabiskan 10+ jam per minggu untuk pekerjaan admin berulang. Ini 5 alur kerja AI praktis yang bisa diterapkan tanpa coding. Simpan postingan ini agar mudah dicoba!</textarea>
+                <textarea id="out-caption" class="form-control" rows="3" placeholder="Tulis atau hasilkan caption..." oninput="syncStudioPreview()"></textarea>
               </div>
 
               <div class="card card-sm">
                 <div class="card-title" style="margin-bottom:6px; font-size:12.5px;">Rekomendasi Hashtag</div>
-                <p id="out-hashtags" class="text-accent" style="font-size:12.5px;">#AlurKerjaAI #UMKMDigital #BisnisDigital #StrategiKonten #OtomasiBisnis</p>
+                <p id="out-hashtags" class="text-accent" style="font-size:12.5px;">Menunggu saran hashtag...</p>
               </div>
             </div>
 
@@ -1062,10 +1035,10 @@
                 <div class="ig-card">
                   <div class="ig-header">
                     <div class="ig-user">
-                      <div class="ig-avatar">SX</div>
+                      <div id="preview-ig-avatar" class="ig-avatar">...</div>
                       <div style="line-height:1.2;">
-                        <div style="font-size:12.5px; font-weight:600;">sitenexs</div>
-                        <div id="preview-format-sub" style="font-size:10.5px; color:var(--text-muted);">Carousel • Pratinjau Langsung</div>
+                        <div id="preview-ig-username" style="font-size:12.5px; font-weight:600;">Memuat...</div>
+                        <div id="preview-format-sub" style="font-size:10.5px; color:var(--text-muted);">Pratinjau Konten</div>
                       </div>
                     </div>
                     <i data-lucide="more-horizontal" style="width:16px;height:16px;color:var(--text-muted);"></i>
@@ -1074,10 +1047,10 @@
                   <div class="ig-visual">
                     <img id="studio-generated-img" alt="Hasil gambar AI" style="display:none;" />
                     <div id="studio-visual-placeholder" class="ig-placeholder">
-                      <span class="badge badge-accent" style="align-self:flex-start;">KONSEP VISUAL BERSIH</span>
-                      <div id="preview-placeholder-topic" style="font-size:17px; font-weight:700; line-height:1.3;">5 Alur Kerja AI yang Menghemat 10 Jam/Minggu untuk UMKM</div>
+                      <span class="badge badge-accent" style="align-self:flex-start;">PRATINJAU VISUAL</span>
+                      <div id="preview-placeholder-topic" style="font-size:17px; font-weight:700; line-height:1.3;">Menunggu topik konten...</div>
                       <p id="preview-placeholder-desc" style="font-size:12px; color:rgba(255,255,255,0.8); line-height:1.45;">
-                        Tidak menampilkan gambar acak bertuliskan teks rusak. Klik <strong>Buat Gambar AI Bersih</strong> untuk mengambil gambar dari Cloudflare Workers AI.
+                        Klik <strong>Buat Gambar AI Bersih</strong> untuk menghasilkan gambar dari Cloudflare Workers AI.
                       </p>
                     </div>
                   </div>
@@ -1091,12 +1064,11 @@
                       </div>
                       <i data-lucide="bookmark"></i>
                     </div>
-                    <div style="font-weight:600;">1,248 suka (simulasi)</div>
                     <p style="line-height:1.45;">
-                      <strong>sitenexs</strong>
-                      <span id="preview-caption" class="text-secondary">Banyak pemilik UMKM menghabiskan 10+ jam per minggu untuk pekerjaan admin berulang. Ini 5 alur kerja AI praktis yang bisa diterapkan tanpa coding. Simpan postingan ini agar mudah dicoba!</span>
+                      <strong id="preview-caption-user">instagram</strong>
+                      <span id="preview-caption" class="text-secondary">Belum ada caption.</span>
                     </p>
-                    <p id="preview-hashtags" class="text-accent" style="font-size:11.5px;">#AlurKerjaAI #UMKMDigital #BisnisDigital #StrategiKonten #OtomasiBisnis</p>
+                    <p id="preview-hashtags" class="text-accent" style="font-size:11.5px;"></p>
                   </div>
                 </div>
 
@@ -1117,7 +1089,7 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Kalender Konten</h2>
-              <p class="section-desc">Desember 2026 — Jadwal terencana lintas format konten.</p>
+              <p id="calendar-subtitle" class="section-desc">Memuat tanggal unggahan asli dari postingan Instagram & antrean API...</p>
             </div>
             <div class="segmented">
               <button id="cal-btn-month" class="active" onclick="switchCalendarMode('month')">Tampilan Bulan</button>
@@ -1129,10 +1101,16 @@
             <div class="cal-weekdays">
               <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
             </div>
-            <div id="calendar-grid" class="cal-grid"></div>
+            <div id="calendar-grid" class="cal-grid">
+              <div class="cal-cell empty" style="grid-column: 1 / -1; min-height: 120px; align-items:center; justify-content:center;">
+                <span class="text-muted">Memuat jadwal & riwayat unggahan Instagram...</span>
+              </div>
+            </div>
           </div>
 
-          <div id="calendar-list-view" class="stack-sm" style="display:none;"></div>
+          <div id="calendar-list-view" class="stack-sm" style="display:none;">
+            <div class="card card-sm text-muted">Memuat daftar tanggal unggahan...</div>
+          </div>
         </section>
 
         <!-- 6. ANTREAN PUBLIKASI / PUBLISHING MANAGER -->
@@ -1140,29 +1118,21 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Manajer Publikasi</h2>
-              <p class="section-desc">Kelola postingan terjadwal, riwayat terbit, dan publikasi melalui Instagram Graph API.</p>
+              <p class="section-desc">Kelola antrean publikasi langsung melalui backend api-core.</p>
             </div>
-          </div>
-
-          <div class="card card-warning-left" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-            <div style="display:flex; align-items:flex-start; gap:12px;">
-              <i data-lucide="unplug" class="text-warning" style="width:20px;height:20px;flex-shrink:0;margin-top:2px;"></i>
-              <div>
-                <div style="font-size:13.5px; font-weight:600;">Antrean Publikasi tersinkronisasi dengan api-core</div>
-                <div style="font-size:12.5px; color:var(--text-secondary);">Isi URL Media (HTTPS publik) saat membuat jadwal agar tombol Terbitkan Sekarang dapat menerbitkan ke Instagram.</div>
-              </div>
-            </div>
-            <button class="btn btn-secondary btn-sm" onclick="navigateTo('settings')">Buka Pengaturan</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadPublishQueueFromAPI()">Muat Ulang Antrean</button>
           </div>
 
           <div class="segmented" style="align-self:flex-start;">
-            <button class="pub-tab active" data-tab="all" onclick="filterPubTab('all')">Semua (<span id="count-all">5</span>)</button>
-            <button class="pub-tab" data-tab="scheduled" onclick="filterPubTab('scheduled')">Terjadwal (<span id="count-scheduled">3</span>)</button>
-            <button class="pub-tab" data-tab="published" onclick="filterPubTab('published')">Terbit (<span id="count-published">1</span>)</button>
-            <button class="pub-tab" data-tab="failed" onclick="filterPubTab('failed')">Gagal (<span id="count-failed">1</span>)</button>
+            <button class="pub-tab active" data-tab="all" onclick="filterPubTab('all')">Semua (<span id="count-all">0</span>)</button>
+            <button class="pub-tab" data-tab="scheduled" onclick="filterPubTab('scheduled')">Terjadwal (<span id="count-scheduled">0</span>)</button>
+            <button class="pub-tab" data-tab="published" onclick="filterPubTab('published')">Terbit (<span id="count-published">0</span>)</button>
+            <button class="pub-tab" data-tab="failed" onclick="filterPubTab('failed')">Gagal (<span id="count-failed">0</span>)</button>
           </div>
 
-          <div id="publishing-list" class="stack-sm"></div>
+          <div id="publishing-list" class="stack-sm">
+            <div class="card card-sm text-muted">Memuat antrean publikasi dari API...</div>
+          </div>
         </section>
 
         <!-- 7. ANALITIK INSTAGRAM -->
@@ -1170,17 +1140,17 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Analitik Instagram</h2>
-              <p class="section-desc">Performa akun dan postingan terbaru dari Instagram Graph API.</p>
+              <p id="analytics-subtitle" class="section-desc">Memuat performa akun & postingan terbaru dari Instagram Graph API...</p>
             </div>
-            <button class="btn btn-secondary btn-sm" onclick="loadInstagramMediaFromAPI()">Muat Ulang Media</button>
+            <button class="btn btn-secondary btn-sm" onclick="refreshAllInstagramData()">Muat Ulang Data IG</button>
           </div>
 
           <div class="grid-5">
-            <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Impresi</div><div class="stat-value" style="font-size:20px; margin-top:4px;">264,100</div></div>
-            <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Kunjungan Profil</div><div class="stat-value" style="font-size:20px; margin-top:4px;">9,420</div></div>
-            <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Simpanan (Saves)</div><div class="stat-value" style="font-size:20px; margin-top:4px;">4,830</div></div>
-            <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Dibagikan (Shares)</div><div class="stat-value" style="font-size:20px; margin-top:4px;">2,190</div></div>
-            <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Tingkat Interaksi</div><div class="stat-value text-accent" style="font-size:20px; margin-top:4px;">6.4%</div></div>
+            <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Pengikut Akun</div><div id="an-followers" class="stat-value" style="font-size:20px; margin-top:4px;">Memuat...</div></div>
+            <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Total Postingan</div><div id="an-media-count" class="stat-value" style="font-size:20px; margin-top:4px;">Memuat...</div></div>
+            <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Total Suka (Media)</div><div id="an-total-likes" class="stat-value" style="font-size:20px; margin-top:4px;">Memuat...</div></div>
+            <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Total Komentar</div><div id="an-total-comments" class="stat-value" style="font-size:20px; margin-top:4px;">Memuat...</div></div>
+            <div class="card card-sm"><div class="text-muted" style="font-size:11.5px;">Rata-Rata Suka</div><div id="an-avg-likes" class="stat-value text-accent" style="font-size:20px; margin-top:4px;">Memuat...</div></div>
           </div>
 
           <div class="card">
@@ -1191,7 +1161,7 @@
               </div>
             </div>
             <div id="analytics-media-grid" class="media-grid">
-              <div class="subtle-box text-muted" style="font-size:12.5px;">Belum ada media dari API.</div>
+              <div class="subtle-box text-muted" style="font-size:12.5px;">Memuat postingan dari Instagram Graph API...</div>
             </div>
           </div>
 
@@ -1199,8 +1169,8 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Perbandingan Format</h3>
-                  <p class="card-subtitle">Rata-rata jangkauan per format konten</p>
+                  <h3 class="card-title">Perbandingan Tipe Media</h3>
+                  <p class="card-subtitle">Rata-rata suka berdasarkan tipe media Instagram</p>
                 </div>
               </div>
               <div class="chart-box"><canvas id="chart-format"></canvas></div>
@@ -1208,8 +1178,8 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Jam Publikasi Paling Ramai (WIB)</h3>
-                  <p class="card-subtitle">Skor aktivitas audiens berdasarkan jam</p>
+                  <h3 class="card-title">Interaksi per Postingan Terbaru</h3>
+                  <p class="card-subtitle">Jumlah suka pada postingan yang dimuat dari API</p>
                 </div>
               </div>
               <div class="chart-box"><canvas id="chart-times"></canvas></div>
@@ -1218,46 +1188,21 @@
 
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Pilar Topik Paling Berpotensi Ramai</h3>
+              <h3 class="card-title">Ringkasan Performa per Tipe Media (Dari Postingan IG)</h3>
             </div>
             <table class="data-table responsive-table">
               <thead>
                 <tr>
-                  <th>Pilar Topik</th>
-                  <th>Postingan</th>
-                  <th>Rata-Rata Jangkauan</th>
-                  <th>Rata-Rata Simpan</th>
-                  <th>Tingkat Interaksi</th>
+                  <th>Tipe Media</th>
+                  <th>Jumlah Postingan</th>
+                  <th>Total Suka</th>
+                  <th>Total Komentar</th>
+                  <th>Rata-Rata Suka</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="analytics-media-table-body">
                 <tr>
-                  <td data-label="Topik"><strong>Alur Kerja & Alat AI</strong></td>
-                  <td data-label="Postingan">14</td>
-                  <td data-label="Jangkauan">18,400</td>
-                  <td data-label="Simpan">540</td>
-                  <td data-label="Interaksi"><span class="badge badge-success">7.2%</span></td>
-                </tr>
-                <tr>
-                  <td data-label="Topik"><strong>Strategi Digital UMKM</strong></td>
-                  <td data-label="Postingan">11</td>
-                  <td data-label="Jangkauan">14,200</td>
-                  <td data-label="Simpan">420</td>
-                  <td data-label="Interaksi"><span class="badge badge-success">6.6%</span></td>
-                </tr>
-                <tr>
-                  <td data-label="Topik"><strong>Bedah Ekonomi Kreator</strong></td>
-                  <td data-label="Postingan">8</td>
-                  <td data-label="Jangkauan">11,900</td>
-                  <td data-label="Simpan">310</td>
-                  <td data-label="Interaksi"><span class="badge badge-neutral">5.8%</span></td>
-                </tr>
-                <tr>
-                  <td data-label="Topik"><strong>SaaS & Desain Produk</strong></td>
-                  <td data-label="Postingan">9</td>
-                  <td data-label="Jangkauan">9,800</td>
-                  <td data-label="Simpan">260</td>
-                  <td data-label="Interaksi"><span class="badge badge-neutral">5.1%</span></td>
+                  <td colspan="5" class="text-muted">Memuat statistik per tipe media dari Instagram...</td>
                 </tr>
               </tbody>
             </table>
@@ -1269,11 +1214,13 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Pusat Agen AI</h2>
-              <p class="section-desc">Pantau dan kendalikan seluruh 8 agen spesialis Sitenexs.</p>
+              <p class="section-desc">Status layanan backend dan agen konten Sitenexs.</p>
             </div>
-            <span class="badge badge-neutral">Kontrol Simulasi</span>
+            <button class="btn btn-secondary btn-sm" onclick="checkBackendHealth()">Cek Status API</button>
           </div>
-          <div id="agents-grid" class="grid-4"></div>
+          <div id="agents-grid" class="grid-4">
+            <div class="card card-sm text-muted">Memuat status layanan...</div>
+          </div>
         </section>
 
         <!-- 9. EVOLUSI STRATEGI / STRATEGY EVOLUTION -->
@@ -1281,67 +1228,11 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Evolusi Strategi</h2>
-              <p class="section-desc">Lacak evaluasi eksperimen dan penyempurnaan strategi konten Instagram dari waktu ke waktu.</p>
+              <p class="section-desc">Ringkasan performa konten yang terdeteksi dari data Instagram terbaru.</p>
             </div>
           </div>
-
-          <div class="grid-2">
-            <div class="card stack-sm">
-              <span class="badge badge-neutral" style="align-self:flex-start;">Strategi Sebelumnya (Kuartal 3)</span>
-              <h3 class="card-title" style="font-size:16px;">Feed Campuran Berbasis Jumlah</h3>
-              <ul style="padding-left:18px; font-size:13px; color:var(--text-secondary); display:flex; flex-direction:column; gap:6px;">
-                <li>5 Gambar Tunggal/minggu dan 1 Reels/minggu</li>
-                <li>Kutipan motivasi teknologi yang terlalu luas</li>
-                <li>Rata-rata Tingkat Interaksi: 3,1%</li>
-                <li>Rasio Simpan terhadap Jangkauan: 0,9%</li>
-              </ul>
-            </div>
-            <div class="card card-accent-left stack-sm">
-              <span class="badge badge-accent" style="align-self:flex-start;">Strategi Saat Ini (Kuartal 4)</span>
-              <h3 class="card-title" style="font-size:16px;">Kerangka AI Berbasis Retensi</h3>
-              <ul style="padding-left:18px; font-size:13px; color:var(--text-secondary); display:flex; flex-direction:column; gap:6px;">
-                <li>3 Reels Hook Tajam/minggu + 2 Carousel Checklist</li>
-                <li>Bedah alur kerja praktis untuk UMKM & AI</li>
-                <li>Rata-rata Tingkat Interaksi: <strong class="text-success">6,4% (naik 106%)</strong></li>
-                <li>Rasio Simpan terhadap Jangkauan: <strong class="text-success">2,6% (naik 188%)</strong></li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card stack-sm">
-              <h3 class="card-title" style="margin-bottom:4px;">Hasil Eksperimen</h3>
-              <div class="subtle-box status-row">
-                <div><div style="font-weight:600;">Hook Kontradiktif 2 Detik vs Pertanyaan</div><div class="text-muted" style="font-size:11.5px;">Diuji pada 12 Reels</div></div>
-                <span class="badge badge-success">+38% Durasi Tonton</span>
-              </div>
-              <div class="subtle-box status-row">
-                <div><div style="font-weight:600;">Slide Terang Bersih vs Slide Gelap</div><div class="text-muted" style="font-size:11.5px;">Diuji pada 8 Carousel</div></div>
-                <span class="badge badge-success">+24% Simpanan</span>
-              </div>
-              <div class="subtle-box status-row">
-                <div><div style="font-weight:600;">Unggah 19:00 WIB vs 12:00 WIB</div><div class="text-muted" style="font-size:11.5px;">Diuji pada 20 postingan</div></div>
-                <span class="badge badge-accent">+19% Jangkauan Jam Pertama</span>
-              </div>
-            </div>
-
-            <div class="card">
-              <h3 class="card-title" style="margin-bottom:14px;">Riwayat Perubahan Strategi</h3>
-              <div class="timeline">
-                <div class="timeline-item latest">
-                  <div style="font-weight:600; font-size:13px;">22 Des 2026 — Porsi Carousel ditingkatkan</div>
-                  <div class="text-secondary" style="font-size:12px;">Slot Kamis dialihkan ke panduan langkah demi langkah berdasarkan kecepatan save.</div>
-                </div>
-                <div class="timeline-item">
-                  <div style="font-weight:600; font-size:13px;">10 Des 2026 — Durasi Reels edukasi diringkas</div>
-                  <div class="text-secondary" style="font-size:12px;">Batas durasi maksimal 35 detik untuk menaikkan tingkat penyelesaian tontonan.</div>
-                </div>
-                <div class="timeline-item">
-                  <div style="font-weight:600; font-size:13px;">28 Nov 2026 — Grafis kutipan umum dihentikan</div>
-                  <div class="text-secondary" style="font-size:12px;">Diganti menjadi checklist yang langsung dapat dipakai audiens.</div>
-                </div>
-              </div>
-            </div>
+          <div id="strategy-live-card" class="card stack-sm">
+            <div class="text-muted">Memuat analisis strategi dari postingan Instagram...</div>
           </div>
         </section>
 
@@ -1350,20 +1241,24 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Pengaturan</h2>
-              <p class="section-desc">Konfigurasi ruang kerja, tampilan, dan status integrasi backend.</p>
+              <p class="section-desc">Informasi profil Instagram terhubung dan status layanan backend.</p>
             </div>
           </div>
 
           <div class="grid-2">
             <div class="card stack-md">
-              <h3 class="card-title">Identitas Ruang Kerja</h3>
+              <h3 class="card-title">Profil Instagram Asli</h3>
               <div class="form-group">
-                <label class="form-label">Nama Produk</label>
-                <input class="form-control" type="text" value="Sitenexs Viral Intelligence" readonly />
+                <label class="form-label">Nama Tampilan Instagram</label>
+                <input id="settings-ig-name" class="form-control" type="text" value="Memuat..." readonly />
               </div>
               <div class="form-group">
-                <label class="form-label">Tagline</label>
-                <input class="form-control" type="text" value="Temukan Tren. Pahami Viralitas. Tumbuh Terukur." readonly />
+                <label class="form-label">Username Instagram</label>
+                <input id="settings-ig-username" class="form-control" type="text" value="Memuat..." readonly />
+              </div>
+              <div class="form-group">
+                <label class="form-label">IG User ID</label>
+                <input id="settings-ig-id" class="form-control" type="text" value="Memuat..." readonly />
               </div>
               <div class="subtle-box status-row">
                 <div>
@@ -1382,19 +1277,19 @@
                   <div style="font-weight:600; font-size:13px;">Instagram Graph API</div>
                   <div id="settings-ig-status" class="text-warning" style="font-size:11.5px;">Memeriksa...</div>
                 </div>
-                <button class="btn btn-secondary btn-sm" onclick="loadInstagramOverview(); loadInstagramMediaFromAPI();">Segarkan</button>
+                <button class="btn btn-secondary btn-sm" onclick="refreshAllInstagramData()">Segarkan</button>
               </div>
               <div class="subtle-box status-row">
                 <div>
                   <div style="font-weight:600; font-size:13px;">Gemini AI</div>
-                  <div id="settings-gemini-status" class="text-accent" style="font-size:11.5px;">Memeriksa...</div>
+                  <div id="settings-gemini-status" class="text-muted" style="font-size:11.5px;">Memeriksa...</div>
                 </div>
                 <button class="btn btn-secondary btn-sm" onclick="checkBackendHealth()">Cek</button>
               </div>
               <div class="subtle-box status-row">
                 <div>
                   <div style="font-weight:600; font-size:13px;">Cloudflare Workers AI (Flux)</div>
-                  <div id="settings-cf-status" class="text-warning" style="font-size:11.5px;">Memeriksa...</div>
+                  <div id="settings-cf-status" class="text-muted" style="font-size:11.5px;">Memeriksa...</div>
                 </div>
                 <button class="btn btn-secondary btn-sm" onclick="checkBackendHealth()">Cek</button>
               </div>
@@ -1416,7 +1311,7 @@
       <div class="modal-body">
         <div class="form-group">
           <label class="form-label" for="modal-title">Judul Konten / Topik</label>
-          <input id="modal-title" class="form-control" type="text" placeholder="Contoh: 3 Cara AI Mempercepat Riset Pasar" />
+          <input id="modal-title" class="form-control" type="text" placeholder="Contoh: Tips Otomatisasi Bisnis" />
         </div>
         <div class="form-row-2">
           <div class="form-group">
@@ -1429,7 +1324,7 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="modal-date">Tanggal Terbit</label>
-            <input id="modal-date" class="form-control" type="date" value="2026-12-30" />
+            <input id="modal-date" class="form-control" type="date" value="2026-12-29" />
           </div>
         </div>
         <div class="form-group">
@@ -1462,21 +1357,119 @@
 
   <script>
     /* ============================================================
-       KONFIGURASI API BACKEND (Sitenexs api-core)
+       KONFIGURASI API BACKEND (TANPA DATA DUMMY)
        ============================================================ */
     const API_BASE = "https://api.sitenexs.com";
+
+    let liveProfile = null;
+    let liveMetrics = null;
+    let liveMedia = [];
+    let liveTrends = [];
+    let liveViralItems = [];
+    let publishingQueue = [];
+    let currentPubTab = 'all';
+    let selectedViralId = null;
     let generatedImageUrl = "";
-    let selectedViralId = 1;
+    let backendHealth = null;
+
+    const viewTitles = {
+      overview: 'Ringkasan',
+      trends: 'Riset Tren',
+      viral: 'Analisis Viral',
+      studio: 'Studio Konten AI',
+      calendar: 'Kalender Konten',
+      publishing: 'Manajer Publikasi',
+      analytics: 'Analitik Instagram',
+      agents: 'Pusat Agen AI',
+      strategy: 'Evolusi Strategi',
+      settings: 'Pengaturan'
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getInitials(nameOrUser) {
+      const clean = String(nameOrUser || "IG").replace(/^@/, "").trim();
+      if (!clean) return "IG";
+      const parts = clean.split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase();
+    }
+
+    function renderProfileUI(profile) {
+      const displayName = profile?.name || profile?.username || "Akun Instagram";
+      const username = profile?.username || "instagram";
+      const handle = `@${username.replace(/^@/, "")}`;
+      const initials = getInitials(displayName);
+      const avatarUrl = profile?.profile_picture_url || profile?.avatar_url || "";
+
+      const avatarHtml = avatarUrl
+        ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(displayName)}" />`
+        : escapeHtml(initials);
+
+      const sbAvatar = document.getElementById("sidebar-ig-avatar");
+      const sbName = document.getElementById("sidebar-ig-name");
+      const sbUser = document.getElementById("sidebar-ig-username");
+      if (sbAvatar) sbAvatar.innerHTML = avatarHtml;
+      if (sbName) sbName.textContent = displayName;
+      if (sbUser) sbUser.textContent = handle;
+
+      const ovAvatar = document.getElementById("overview-ig-avatar");
+      const ovName = document.getElementById("overview-ig-name");
+      const ovHandle = document.getElementById("overview-ig-handle");
+      const ovId = document.getElementById("overview-ig-id");
+      if (ovAvatar) ovAvatar.innerHTML = avatarHtml;
+      if (ovName) ovName.textContent = displayName;
+      if (ovHandle) ovHandle.textContent = handle;
+      if (ovId) ovId.textContent = profile?.id ? `IG User ID: ${profile.id}` : "IG User ID: Terhubung";
+
+      const topBtn = document.getElementById("topbar-profile-btn");
+      const menuName = document.getElementById("menu-profile-name");
+      const menuUser = document.getElementById("menu-profile-username");
+      if (topBtn) topBtn.textContent = initials;
+      if (menuName) menuName.textContent = displayName;
+      if (menuUser) menuUser.textContent = handle;
+
+      const prevAvatar = document.getElementById("preview-ig-avatar");
+      const prevUser = document.getElementById("preview-ig-username");
+      const capUser = document.getElementById("preview-caption-user");
+      if (prevAvatar) prevAvatar.innerHTML = avatarHtml;
+      if (prevUser) prevUser.textContent = username.replace(/^@/, "");
+      if (capUser) capUser.textContent = username.replace(/^@/, "");
+
+      const setName = document.getElementById("settings-ig-name");
+      const setUser = document.getElementById("settings-ig-username");
+      const setId = document.getElementById("settings-ig-id");
+      if (setName) setName.value = displayName;
+      if (setUser) setUser.value = handle;
+      if (setId) setId.value = profile?.id || "-";
+
+      if (!document.getElementById("studio-topic")?.value) {
+        const topPost = liveMedia[0]?.caption ? liveMedia[0].caption.split("\n")[0].slice(0, 70) : "";
+        if (topPost) {
+          document.getElementById("studio-topic").value = topPost;
+          syncStudioPreview();
+        }
+      }
+    }
 
     async function checkBackendHealth() {
+      const aiEl = document.getElementById("sidebar-ai-status");
       try {
         const res = await fetch(`${API_BASE}/api/health`);
-        if (!res.ok) throw new Error("API offline");
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        document.querySelectorAll('.sim-pill-desktop').forEach(el => {
-          el.className = 'badge badge-success sim-pill-desktop';
-          el.innerHTML = '<span class="dot dot-green"></span>API Terhubung';
-        });
+        backendHealth = data;
+
+        if (aiEl) {
+          aiEl.className = "status-value text-success";
+          aiEl.innerHTML = `<span class="dot dot-green"></span>Aktif`;
+        }
 
         const gemEl = document.getElementById("settings-gemini-status");
         if (gemEl) {
@@ -1490,42 +1483,64 @@
           cfEl.textContent = data.cloudflareImageConfigured ? "Terpasang (flux-1-schnell)" : "Belum Dikonfigurasi";
         }
 
+        renderAgents();
         return true;
       } catch (err) {
-        console.warn("Backend tidak terjangkau, memakai data analisis bawaan.", err);
+        if (aiEl) {
+          aiEl.className = "status-value text-danger";
+          aiEl.innerHTML = `<span class="dot dot-red"></span>Terputus`;
+        }
+        renderAgents();
         return false;
       }
     }
 
     async function loadInstagramOverview() {
+      const banner = document.getElementById("overview-status-banner");
       try {
         const res = await fetch(`${API_BASE}/api/instagram/overview`);
-        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        if (data.status !== "ok" || !data.metrics) return;
-
-        const overviewCards = document.querySelectorAll("#view-overview .grid-stats .stat-value");
-        if (overviewCards[0] && typeof data.metrics.followers === "number") {
-          overviewCards[0].textContent = data.metrics.followers.toLocaleString("id-ID");
-        }
-        if (overviewCards[1] && typeof data.metrics.reach === "number") {
-          overviewCards[1].textContent = data.metrics.reach.toLocaleString("id-ID");
-        }
-        if (overviewCards[2] && typeof data.metrics.engagement === "number") {
-          overviewCards[2].textContent = data.metrics.engagement.toLocaleString("id-ID");
-        }
-        if (overviewCards[3] && typeof data.metrics.published_content === "number") {
-          overviewCards[3].textContent = data.metrics.published_content.toLocaleString("id-ID");
+        if (!res.ok || data.status !== "ok") {
+          throw new Error(data.message || ("HTTP " + res.status));
         }
 
-        const igUser = data.profile?.username || "sitenexs";
+        liveProfile = data.profile || null;
+        liveMetrics = data.metrics || null;
+        renderProfileUI(liveProfile);
+
+        const followersVal = typeof liveMetrics?.followers === "number"
+          ? liveMetrics.followers.toLocaleString("id-ID")
+          : "Memuat...";
+        const reachVal = typeof liveMetrics?.reach === "number"
+          ? liveMetrics.reach.toLocaleString("id-ID")
+          : "Memuat...";
+        const engagementVal = typeof liveMetrics?.engagement === "number"
+          ? liveMetrics.engagement.toLocaleString("id-ID")
+          : "Memuat...";
+        const mediaCountVal = typeof liveMetrics?.published_content === "number"
+          ? liveMetrics.published_content.toLocaleString("id-ID")
+          : "Memuat...";
+
+        document.getElementById("stat-followers").textContent = followersVal;
+        document.getElementById("stat-reach").textContent = reachVal;
+        document.getElementById("stat-engagement").textContent = engagementVal;
+        document.getElementById("stat-media-count").textContent = mediaCountVal;
+
+        document.getElementById("an-followers").textContent = followersVal;
+        document.getElementById("an-media-count").textContent = mediaCountVal;
+
+        const igUser = liveProfile?.username || "instagram";
 
         document.querySelectorAll(".sim-pill-desktop").forEach(el => {
           el.className = "badge badge-success sim-pill-desktop";
           el.innerHTML = `<span class="dot dot-green"></span>@${escapeHtml(igUser)} Terhubung`;
         });
-        const mobileBanner = document.querySelector("#view-overview .mobile-banner");
-        if (mobileBanner) mobileBanner.style.display = "none";
+
+        if (banner) {
+          banner.className = "badge badge-success mobile-banner";
+          banner.style.cssText = "padding:10px 12px; border-radius:var(--radius-md); white-space:normal;";
+          banner.innerHTML = `<span class="dot dot-green"></span><span>Terhubung langsung ke akun Instagram @${escapeHtml(igUser)}.</span>`;
+        }
 
         const sidebarIg = document.getElementById("sidebar-ig-status");
         if (sidebarIg) {
@@ -1540,22 +1555,36 @@
           settingsIg.className = "text-success";
           settingsIg.textContent = `Terhubung (@${igUser})`;
         }
+
+        const notifList = document.getElementById("notif-list");
+        if (notifList) {
+          notifList.innerHTML = `
+            <div class="dropdown-item">
+              <strong>Profil Instagram Tersinkronisasi</strong>
+              <span class="text-secondary">@${escapeHtml(igUser)} • ${escapeHtml(followersVal)} pengikut</span>
+              <span class="text-muted" style="font-size:11px;">Data langsung Graph API</span>
+            </div>
+          `;
+        }
+
+        updateChartsFromLiveData();
+        rebuildDerivedInsights();
       } catch (err) {
-        console.warn("Ringkasan memakai data bawaan:", err);
+        document.getElementById("sidebar-ig-name").textContent = "Menunggu koneksi IG";
+        document.getElementById("sidebar-ig-username").textContent = "Periksa token API";
+        document.getElementById("overview-ig-name").textContent = "Gagal memuat profil Instagram";
+        document.getElementById("overview-ig-id").textContent = err.message;
+        if (banner) {
+          banner.className = "badge badge-warning mobile-banner";
+          banner.style.cssText = "padding:10px 12px; border-radius:var(--radius-md); white-space:normal;";
+          banner.innerHTML = `<span class="dot dot-amber"></span><span>Memuat / menunggu respons Instagram Graph API: ${escapeHtml(err.message)}</span>`;
+        }
         const settingsIg = document.getElementById("settings-ig-status");
         if (settingsIg) {
           settingsIg.className = "text-warning";
-          settingsIg.textContent = "Belum Terhubung";
+          settingsIg.textContent = err.message;
         }
       }
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
 
     async function loadInstagramMediaFromAPI() {
@@ -1565,25 +1594,33 @@
 
       try {
         const res = await fetch(`${API_BASE}/api/instagram/media`);
-        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        const media = Array.isArray(data.media) ? data.media : [];
+        if (!res.ok) throw new Error(data.message || ("HTTP " + res.status));
 
-        if (!media.length) {
-          if (statusEl) statusEl.textContent = "Terhubung, namun belum ada postingan Instagram.";
-          if (analyticsGrid) analyticsGrid.innerHTML = `<div class="subtle-box text-muted" style="font-size:12.5px;">Belum ada postingan pada akun ini.</div>`;
+        liveMedia = Array.isArray(data.media) ? data.media : [];
+
+        if (!liveMedia.length) {
+          if (statusEl) statusEl.textContent = "Terhubung ke Instagram, namun belum ada postingan yang dikembalikan API.";
+          if (analyticsGrid) analyticsGrid.innerHTML = `<div class="subtle-box text-muted" style="font-size:12.5px;">Belum ada postingan pada akun Instagram ini.</div>`;
+          if (overviewWrap) overviewWrap.innerHTML = `<div class="subtle-box text-muted" style="font-size:12.5px;">Belum ada postingan Instagram.</div>`;
+          rebuildDerivedInsights();
+          updateChartsFromLiveData();
           return;
         }
 
-        if (statusEl) statusEl.textContent = `Menampilkan ${media.length} postingan terbaru dari Instagram Graph API.`;
+        if (statusEl) statusEl.textContent = `Menampilkan ${liveMedia.length} postingan terbaru langsung dari Instagram Graph API.`;
 
         if (analyticsGrid) {
-          analyticsGrid.innerHTML = media.map(m => {
-            const title = (m.caption || "Tanpa caption").slice(0, 72);
+          analyticsGrid.innerHTML = liveMedia.map(m => {
+            const title = (m.caption || "Postingan tanpa caption").slice(0, 78);
             const likes = Number(m.like_count || 0).toLocaleString("id-ID");
             const comments = Number(m.comments_count || 0).toLocaleString("id-ID");
-            const thumb = m.media_url ? `<img src="${escapeHtml(m.media_url)}" alt="${escapeHtml(title)}" loading="lazy" />` : "";
-            const link = m.permalink ? `<a href="${escapeHtml(m.permalink)}" target="_blank" rel="noopener noreferrer" class="link-btn">Buka di Instagram</a>` : "";
+            const thumb = m.media_url
+              ? `<img src="${escapeHtml(m.media_url)}" alt="${escapeHtml(title)}" loading="lazy" />`
+              : `<div style="height:160px; display:flex; align-items:center; justify-content:center; background:#0F172A; color:#fff; font-size:12px; font-weight:600;">${escapeHtml(m.media_type || "MEDIA")}</div>`;
+            const link = m.permalink
+              ? `<a href="${escapeHtml(m.permalink)}" target="_blank" rel="noopener noreferrer" class="link-btn">Buka di Instagram</a>`
+              : "";
             return `
               <div class="media-card">
                 ${thumb}
@@ -1601,9 +1638,13 @@
           }).join("");
         }
 
+        const sortedByEngagement = [...liveMedia].sort(
+          (a, b) => (Number(b.like_count || 0) + Number(b.comments_count || 0)) - (Number(a.like_count || 0) + Number(a.comments_count || 0))
+        );
+
         if (overviewWrap) {
-          overviewWrap.innerHTML = media.slice(0, 3).map(m => {
-            const title = (m.caption || "Tanpa caption").slice(0, 48);
+          overviewWrap.innerHTML = sortedByEngagement.slice(0, 3).map(m => {
+            const title = (m.caption || "Postingan tanpa caption").slice(0, 52);
             const likes = Number(m.like_count || 0).toLocaleString("id-ID");
             const comments = Number(m.comments_count || 0).toLocaleString("id-ID");
             const label = String(m.media_type || "POST").toUpperCase().slice(0, 4);
@@ -1622,234 +1663,140 @@
             `;
           }).join("");
         }
+
+        const totalLikes = liveMedia.reduce((acc, m) => acc + Number(m.like_count || 0), 0);
+        const totalComments = liveMedia.reduce((acc, m) => acc + Number(m.comments_count || 0), 0);
+        const avgLikes = liveMedia.length ? Math.round(totalLikes / liveMedia.length) : 0;
+
+        document.getElementById("an-total-likes").textContent = totalLikes.toLocaleString("id-ID");
+        document.getElementById("an-total-comments").textContent = totalComments.toLocaleString("id-ID");
+        document.getElementById("an-avg-likes").textContent = avgLikes.toLocaleString("id-ID");
+
+        renderMediaTypeTable(liveMedia);
+        rebuildDerivedInsights();
+        updateChartsFromLiveData();
       } catch (err) {
-        if (statusEl) statusEl.textContent = "Menampilkan data performa referensi (endpoint media belum aktif).";
-        console.warn("Media Instagram belum dimuat dari API:", err);
+        if (statusEl) statusEl.textContent = `Gagal memuat media Instagram: ${err.message}`;
+        if (analyticsGrid) analyticsGrid.innerHTML = `<div class="subtle-box text-warning" style="font-size:12.5px;">Menunggu respons /api/instagram/media (${escapeHtml(err.message)})</div>`;
+        if (overviewWrap) overviewWrap.innerHTML = `<div class="subtle-box text-muted" style="font-size:12.5px;">Memuat postingan Instagram...</div>`;
+        document.getElementById("an-total-likes").textContent = "—";
+        document.getElementById("an-total-comments").textContent = "—";
+        document.getElementById("an-avg-likes").textContent = "—";
       }
     }
 
     async function loadTrendsFromAPI() {
+      const grid = document.getElementById("trends-grid");
       try {
         const res = await fetch(`${API_BASE}/api/trends`);
-        if (!res.ok) throw new Error("Gagal mengambil tren");
+        if (!res.ok) throw new Error("Endpoint /api/trends belum tersedia");
         const data = await res.json();
         if (Array.isArray(data.trends) && data.trends.length) {
-          trendsData.splice(0, trendsData.length, ...data.trends.map(t => ({
-            ...t,
-            relevance: t.relevance || 'Tinggi',
-            competition: t.competition || 'Rendah'
-          })));
+          liveTrends = data.trends.map((t, idx) => ({
+            id: t.id || idx + 1,
+            title: t.title || t.topic || "Topik Instagram",
+            category: t.category || "Instagram",
+            score: Number(t.score || 0),
+            growth: t.growth || "Live",
+            format: t.format || "Post"
+          }));
           renderTrends();
+          renderOverviewTrends();
+          return;
         }
+        rebuildTrendsFromLiveMedia();
       } catch (err) {
-        console.warn("Menggunakan data tren bawaan.", err);
-      }
-    }
-
-    async function loadPublishQueueFromAPI() {
-      try {
-        const res = await fetch(`${API_BASE}/api/publish/queue`);
-        if (!res.ok) throw new Error("Gagal memuat antrean");
-        const data = await res.json();
-        if (Array.isArray(data.queue)) {
-          publishingQueue = data.queue;
-          renderPublishing();
+        rebuildTrendsFromLiveMedia();
+        if (!liveTrends.length && grid) {
+          grid.innerHTML = `<div class="card card-sm text-muted">Menunggu data tren dari postingan Instagram & API...</div>`;
         }
-      } catch (err) {
-        console.warn("Antrean menggunakan data lokal sementara.", err);
       }
     }
 
-    /* ============================================================
-       DATA & STATE (BAHASA INDONESIA)
-       ============================================================ */
-    const viewTitles = {
-      overview: 'Ringkasan',
-      trends: 'Riset Tren',
-      viral: 'Analisis Viral',
-      studio: 'Studio Konten AI',
-      calendar: 'Kalender Konten',
-      publishing: 'Manajer Publikasi',
-      analytics: 'Analitik Instagram',
-      agents: 'Pusat Agen AI',
-      strategy: 'Evolusi Strategi',
-      settings: 'Pengaturan'
-    };
+    function rebuildTrendsFromLiveMedia() {
+      const tagMap = new Map();
+      liveMedia.forEach((m, idx) => {
+        const caption = String(m.caption || "");
+        const hashtags = caption.match(/#[\w\u00C0-\u024F]+/g) || [];
+        const likes = Number(m.like_count || 0);
+        const comments = Number(m.comments_count || 0);
+        const engagement = likes + comments * 2;
 
-    const trendsData = [
-      { id: 1, title: 'Agen AI untuk Operasional UMKM', category: 'UMKM', score: 94, growth: '+42%', relevance: 'Sangat Tinggi', competition: 'Rendah', format: 'Reels' },
-      { id: 2, title: 'Otomasi Alur Kerja Tanpa Coding', category: 'Artificial Intelligence', score: 88, growth: '+31%', relevance: 'Tinggi', competition: 'Sedang', format: 'Carousel' },
-      { id: 3, title: 'Panduan Micro-SaaS Solo Founder', category: 'Entrepreneurship', score: 82, growth: '+24%', relevance: 'Tinggi', competition: 'Rendah', format: 'Carousel' },
-      { id: 4, title: 'Retensi Hook Video Pendek 2026', category: 'Social Media', score: 91, growth: '+37%', relevance: 'Sangat Tinggi', competition: 'Tinggi', format: 'Reels' },
-      { id: 5, title: 'Balas Chat Pelanggan Otomatis via AI', category: 'Digital Business', score: 85, growth: '+29%', relevance: 'Tinggi', competition: 'Sedang', format: 'Reels' },
-      { id: 6, title: 'Aplikasi Web Ringkas & Privasi Data', category: 'Technology', score: 76, growth: '+18%', relevance: 'Sedang', competition: 'Rendah', format: 'Single Image' }
-    ];
-
-    const viralData = [
-      {
-        id: 1,
-        title: '3 Alat AI Pengganti Kerja Admin Manual',
-        format: 'Reels',
-        score: 96,
-        views: '42,1 rb',
-        saves: '610',
-        hook: 'Klaim penghematan waktu spesifik di 2 detik pertama',
-        interest: 'Sangat Tinggi (UMKM & Founder)',
-        why: 'Menyentuh masalah harian yang paling sering dirasakan (rekap/admin berulang) lalu langsung memberi solusi alat praktis tanpa ribet.',
-        structure: '0–2 dtk Hook → 3–12 dtk Alat #1 → 12–22 dtk Alat #2 → 22–30 dtk Alat #3 + Ajakan Simpan.'
-      },
-      {
-        id: 2,
-        title: 'Framework Konten Viral 2026',
-        format: 'Carousel',
-        score: 92,
-        views: '28,4 rb',
-        saves: '940',
-        hook: 'Judul slide singkat dengan hasil yang jelas',
-        interest: 'Sangat Tinggi (Kreator)',
-        why: 'Angka simpanan tinggi karena pembaca menjadikannya contekan saat menyusun ide dan naskah konten sendiri.',
-        structure: 'Slide 1 Janji Hasil → Slide 2–5 Langkah Framework → Slide 6 Ringkasan → Slide 7 CTA.'
-      },
-      {
-        id: 3,
-        title: 'Penyebab Produk Digital Sepi Peminat',
-        format: 'Reels',
-        score: 88,
-        views: '24,9 rb',
-        saves: '480',
-        hook: 'Peringatan rugi ("Jangan rilis dulu sebelum...")',
-        interest: 'Tinggi (Bisnis Digital)',
-        why: 'Memicu rasa ingin tahu agar tidak mengulang kesalahan yang membuang waktu dan modal.',
-        structure: '0–3 dtk Hook Kesalahan → 3–18 dtk Bedah Pola Gagal → 18–30 dtk Cara Validasi.'
-      },
-      {
-        id: 4,
-        title: 'Alur Otomatisasi Respon DM & Prospek',
-        format: 'Carousel',
-        score: 85,
-        views: '19,7 rb',
-        saves: '720',
-        hook: 'Diagram alur sederhana di slide pertama',
-        interest: 'Tinggi (Media Sosial)',
-        why: 'Alur bertahap yang ringkas memudahkan audiens memahami sistem dan membagikannya ke rekan kerja.',
-        structure: 'Slide 1 Diagram Alur → Slide 2–4 Aturan Pemicu → Slide 5 Jebakan Umum → Slide 6 Checklist.'
-      }
-    ];
-
-    const calendarEvents = [
-      { day: 4, title: 'Carousel Alat AI', format: 'Carousel', status: 'published' },
-      { day: 9, title: 'Bedah Hook Reels', format: 'Reels', status: 'published' },
-      { day: 15, title: 'Checklist UMKM', format: 'Carousel', status: 'published' },
-      { day: 21, title: 'Rangkuman Alat', format: 'Single Image', status: 'failed' },
-      { day: 26, title: 'Reels Otomasi', format: 'Reels', status: 'published' },
-      { day: 29, title: '5 Alur Kerja AI', format: 'Carousel', status: 'scheduled' },
-      { day: 30, title: '3 Hook Penahan Scroll', format: 'Reels', status: 'scheduled' },
-      { day: 31, title: 'Strategi Kuartal 4', format: 'Carousel', status: 'draft' }
-    ];
-
-    let publishingQueue = [
-      { id: 101, title: '5 Alur Kerja AI untuk UMKM', format: 'Carousel', date: '29 Des 2026 • 19:00 WIB', status: 'scheduled', mediaUrl: '' },
-      { id: 102, title: '3 Hook yang Menahan Scroll', format: 'Reels', date: '30 Des 2026 • 18:30 WIB', status: 'scheduled', mediaUrl: '' },
-      { id: 103, title: 'Bedah Strategi Kuartal 4', format: 'Carousel', date: '31 Des 2026 • 19:00 WIB', status: 'scheduled', mediaUrl: '' },
-      { id: 104, title: 'Mengapa Sistem Lebih Kuat dari Lembur', format: 'Reels', date: '26 Des 2026 • 19:00 WIB', status: 'published', mediaUrl: '' },
-      { id: 105, title: 'Rangkuman Alat Mingguan', format: 'Single Image', date: '24 Des 2026 • 12:00 WIB', status: 'failed', mediaUrl: '' }
-    ];
-    let currentPubTab = 'all';
-
-    let agentsData = [
-      { id: 1, name: 'Agen Riset Tren', status: 'Running', last: '12 mnt lalu', desc: 'Memindai topik yang sedang naik dan skor momentumnya.', tasks: 142 },
-      { id: 2, name: 'Agen Analisis Viral', status: 'Running', last: '45 mnt lalu', desc: 'Menilai efektivitas hook dan struktur konten berpotensi ramai.', tasks: 98 },
-      { id: 3, name: 'Agen Strategi Konten', status: 'Running', last: '2 jam lalu', desc: 'Menyeimbangkan pilar topik dan jadwal mingguan.', tasks: 64 },
-      { id: 4, name: 'Agen Desainer Kreatif', status: 'Paused', last: '5 jam lalu', desc: 'Menyusun arahan visual bersih tanpa teks bertumpuk.', tasks: 53 },
-      { id: 5, name: 'Agen Copywriter', status: 'Running', last: '1 jam lalu', desc: 'Meracik hook, caption, dan kelompok hashtag relevan.', tasks: 118 },
-      { id: 6, name: 'Agen Publikasi', status: 'Paused', last: 'Kemarin', desc: 'Menjadwalkan postingan melalui worker api-core.', tasks: 86 },
-      { id: 7, name: 'Agen Analis Pertumbuhan', status: 'Running', last: '30 mnt lalu', desc: 'Mengevaluasi jangkauan, simpanan, dan interaksi.', tasks: 77 },
-      { id: 8, name: 'Agen Pembelajaran Mandiri', status: 'Running', last: '3 jam lalu', desc: 'Memperbarui bobot strategi dari hasil uji konten.', tasks: 41 }
-    ];
-
-    function statusLabelId(status) {
-      if (status === 'published') return 'Terbit';
-      if (status === 'scheduled') return 'Terjadwal';
-      if (status === 'failed') return 'Gagal';
-      return 'Draf';
-    }
-
-    /* ============================================================
-       NAVIGASI & KONTROL UI
-       ============================================================ */
-    function navigateTo(viewId) {
-      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-      const target = document.getElementById('view-' + viewId);
-      if (target) target.classList.add('active');
-
-      document.querySelectorAll('.nav-item').forEach(item => {
-        item.classList.toggle('active', item.dataset.view === viewId);
+        if (hashtags.length) {
+          hashtags.slice(0, 3).forEach(tag => {
+            const key = tag.toLowerCase();
+            const cur = tagMap.get(key) || {
+              id: key,
+              title: tag,
+              category: "Instagram",
+              engagement: 0,
+              count: 0,
+              format: m.media_type || "POST"
+            };
+            cur.engagement += engagement;
+            cur.count += 1;
+            tagMap.set(key, cur);
+          });
+        } else if (caption.trim()) {
+          const shortTitle = caption.trim().split("\n")[0].slice(0, 48);
+          tagMap.set(`post-${m.id || idx}`, {
+            id: m.id || idx + 1,
+            title: shortTitle,
+            category: "Instagram",
+            engagement,
+            count: 1,
+            format: m.media_type || "POST"
+          });
+        }
       });
 
-      const title = viewTitles[viewId] || 'Ringkasan';
-      document.getElementById('topbar-title').textContent = title;
-      document.getElementById('topbar-breadcrumb').textContent = title;
+      const arr = Array.from(tagMap.values()).sort((a, b) => b.engagement - a.engagement);
+      const maxEng = Math.max(1, ...arr.map(x => x.engagement));
+      liveTrends = arr.slice(0, 6).map((item, i) => ({
+        id: i + 1,
+        title: item.title,
+        category: item.category,
+        score: Math.min(99, Math.max(25, Math.round((item.engagement / maxEng) * 95))),
+        growth: `${item.engagement} interaksi`,
+        format: item.format
+      }));
 
-      toggleMobileSidebar(false);
-      closeDropdowns();
-      setTimeout(() => Object.values(charts).forEach(c => c && c.resize()), 60);
+      renderTrends();
+      renderOverviewTrends();
     }
 
-    function toggleDesktopSidebar() {
-      document.getElementById('sidebar').classList.toggle('collapsed');
-      setTimeout(() => Object.values(charts).forEach(c => c && c.resize()), 220);
+    function renderOverviewTrends() {
+      const wrap = document.getElementById("overview-trends-list");
+      if (!wrap) return;
+      if (!liveTrends.length) {
+        wrap.innerHTML = `<div class="subtle-box text-muted" style="font-size:12.5px;">Memuat tren dari postingan Instagram...</div>`;
+        return;
+      }
+      wrap.innerHTML = liveTrends.slice(0, 3).map(t => `
+        <div class="subtle-box">
+          <div class="status-row" style="margin-bottom:4px;">
+            <strong style="font-size:13px;">${escapeHtml(t.title)}</strong>
+            <span class="badge badge-accent">Skor ${t.score}/100</span>
+          </div>
+          <div class="status-row" style="font-size:11.5px; color:var(--text-muted);">
+            <span>${escapeHtml(t.growth)}</span><span>${escapeHtml(t.format)}</span>
+          </div>
+        </div>
+      `).join("");
     }
 
-    function toggleMobileSidebar(open) {
-      document.getElementById('sidebar').classList.toggle('open', open);
-      document.getElementById('sidebar-backdrop').classList.toggle('open', open);
-    }
-
-    function toggleDropdown(id) {
-      const el = document.getElementById(id);
-      const isOpen = el.classList.contains('open');
-      closeDropdowns();
-      if (!isOpen) el.classList.add('open');
-    }
-
-    function closeDropdowns() {
-      document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open'));
-    }
-
-    document.addEventListener('click', e => {
-      if (!e.target.closest('.dropdown-wrap')) closeDropdowns();
-    });
-
-    function toggleTheme() {
-      const html = document.documentElement;
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      const icon = document.getElementById('theme-icon');
-      if (icon) icon.setAttribute('data-lucide', next === 'dark' ? 'sun' : 'moon');
-      lucide.createIcons();
-      updateChartsTheme();
-      showToast(next === 'dark' ? 'Mode gelap aktif' : 'Mode terang aktif');
-    }
-
-    function showToast(message) {
-      const wrap = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = 'toast';
-      el.innerHTML = `<span class="dot dot-blue"></span><span>${escapeHtml(message)}</span>`;
-      wrap.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.2s ease';
-        setTimeout(() => el.remove(), 220);
-      }, 2800);
-    }
-
-    /* ============================================================
-       RISET TREN
-       ============================================================ */
-    function renderTrends(cat = 'All') {
-      const grid = document.getElementById('trends-grid');
-      const list = cat === 'All' ? trendsData : trendsData.filter(t => t.category === cat);
+    function renderTrends(cat = "All") {
+      const grid = document.getElementById("trends-grid");
+      if (!grid) return;
+      if (!liveTrends.length) {
+        grid.innerHTML = `<div class="card card-sm text-muted">Memuat data riset tren dari Instagram...</div>`;
+        return;
+      }
+      const list = cat === "All" ? liveTrends : liveTrends.filter(t => t.category === cat);
+      if (!list.length) {
+        grid.innerHTML = `<div class="card card-sm text-muted">Belum ada tren pada kategori ini dari data Instagram.</div>`;
+        return;
+      }
       grid.innerHTML = list.map(t => `
         <div class="card stack-sm" style="justify-content:space-between;">
           <div class="stack-sm">
@@ -1860,491 +1807,736 @@
             <h3 class="card-title">${escapeHtml(t.title)}</h3>
             <div>
               <div class="status-row" style="font-size:11.5px; margin-bottom:5px;">
-                <span class="text-muted">Skor Potensi Ramai</span>
+                <span class="text-muted">Indeks Interaksi Relatif</span>
                 <strong class="text-accent">${t.score}/100</strong>
               </div>
               <div class="progress-track"><div class="progress-fill" style="width:${t.score}%;"></div></div>
             </div>
-            <div class="grid-3" style="gap:8px; font-size:11.5px;">
-              <div><div class="text-muted">Relevansi</div><strong>${escapeHtml(t.relevance)}</strong></div>
-              <div><div class="text-muted">Saingan</div><strong>${escapeHtml(t.competition)}</strong></div>
-              <div><div class="text-muted">Format</div><strong>${escapeHtml(t.format)}</strong></div>
-            </div>
           </div>
-          <button class="btn btn-secondary btn-sm btn-full" onclick="openTrendModal(${t.id})">Bedah Potensi Tren</button>
+          <button class="btn btn-secondary btn-sm btn-full" onclick="useTrendInStudio('${escapeHtml(t.title)}')">Gunakan di Studio AI</button>
         </div>
-      `).join('');
+      `).join("");
     }
 
     function filterTrends(cat) {
-      document.querySelectorAll('#trend-filters .filter-pill').forEach(p => {
-        p.classList.toggle('active', p.dataset.cat === cat);
+      document.querySelectorAll("#trend-filters .filter-pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.cat === cat);
       });
       renderTrends(cat);
     }
 
-    function openTrendModal(id) {
-      const t = trendsData.find(x => x.id === id);
-      if (!t) return;
-      document.getElementById('info-modal-title').textContent = 'Analisis Potensi Tren';
-      document.getElementById('info-modal-body').innerHTML = `
-        <div style="font-size:15px; font-weight:600;">${escapeHtml(t.title)}</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <span class="badge badge-accent">Skor Ramai: ${t.score}/100</span>
-          <span class="badge badge-success">Pertumbuhan: ${escapeHtml(t.growth)}</span>
-          <span class="badge badge-neutral">Format: ${escapeHtml(t.format)}</span>
-        </div>
-        <div class="subtle-box" style="font-size:13px; color:var(--text-secondary);">
-          <strong style="color:var(--text-primary); display:block; margin-bottom:4px;">Penilaian AI</strong>
-          Minat audiens terhadap pembahasan praktis <em>${escapeHtml(t.title.toLowerCase())}</em> sedang menanjak dengan tingkat persaingan ${escapeHtml(t.competition.toLowerCase())}. Format <strong>${escapeHtml(t.format)}</strong> dengan hook yang langsung ke inti paling berpotensi menarik views dan simpanan.
-        </div>
-      `;
-      openInfoModal();
-    }
-
-    /* ============================================================
-       ANALISIS VIRAL
-       ============================================================ */
-    function renderViralCards(selectedId = selectedViralId) {
-      selectedViralId = selectedId;
-      const grid = document.getElementById('viral-cards-grid');
-      grid.innerHTML = viralData.map(v => `
-        <div class="card card-sm viral-card ${v.id === selectedId ? 'selected' : ''}" onclick="selectViral(${v.id})">
-          <div class="viral-thumb">
-            <span style="font-size:10px; font-weight:700; opacity:0.85; text-transform:uppercase;">${escapeHtml(v.format)} • SKOR VIRAL ${v.score}/100</span>
-            <strong style="font-size:13.5px; line-height:1.3;">${escapeHtml(v.title)}</strong>
-          </div>
-          <div class="status-row" style="font-size:11.5px; color:var(--text-secondary);">
-            <span>${escapeHtml(v.views)} views</span><span>${escapeHtml(v.saves)} simpan</span>
-          </div>
-          <div style="font-size:11.5px; padding-top:8px; border-top:1px solid var(--border);">${escapeHtml(v.hook)}</div>
-        </div>
-      `).join('');
-      const v = viralData.find(x => x.id === selectedId);
-      if (v) {
-        document.getElementById('va-title').textContent = v.title;
-        document.getElementById('va-meta').textContent = `${v.format} • ${v.interest} • Skor ${v.score}/100`;
-        document.getElementById('va-why').textContent = v.why;
-        document.getElementById('va-structure').textContent = v.structure;
-      }
-    }
-
-    function selectViral(id) { renderViralCards(id); }
-
-    function adaptSelectedViralInStudio() {
-      const v = viralData.find(x => x.id === selectedViralId);
-      if (v) {
-        const topicEl = document.getElementById('studio-topic');
-        const formatEl = document.getElementById('studio-format');
-        if (topicEl) topicEl.value = v.title;
-        if (formatEl && (v.format === 'Reels' || v.format === 'Carousel' || v.format === 'Single Image')) {
-          formatEl.value = v.format;
-        }
+    function useTrendInStudio(topic) {
+      const inp = document.getElementById("studio-topic");
+      if (inp) {
+        inp.value = topic;
         syncStudioPreview();
       }
-      navigateTo('studio');
+      navigateTo("studio");
     }
 
-    /* ============================================================
-       STUDIO KONTEN AI (TANPA CANVAS TEKS ACAK)
-       ============================================================ */
-    function renderStudioVisualState() {
-      const imgEl = document.getElementById('studio-generated-img');
-      const placeholderEl = document.getElementById('studio-visual-placeholder');
-      const dlLink = document.getElementById('studio-download-link');
-      const topic = (document.getElementById('studio-topic')?.value || 'Topik Konten Viral').trim();
-      const visualDesc = (document.getElementById('out-visual')?.textContent || '').trim();
+    function rebuildDerivedInsights() {
+      // Ringkasan AI dari data akun & postingan asli
+      const aiBadge = document.getElementById("ai-summary-badge");
+      const aiText = document.getElementById("ai-summary-text");
+      const aiRec = document.getElementById("ai-summary-rec");
 
-      const phTopic = document.getElementById('preview-placeholder-topic');
-      const phDesc = document.getElementById('preview-placeholder-desc');
-      if (phTopic) phTopic.textContent = topic;
-      if (phDesc && visualDesc) {
-        phDesc.textContent = `Arahan visual: ${visualDesc}`;
+      if (liveProfile || liveMedia.length) {
+        const username = liveProfile?.username ? `@${liveProfile.username}` : "akun Instagram";
+        const followers = typeof liveMetrics?.followers === "number" ? liveMetrics.followers.toLocaleString("id-ID") : "—";
+        const totalLikes = liveMedia.reduce((s, m) => s + Number(m.like_count || 0), 0);
+        const totalComments = liveMedia.reduce((s, m) => s + Number(m.comments_count || 0), 0);
+        const topPost = [...liveMedia].sort((a, b) => Number(b.like_count || 0) - Number(a.like_count || 0))[0];
+
+        if (aiBadge) {
+          aiBadge.className = "badge badge-success";
+          aiBadge.textContent = "Data Instagram Langsung";
+        }
+        if (aiText) {
+          aiText.textContent = `Akun ${username} memiliki ${followers} pengikut dengan ${liveMedia.length} postingan terbaru yang dimuat dari API (${totalLikes.toLocaleString("id-ID")} suka dan ${totalComments.toLocaleString("id-ID")} komentar).`;
+        }
+        if (aiRec) {
+          if (topPost) {
+            const snippet = (topPost.caption || "Postingan terbaru").replace(/\s+/g, " ").slice(0, 80);
+            aiRec.textContent = `Postingan dengan suka terbanyak (${Number(topPost.like_count || 0).toLocaleString("id-ID")} suka): "${snippet}".`;
+          } else {
+            aiRec.textContent = "Belum ada postingan untuk dianalisis.";
+          }
+        }
       }
 
-      if (generatedImageUrl && imgEl) {
-        imgEl.src = generatedImageUrl;
-        imgEl.style.display = 'block';
-        if (placeholderEl) placeholderEl.style.display = 'none';
-        if (dlLink) {
-          dlLink.href = generatedImageUrl;
-          dlLink.style.display = 'inline-flex';
+      // Analisis Viral dari postingan Instagram asli
+      if (liveMedia.length) {
+        const sorted = [...liveMedia].sort(
+          (a, b) => (Number(b.like_count || 0) + Number(b.comments_count || 0)) - (Number(a.like_count || 0) + Number(a.comments_count || 0))
+        );
+        const maxScore = Math.max(1, Number(sorted[0].like_count || 0) + Number(sorted[0].comments_count || 0));
+
+        liveViralItems = sorted.slice(0, 6).map((m, idx) => {
+          const likes = Number(m.like_count || 0);
+          const comments = Number(m.comments_count || 0);
+          const totalEng = likes + comments;
+          const score = Math.min(99, Math.max(20, Math.round((totalEng / maxScore) * 95)));
+          const firstLine = (m.caption || `Postingan #${idx + 1}`).split("\n")[0].trim().slice(0, 72);
+          return {
+            id: m.id || idx + 1,
+            title: firstLine || `Postingan ${m.media_type || "IG"}`,
+            format: m.media_type || "POST",
+            score,
+            likes,
+            comments,
+            mediaUrl: m.media_url || "",
+            permalink: m.permalink || "",
+            caption: m.caption || "Tidak ada caption.",
+            timestamp: m.timestamp || ""
+          };
+        });
+
+        if (!selectedViralId || !liveViralItems.some(x => x.id === selectedViralId)) {
+          selectedViralId = liveViralItems[0]?.id || null;
         }
       } else {
-        if (imgEl) {
-          imgEl.removeAttribute('src');
-          imgEl.style.display = 'none';
-        }
-        if (placeholderEl) placeholderEl.style.display = 'flex';
-        if (dlLink) {
-          dlLink.removeAttribute('href');
-          dlLink.style.display = 'none';
-        }
+        liveViralItems = [];
+        selectedViralId = null;
+      }
+
+      renderViralCards();
+      renderCalendar();
+      renderStrategyFromLiveData();
+      renderActivityFeed();
+    }
+
+    function renderViralCards() {
+      const grid = document.getElementById("viral-cards-grid");
+      if (!grid) return;
+
+      if (!liveViralItems.length) {
+        grid.innerHTML = `<div class="card card-sm text-muted">Memuat analisis konten dari postingan Instagram...</div>`;
+        document.getElementById("va-title").textContent = "Memuat...";
+        document.getElementById("va-meta").textContent = "Mengambil postingan dari Instagram Graph API";
+        document.getElementById("va-why").textContent = "Memuat...";
+        document.getElementById("va-structure").textContent = "Memuat...";
+        return;
+      }
+
+      grid.innerHTML = liveViralItems.map(v => `
+        <div class="card card-sm viral-card ${v.id === selectedViralId ? "selected" : ""}" onclick="selectViral('${escapeHtml(v.id)}')">
+          <div class="viral-thumb">
+            ${v.mediaUrl ? `<img src="${escapeHtml(v.mediaUrl)}" alt="${escapeHtml(v.title)}" loading="lazy" />` : ""}
+            <span style="font-size:10px; font-weight:700; opacity:0.85; text-transform:uppercase;">${escapeHtml(v.format)} • INDEKS ${v.score}/100</span>
+            <strong style="font-size:13px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(v.title)}</strong>
+          </div>
+          <div class="status-row" style="font-size:11.5px; color:var(--text-secondary);">
+            <span>${v.likes.toLocaleString("id-ID")} suka</span>
+            <span>${v.comments.toLocaleString("id-ID")} komentar</span>
+          </div>
+        </div>
+      `).join("");
+
+      const active = liveViralItems.find(x => String(x.id) === String(selectedViralId)) || liveViralItems[0];
+      if (active) {
+        document.getElementById("va-title").textContent = active.title;
+        document.getElementById("va-meta").textContent = `${active.format} • ${active.timestamp ? new Date(active.timestamp).toLocaleDateString("id-ID") : "Instagram"} • Indeks ${active.score}/100`;
+        document.getElementById("va-why").textContent = `Memperoleh ${active.likes.toLocaleString("id-ID")} suka dan ${active.comments.toLocaleString("id-ID")} komentar dari audiens Instagram.`;
+        document.getElementById("va-structure").textContent = active.caption;
       }
     }
 
-    async function generateCloudflareImage() {
-      const topic = document.getElementById('studio-topic')?.value.trim() || 'Produktivitas AI';
-      const format = document.getElementById('studio-format')?.value || 'Carousel';
-      const audience = document.getElementById('studio-audience')?.value.trim() || 'Founder & UMKM';
-      const visualConcept = document.getElementById('out-visual')?.textContent.trim() || '';
-      const statusEl = document.getElementById('studio-image-status');
-      const dlLink = document.getElementById('studio-download-link');
-
-      if (statusEl) {
-        statusEl.className = 'text-accent';
-        statusEl.textContent = 'Membuat ilustrasi bersih melalui Cloudflare Workers AI (@cf/black-forest-labs/flux-1-schnell)...';
-      }
-
-      try {
-        const res = await fetch(`${API_BASE}/api/studio/image`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic, format, audience, visualConcept })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.imageUrl) {
-          throw new Error(data.error || ('HTTP ' + res.status));
-        }
-
-        generatedImageUrl = data.imageUrl;
-        if (dlLink) {
-          dlLink.setAttribute('download', data.filename || 'sitenexs-flux.png');
-        }
-        renderStudioVisualState();
-        if (statusEl) {
-          statusEl.className = 'text-success';
-          statusEl.textContent = `Gambar siap: ${data.filename || data.imageUrl}`;
-        }
-        showToast('Gambar berhasil dibuat oleh Cloudflare Flux!');
-      } catch (err) {
-        generatedImageUrl = '';
-        renderStudioVisualState();
-        if (statusEl) {
-          statusEl.className = 'text-warning';
-          statusEl.textContent = `Gambar AI belum tersedia (${err.message}). Gunakan hook & caption terstruktur di samping.`;
-        }
-        showToast('Belum dapat membuat gambar AI: ' + err.message);
-      }
+    function selectViral(id) {
+      selectedViralId = id;
+      renderViralCards();
     }
 
-    function sendGeneratedImageToModal() {
-      const inputEl = document.getElementById('modal-media-url');
-      const titleEl = document.getElementById('modal-title');
-      const formatEl = document.getElementById('modal-format');
-      const studioTopic = document.getElementById('studio-topic')?.value.trim() || '';
-      const studioFormat = document.getElementById('studio-format')?.value || 'Carousel';
-
-      if (titleEl && studioTopic && !titleEl.value.trim()) {
-        titleEl.value = studioTopic;
+    function adaptSelectedViralInStudio() {
+      const active = liveViralItems.find(x => String(x.id) === String(selectedViralId)) || liveViralItems[0];
+      if (!active) return;
+      const topicEl = document.getElementById("studio-topic");
+      const capEl = document.getElementById("out-caption");
+      if (topicEl) topicEl.value = active.title;
+      if (capEl && active.caption && active.caption !== "Tidak ada caption.") {
+        capEl.value = active.caption;
       }
-      if (formatEl) {
-        formatEl.value = studioFormat;
-      }
-      if (inputEl) {
-        inputEl.value = generatedImageUrl || '';
-      }
-      openCreateModal();
-    }
-
-    function syncStudioPreview() {
-      const format = document.getElementById('studio-format')?.value || 'Carousel';
-      const caption = document.getElementById('out-caption')?.value || '';
-      const hashtags = document.getElementById('out-hashtags')?.textContent || '';
-
-      const subEl = document.getElementById('preview-format-sub');
-      const capEl = document.getElementById('preview-caption');
-      const hashEl = document.getElementById('preview-hashtags');
-
-      if (subEl) subEl.textContent = `${format} • Pratinjau Langsung`;
-      if (capEl) capEl.textContent = caption;
-      if (hashEl) hashEl.textContent = hashtags;
-
-      renderStudioVisualState();
-    }
-
-    function generateHook() {
-      const topic = document.getElementById('studio-topic').value.trim() || 'Produktivitas AI';
-      const style = document.getElementById('studio-style').value;
-      document.getElementById('out-hook').textContent = `"Jangan buang waktu lagi. Ini sudut pandang ${style.toLowerCase()} untuk: ${topic}."`;
-      showToast('Hook disusun');
-    }
-    function generateCaption() {
-      const topic = document.getElementById('studio-topic').value.trim() || 'Produktivitas AI';
-      const aud = document.getElementById('studio-audience').value.trim() || 'kreator';
-      document.getElementById('out-caption').value = `${topic} — disusun khusus untuk ${aud}. Simpan postingan ini agar bisa langsung dipraktikkan.`;
       syncStudioPreview();
-      showToast('Caption disusun');
-    }
-    function generateHashtags() {
-      document.getElementById('out-hashtags').textContent = '#Sitenexs #AlurKerjaAI #PertumbuhanInstagram #StrategiKonten #UMKMDigital #TipsKreator';
-      syncStudioPreview();
-      showToast('Hashtag diperbarui');
-    }
-    function generateVisual() {
-      const format = document.getElementById('studio-format').value;
-      document.getElementById('out-visual').textContent = format === 'Reels'
-        ? 'Video vertikal ringkas (±30 detik) dengan perpindahan adegan cepat, fokus pada satu poin inti, dan tanpa tulisan kecil menumpuk.'
-        : 'Visual latar bersih dengan satu subjek utama terfokus; judul dan poin penting disusun rapi di luar gambar.';
-      syncStudioPreview();
-      showToast('Konsep visual diperbarui');
-    }
-    async function generateStudioAll() {
-      const topic = document.getElementById('studio-topic').value.trim() || 'Produktivitas AI';
-      const format = document.getElementById('studio-format').value;
-      const audience = document.getElementById('studio-audience').value.trim() || 'Founder & Pelaku UMKM';
-      const style = document.getElementById('studio-style').value;
-
-      showToast('Menyusun paket konten dengan Gemini AI...');
-      try {
-        const res = await fetch(`${API_BASE}/api/studio/generate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic, format, audience, tone: style })
-        });
-        const data = await res.json();
-        if (!res.ok || data.error) {
-          throw new Error(data.error || ('HTTP ' + res.status));
-        }
-
-        document.getElementById('out-hook').textContent = `"${data.hooks[0]}"`;
-        document.getElementById('out-caption').value = data.caption;
-        if (data.hashtags) document.getElementById('out-hashtags').textContent = data.hashtags;
-        if (data.visualConcept) document.getElementById('out-visual').textContent = data.visualConcept;
-        syncStudioPreview();
-        showToast('Paket konten berhasil dibuat!');
-      } catch (err) {
-        showToast('Gagal membuat konten AI: ' + err.message);
-      }
+      navigateTo("studio");
     }
 
-    /* ============================================================
-       KALENDER KONTEN
-       ============================================================ */
     function renderCalendar() {
-      const grid = document.getElementById('calendar-grid');
-      const list = document.getElementById('calendar-list-view');
-      const offset = 2;
-      let html = '';
-      for (let i = 0; i < offset; i++) html += `<div class="cal-cell empty"></div>`;
-      for (let d = 1; d <= 31; d++) {
-        const ev = calendarEvents.find(e => e.day === d);
-        const cls = ev ? (
-          ev.status === 'published' ? 'badge-success' :
-          ev.status === 'scheduled' ? 'badge-accent' :
-          ev.status === 'failed' ? 'badge-danger' : 'badge-neutral'
-        ) : '';
+      const grid = document.getElementById("calendar-grid");
+      const list = document.getElementById("calendar-list-view");
+      const subtitle = document.getElementById("calendar-subtitle");
+      if (!grid || !list) return;
+
+      const datedItems = liveMedia
+        .filter(m => m.timestamp)
+        .map(m => ({
+          dateObj: new Date(m.timestamp),
+          title: (m.caption || "Postingan Instagram").split("\n")[0].trim().slice(0, 42) || (m.media_type || "POST"),
+          format: m.media_type || "POST",
+          likes: Number(m.like_count || 0),
+          permalink: m.permalink || ""
+        }))
+        .filter(item => !Number.isNaN(item.dateObj.getTime()));
+
+      const now = new Date();
+      const targetYear = datedItems[0]?.dateObj.getFullYear() || now.getFullYear();
+      const targetMonth = datedItems[0]?.dateObj.getMonth() ?? now.getMonth();
+
+      const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      if (subtitle) {
+        subtitle.textContent = `${monthNames[targetMonth]} ${targetYear} — Tanggal unggahan asli dari akun Instagram.`;
+      }
+
+      const firstDayOffset = new Date(targetYear, targetMonth, 1).getDay();
+      const daysInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+
+      let html = "";
+      for (let i = 0; i < firstDayOffset; i++) {
+        html += `<div class="cal-cell empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayMatches = datedItems.filter(
+          x => x.dateObj.getFullYear() === targetYear && x.dateObj.getMonth() === targetMonth && x.dateObj.getDate() === d
+        );
+        const isToday = now.getFullYear() === targetYear && now.getMonth() === targetMonth && now.getDate() === d;
+        const evHtml = dayMatches.slice(0, 2).map(ev =>
+          `<span class="cal-event badge-accent" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</span>`
+        ).join("");
+
         html += `
-          <div class="cal-cell" onclick="showToast('${escapeHtml(ev ? `${d} Des: ${ev.title} (${statusLabelId(ev.status)})` : `${d} Des: Belum ada jadwal`)}')">
-            <span class="cal-day ${d === 29 ? 'today' : ''}">${d}</span>
-            ${ev ? `<span class="cal-event ${cls}">${escapeHtml(ev.title)}</span>` : ''}
+          <div class="cal-cell" onclick="showToast('${d} ${monthNames[targetMonth]}: ${dayMatches.length} unggahan IG')">
+            <span class="cal-day ${isToday ? "today" : ""}">${d}</span>
+            ${evHtml}
           </div>
         `;
       }
       grid.innerHTML = html;
 
-      list.innerHTML = calendarEvents.map(ev => {
-        const cls = ev.status === 'published' ? 'badge-success' : ev.status === 'scheduled' ? 'badge-accent' : ev.status === 'failed' ? 'badge-danger' : 'badge-neutral';
-        return `
-          <div class="card card-sm status-row">
-            <div>
-              <div style="font-weight:600; font-size:13.5px;">${escapeHtml(ev.title)}</div>
-              <div class="text-muted" style="font-size:12px;">${ev.day} Des 2026 • ${escapeHtml(ev.format)}</div>
-            </div>
-            <span class="badge ${cls}">${escapeHtml(statusLabelId(ev.status))}</span>
+      if (!datedItems.length) {
+        list.innerHTML = `<div class="card card-sm text-muted">Belum ada data tanggal unggahan dari Instagram API.</div>`;
+        return;
+      }
+
+      list.innerHTML = datedItems.map(ev => `
+        <div class="card card-sm status-row">
+          <div>
+            <div style="font-weight:600; font-size:13.5px;">${escapeHtml(ev.title)}</div>
+            <div class="text-muted" style="font-size:12px;">${ev.dateObj.toLocaleString("id-ID")} • ${escapeHtml(ev.format)} • ${ev.likes.toLocaleString("id-ID")} suka</div>
           </div>
-        `;
-      }).join('');
+          ${ev.permalink ? `<a href="${escapeHtml(ev.permalink)}" target="_blank" rel="noopener noreferrer" class="badge badge-accent">Lihat IG</a>` : `<span class="badge badge-neutral">Terbit</span>`}
+        </div>
+      `).join("");
     }
 
     function switchCalendarMode(mode) {
-      const month = mode === 'month';
-      document.getElementById('calendar-month-view').style.display = month ? 'block' : 'none';
-      document.getElementById('calendar-list-view').style.display = month ? 'none' : 'flex';
-      document.getElementById('cal-btn-month').classList.toggle('active', month);
-      document.getElementById('cal-btn-list').classList.toggle('active', !month);
+      const month = mode === "month";
+      document.getElementById("calendar-month-view").style.display = month ? "block" : "none";
+      document.getElementById("calendar-list-view").style.display = month ? "none" : "flex";
+      document.getElementById("cal-btn-month").classList.toggle("active", month);
+      document.getElementById("cal-btn-list").classList.toggle("active", !month);
     }
 
-    /* ============================================================
-       MANAJER PUBLIKASI
-       ============================================================ */
-    function renderPublishing() {
-      document.getElementById('count-all').textContent = publishingQueue.length;
-      document.getElementById('count-scheduled').textContent = publishingQueue.filter(p => p.status === 'scheduled').length;
-      document.getElementById('count-published').textContent = publishingQueue.filter(p => p.status === 'published').length;
-      document.getElementById('count-failed').textContent = publishingQueue.filter(p => p.status === 'failed').length;
+    function renderMediaTypeTable(mediaList) {
+      const tbody = document.getElementById("analytics-media-table-body");
+      if (!tbody) return;
+      if (!mediaList.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-muted">Belum ada data postingan Instagram.</td></tr>`;
+        return;
+      }
 
-      const list = currentPubTab === 'all' ? publishingQueue : publishingQueue.filter(p => p.status === currentPubTab);
-      const container = document.getElementById('publishing-list');
+      const grouped = new Map();
+      mediaList.forEach(m => {
+        const type = m.media_type || "MEDIA";
+        const cur = grouped.get(type) || { type, count: 0, likes: 0, comments: 0 };
+        cur.count += 1;
+        cur.likes += Number(m.like_count || 0);
+        cur.comments += Number(m.comments_count || 0);
+        grouped.set(type, cur);
+      });
+
+      tbody.innerHTML = Array.from(grouped.values()).map(g => {
+        const avg = Math.round(g.likes / g.count);
+        return `
+          <tr>
+            <td data-label="Tipe Media"><strong>${escapeHtml(g.type)}</strong></td>
+            <td data-label="Postingan">${g.count}</td>
+            <td data-label="Suka">${g.likes.toLocaleString("id-ID")}</td>
+            <td data-label="Komentar">${g.comments.toLocaleString("id-ID")}</td>
+            <td data-label="Rata-Rata Suka"><span class="badge badge-accent">${avg.toLocaleString("id-ID")} suka</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderStrategyFromLiveData() {
+      const card = document.getElementById("strategy-live-card");
+      if (!card) return;
+      if (!liveMedia.length) {
+        card.innerHTML = `<div class="text-muted">Menunggu data postingan Instagram untuk menyusun ringkasan strategi...</div>`;
+        return;
+      }
+      const totalLikes = liveMedia.reduce((s, m) => s + Number(m.like_count || 0), 0);
+      const totalComments = liveMedia.reduce((s, m) => s + Number(m.comments_count || 0), 0);
+      const top = [...liveMedia].sort((a, b) => Number(b.like_count || 0) - Number(a.like_count || 0))[0];
+
+      card.innerHTML = `
+        <div class="status-row">
+          <strong style="font-size:15px;">Ringkasan Berdasarkan ${liveMedia.length} Postingan Instagram</strong>
+          <span class="badge badge-success">Data Nyata</span>
+        </div>
+        <p style="font-size:13px; color:var(--text-secondary);">
+          Total suka pada sampel postingan: <strong>${totalLikes.toLocaleString("id-ID")}</strong> • Total komentar: <strong>${totalComments.toLocaleString("id-ID")}</strong>.
+        </p>
+        <div class="subtle-box" style="font-size:12.5px;">
+          <strong>Postingan Teratas:</strong> ${(top?.caption || "Postingan Instagram").split("\n")[0]} (${Number(top?.like_count || 0).toLocaleString("id-ID")} suka)
+        </div>
+      `;
+    }
+
+    function renderActivityFeed() {
+      const feed = document.getElementById("overview-activity-list");
+      if (!feed) return;
+      const items = [];
+      if (liveProfile) {
+        items.push({
+          dot: "dot-green",
+          title: `Profil @${liveProfile.username || "instagram"} dimuat`,
+          sub: `${typeof liveMetrics?.followers === "number" ? liveMetrics.followers.toLocaleString("id-ID") : "—"} pengikut`
+        });
+      }
+      if (liveMedia.length) {
+        items.push({
+          dot: "dot-blue",
+          title: `${liveMedia.length} postingan Instagram berhasil diambil`,
+          sub: "Endpoint /api/instagram/media"
+        });
+      }
+      if (!items.length) {
+        items.push({
+          dot: "dot-gray",
+          title: "Memuat status sinkronisasi",
+          sub: "Menunggu respons API..."
+        });
+      }
+      feed.innerHTML = items.map(it => `
+        <div class="activity-item">
+          <span class="dot ${it.dot}"></span>
+          <div>
+            <div style="font-weight:500;">${escapeHtml(it.title)}</div>
+            <div class="text-muted" style="font-size:11.5px;">${escapeHtml(it.sub)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAgents() {
+      const grid = document.getElementById("agents-grid");
+      if (!grid) return;
+      const services = [
+        {
+          name: "Instagram Graph API",
+          active: Boolean(backendHealth?.instagramConfigured),
+          desc: "Mengambil profil, metrik, dan postingan dari akun Instagram."
+        },
+        {
+          name: "Gemini AI",
+          active: Boolean(backendHealth?.geminiConfigured),
+          desc: "Menyusun hook, caption, dan hashtag di Studio Konten AI."
+        },
+        {
+          name: "Cloudflare Workers AI",
+          active: Boolean(backendHealth?.cloudflareImageConfigured),
+          desc: "Menghasilkan ilustrasi gambar bersih menggunakan Flux."
+        },
+        {
+          name: "Layanan api-core",
+          active: Boolean(backendHealth),
+          desc: "Backend utama Sitenexs di server."
+        }
+      ];
+
+      grid.innerHTML = services.map(s => `
+        <div class="card card-sm stack-sm">
+          <div class="status-row">
+            <span class="badge ${s.active ? "badge-success" : "badge-neutral"}">
+              <span class="dot ${s.active ? "dot-green" : "dot-gray"}"></span>${s.active ? "Terhubung" : "Menunggu"}
+            </span>
+          </div>
+          <h3 class="card-title">${escapeHtml(s.name)}</h3>
+          <p style="font-size:12px; color:var(--text-secondary);">${escapeHtml(s.desc)}</p>
+        </div>
+      `).join("");
+    }
+
+    async function loadPublishQueueFromAPI() {
+      const sbQueue = document.getElementById("sidebar-queue-status");
+      try {
+        const res = await fetch(`${API_BASE}/api/publish/queue`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        publishingQueue = Array.isArray(data.queue) ? data.queue : [];
+        if (sbQueue) {
+          sbQueue.className = "status-value text-success";
+          sbQueue.innerHTML = `<span class="dot dot-green"></span>${publishingQueue.length} item`;
+        }
+        renderPublishing();
+      } catch (err) {
+        publishingQueue = [];
+        if (sbQueue) {
+          sbQueue.className = "status-value text-muted";
+          sbQueue.innerHTML = `<span class="dot dot-gray"></span>Kosong`;
+        }
+        renderPublishing();
+      }
+    }
+
+    function statusLabelId(status) {
+      if (status === "published") return "Terbit";
+      if (status === "scheduled") return "Terjadwal";
+      if (status === "failed") return "Gagal";
+      return "Draf";
+    }
+
+    function renderPublishing() {
+      document.getElementById("count-all").textContent = publishingQueue.length;
+      document.getElementById("count-scheduled").textContent = publishingQueue.filter(p => p.status === "scheduled").length;
+      document.getElementById("count-published").textContent = publishingQueue.filter(p => p.status === "published").length;
+      document.getElementById("count-failed").textContent = publishingQueue.filter(p => p.status === "failed").length;
+
+      const list = currentPubTab === "all" ? publishingQueue : publishingQueue.filter(p => p.status === currentPubTab);
+      const container = document.getElementById("publishing-list");
       if (!list.length) {
-        container.innerHTML = `<div class="card card-sm text-muted" style="text-align:center;">Tidak ada postingan pada tab ini.</div>`;
+        container.innerHTML = `<div class="card card-sm text-muted" style="text-align:center;">Tidak ada data antrean pada tab ini.</div>`;
         return;
       }
       container.innerHTML = list.map(p => {
-        const cls = p.status === 'published' ? 'badge-success' : p.status === 'failed' ? 'badge-danger' : 'badge-accent';
-        const mediaBadge = p.mediaUrl ? `<span class="badge badge-neutral">Media Siap</span>` : '';
+        const cls = p.status === "published" ? "badge-success" : p.status === "failed" ? "badge-danger" : "badge-accent";
         return `
           <div class="card card-sm pub-item">
             <div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:2px;">
                 <strong style="font-size:13.5px;">${escapeHtml(p.title)}</strong>
                 <span class="badge ${cls}">${escapeHtml(statusLabelId(p.status))}</span>
-                ${mediaBadge}
               </div>
-              <div class="text-muted" style="font-size:12px;">${escapeHtml(p.format)} • ${escapeHtml(p.date)}</div>
+              <div class="text-muted" style="font-size:12px;">${escapeHtml(p.format || "POST")} • ${escapeHtml(p.date || "")}</div>
             </div>
             <div class="pub-actions">
-              ${p.status !== 'published' ? `<button class="btn btn-primary btn-sm" onclick="simPublish(${p.id})">Terbitkan Sekarang</button>` : ''}
-              <button class="btn btn-secondary btn-sm" onclick="showToast('Edit jadwal untuk: ${escapeHtml(p.title)}')">Ubah</button>
-              <button class="btn btn-secondary btn-sm" onclick="showToast('Waktu jadwal diperbarui')">Jadwalkan Ulang</button>
-              <button class="btn btn-danger-outline btn-sm" onclick="deleteSchedule(${p.id})">Hapus</button>
+              ${p.status !== "published" ? `<button class="btn btn-primary btn-sm" onclick="simPublish('${escapeHtml(p.id)}')">Terbitkan Sekarang</button>` : ""}
+              <button class="btn btn-danger-outline btn-sm" onclick="deleteSchedule('${escapeHtml(p.id)}')">Hapus</button>
             </div>
           </div>
         `;
-      }).join('');
+      }).join("");
     }
 
     function filterPubTab(tab) {
       currentPubTab = tab;
-      document.querySelectorAll('.pub-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll(".pub-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       renderPublishing();
     }
 
     async function simPublish(id) {
       try {
-        const res = await fetch(`${API_BASE}/api/publish/${id}/run`, { method: 'POST' });
+        const res = await fetch(`${API_BASE}/api/publish/${id}/run`, { method: "POST" });
         const data = await res.json();
-        if (!res.ok) {
-          if (Array.isArray(data.queue)) publishingQueue = data.queue;
-          renderPublishing();
-          throw new Error(data.message || "Gagal menerbitkan");
-        }
-        publishingQueue = data.queue || publishingQueue;
+        if (Array.isArray(data.queue)) publishingQueue = data.queue;
         renderPublishing();
-        showToast(`"${data.item?.title || 'Konten'}" diterbitkan melalui API`);
+        if (!res.ok) throw new Error(data.message || "Gagal menerbitkan");
+        showToast("Konten diterbitkan");
       } catch (err) {
-        showToast('Gagal terbit: ' + err.message);
+        showToast("Gagal terbit: " + err.message);
       }
     }
 
     async function deleteSchedule(id) {
       try {
-        const res = await fetch(`${API_BASE}/api/publish/${id}`, { method: 'DELETE' });
-        if (!res.ok) throw new Error("Gagal menghapus");
+        const res = await fetch(`${API_BASE}/api/publish/${id}`, { method: "DELETE" });
         const data = await res.json();
-        publishingQueue = data.queue || publishingQueue.filter(x => x.id !== id);
+        if (Array.isArray(data.queue)) publishingQueue = data.queue;
         renderPublishing();
-        showToast('Jadwal dihapus dari antrean');
+        showToast("Jadwal dihapus");
       } catch (err) {
-        publishingQueue = publishingQueue.filter(x => x.id !== id);
-        renderPublishing();
-        showToast('Jadwal dihapus');
+        showToast("Gagal menghapus jadwal");
       }
     }
 
     /* ============================================================
-       PUSAT AGEN AI
+       STUDIO KONTEN AI & PRATINJAU
        ============================================================ */
-    function renderAgents() {
-      const grid = document.getElementById('agents-grid');
-      grid.innerHTML = agentsData.map(a => {
-        const running = a.status === 'Running';
-        return `
-          <div class="card card-sm stack-sm" style="justify-content:space-between;">
-            <div class="stack-sm">
-              <div class="status-row">
-                <span class="badge ${running ? 'badge-success' : 'badge-neutral'}">
-                  <span class="dot ${running ? 'dot-green' : 'dot-gray'}"></span>${running ? 'Aktif' : 'Dijeda'}
-                </span>
-                <span class="text-muted" style="font-size:11.5px;">${a.tasks} tugas</span>
-              </div>
-              <h3 class="card-title">${escapeHtml(a.name)}</h3>
-              <p style="font-size:12px; color:var(--text-secondary);">${escapeHtml(a.desc)}</p>
-              <div class="text-muted" style="font-size:11.5px;">Aktivitas terakhir: ${escapeHtml(a.last)}</div>
-            </div>
-            <div style="display:flex; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
-              <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="toggleAgent(${a.id})">${running ? 'Jeda' : 'Jalankan'}</button>
-              <button class="btn btn-subtle btn-sm" style="flex:1;" onclick="openAgentLogs(${a.id})">Lihat Log</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
+    function renderStudioVisualState() {
+      const imgEl = document.getElementById("studio-generated-img");
+      const placeholderEl = document.getElementById("studio-visual-placeholder");
+      const dlLink = document.getElementById("studio-download-link");
+      const topic = (document.getElementById("studio-topic")?.value || "").trim();
+      const visualDesc = (document.getElementById("out-visual")?.textContent || "").trim();
 
-    function toggleAgent(id) {
-      const a = agentsData.find(x => x.id === id);
-      if (a) {
-        a.status = a.status === 'Running' ? 'Paused' : 'Running';
-        renderAgents();
-        showToast(`${a.name} ${a.status === 'Running' ? 'diaktifkan' : 'dijeda'}`);
+      const phTopic = document.getElementById("preview-placeholder-topic");
+      const phDesc = document.getElementById("preview-placeholder-desc");
+      if (phTopic) phTopic.textContent = topic || "Menunggu topik konten...";
+      if (phDesc && visualDesc) {
+        phDesc.textContent = visualDesc;
+      }
+
+      if (generatedImageUrl && imgEl) {
+        imgEl.src = generatedImageUrl;
+        imgEl.style.display = "block";
+        if (placeholderEl) placeholderEl.style.display = "none";
+        if (dlLink) {
+          dlLink.href = generatedImageUrl;
+          dlLink.style.display = "inline-flex";
+        }
+      } else {
+        if (imgEl) {
+          imgEl.removeAttribute("src");
+          imgEl.style.display = "none";
+        }
+        if (placeholderEl) placeholderEl.style.display = "flex";
+        if (dlLink) {
+          dlLink.removeAttribute("href");
+          dlLink.style.display = "none";
+        }
       }
     }
 
-    function openAgentLogs(id) {
-      const a = agentsData.find(x => x.id === id);
-      if (!a) return;
-      document.getElementById('info-modal-title').textContent = `${a.name} — Log`;
-      document.getElementById('info-modal-body').innerHTML = `
-        <div class="mono-log">
-          <div>[01:02:10] Runner siap dijalankan.</div>
-          <div>[01:02:12] Batch #${a.tasks} selesai diproses.</div>
-          <div>[01:02:14] Status saat ini: ${a.status === 'Running' ? 'Aktif' : 'Dijeda'}.</div>
-        </div>
-      `;
-      openInfoModal();
+    async function generateCloudflareImage() {
+      const topic = document.getElementById("studio-topic")?.value.trim() || "Konten Instagram";
+      const format = document.getElementById("studio-format")?.value || "Carousel";
+      const audience = document.getElementById("studio-audience")?.value.trim() || "Audiens Instagram";
+      const visualConcept = document.getElementById("out-visual")?.textContent.trim() || "";
+      const statusEl = document.getElementById("studio-image-status");
+      const dlLink = document.getElementById("studio-download-link");
+
+      if (statusEl) {
+        statusEl.className = "text-accent";
+        statusEl.textContent = "Membuat ilustrasi bersih melalui Cloudflare Workers AI...";
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/studio/image`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic, format, audience, visualConcept })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.imageUrl) {
+          throw new Error(data.error || ("HTTP " + res.status));
+        }
+        generatedImageUrl = data.imageUrl;
+        if (dlLink) dlLink.setAttribute("download", data.filename || "sitenexs-flux.png");
+        renderStudioVisualState();
+        if (statusEl) {
+          statusEl.className = "text-success";
+          statusEl.textContent = `Gambar siap: ${data.filename || data.imageUrl}`;
+        }
+        showToast("Gambar berhasil dibuat!");
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = "text-warning";
+          statusEl.textContent = `Gagal membuat gambar: ${err.message}`;
+        }
+        showToast("Gagal membuat gambar: " + err.message);
+      }
+    }
+
+    function sendGeneratedImageToModal() {
+      const inputEl = document.getElementById("modal-media-url");
+      const titleEl = document.getElementById("modal-title");
+      const formatEl = document.getElementById("modal-format");
+      const studioTopic = document.getElementById("studio-topic")?.value.trim() || "";
+      const studioFormat = document.getElementById("studio-format")?.value || "Carousel";
+
+      if (titleEl && studioTopic) titleEl.value = studioTopic;
+      if (formatEl) formatEl.value = studioFormat;
+      if (inputEl) inputEl.value = generatedImageUrl || "";
+      openCreateModal();
+    }
+
+    function syncStudioPreview() {
+      const format = document.getElementById("studio-format")?.value || "Carousel";
+      const caption = document.getElementById("out-caption")?.value || "Belum ada caption.";
+      const hashtags = document.getElementById("out-hashtags")?.textContent || "";
+
+      const subEl = document.getElementById("preview-format-sub");
+      const capEl = document.getElementById("preview-caption");
+      const hashEl = document.getElementById("preview-hashtags");
+
+      if (subEl) subEl.textContent = `${format} • Pratinjau Langsung`;
+      if (capEl) capEl.textContent = caption;
+      if (hashEl) hashEl.textContent = hashtags;
+      renderStudioVisualState();
+    }
+
+    function generateHook() {
+      const topic = document.getElementById("studio-topic").value.trim();
+      if (!topic) { showToast("Isi topik terlebih dahulu"); return; }
+      document.getElementById("out-hook").textContent = `"${topic} — simak ringkasannya di bawah ini."`;
+      showToast("Hook dibuat");
+    }
+
+    function generateCaption() {
+      const topic = document.getElementById("studio-topic").value.trim();
+      if (!topic) { showToast("Isi topik terlebih dahulu"); return; }
+      document.getElementById("out-caption").value = `${topic}. Simpan postingan ini untuk dibaca kembali.`;
+      syncStudioPreview();
+      showToast("Caption dibuat");
+    }
+
+    function generateHashtags() {
+      const topic = document.getElementById("studio-topic").value.trim().replace(/[^a-zA-Z0-9\s]/g, "").split(/\s+/).filter(Boolean).slice(0, 3);
+      const tags = topic.length ? topic.map(w => `#${w}`).join(" ") : "#Instagram #KontenKreator";
+      document.getElementById("out-hashtags").textContent = tags;
+      syncStudioPreview();
+      showToast("Hashtag diperbarui");
+    }
+
+    function generateVisual() {
+      document.getElementById("out-visual").textContent = "Ilustrasi bersih, pencahayaan jelas, tanpa teks kecil bertumpuk di dalam gambar.";
+      syncStudioPreview();
+      showToast("Konsep visual diperbarui");
+    }
+
+    async function generateStudioAll() {
+      const topic = document.getElementById("studio-topic").value.trim();
+      if (!topic) { showToast("Masukkan topik konten terlebih dahulu"); return; }
+      const format = document.getElementById("studio-format").value;
+      const audience = document.getElementById("studio-audience").value.trim() || "Audiens Instagram";
+      const style = document.getElementById("studio-style").value;
+
+      showToast("Menyusun konten dengan Gemini AI...");
+      try {
+        const res = await fetch(`${API_BASE}/api/studio/generate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic, format, audience, tone: style })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || ("HTTP " + res.status));
+
+        if (Array.isArray(data.hooks) && data.hooks[0]) {
+          document.getElementById("out-hook").textContent = `"${data.hooks[0]}"`;
+        }
+        if (data.caption) document.getElementById("out-caption").value = data.caption;
+        if (data.hashtags) document.getElementById("out-hashtags").textContent = data.hashtags;
+        if (data.visualConcept) document.getElementById("out-visual").textContent = data.visualConcept;
+        syncStudioPreview();
+        showToast("Paket konten berhasil dibuat!");
+      } catch (err) {
+        showToast("Gagal membuat konten AI: " + err.message);
+      }
     }
 
     /* ============================================================
-       MODAL
+       NAVIGASI, MODAL & GRAFIK
        ============================================================ */
+    function navigateTo(viewId) {
+      document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById("view-" + viewId);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.toggle("active", item.dataset.view === viewId);
+      });
+
+      const title = viewTitles[viewId] || "Ringkasan";
+      document.getElementById("topbar-title").textContent = title;
+      document.getElementById("topbar-breadcrumb").textContent = title;
+
+      toggleMobileSidebar(false);
+      closeDropdowns();
+      setTimeout(() => Object.values(charts).forEach(c => c && c.resize()), 60);
+    }
+
+    function toggleDesktopSidebar() {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+      setTimeout(() => Object.values(charts).forEach(c => c && c.resize()), 220);
+    }
+
+    function toggleMobileSidebar(open) {
+      document.getElementById("sidebar").classList.toggle("open", open);
+      document.getElementById("sidebar-backdrop").classList.toggle("open", open);
+    }
+
+    function toggleDropdown(id) {
+      const el = document.getElementById(id);
+      const isOpen = el.classList.contains("open");
+      closeDropdowns();
+      if (!isOpen) el.classList.add("open");
+    }
+
+    function closeDropdowns() {
+      document.querySelectorAll(".dropdown-menu").forEach(m => m.classList.remove("open"));
+    }
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".dropdown-wrap")) closeDropdowns();
+    });
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      const icon = document.getElementById("theme-icon");
+      if (icon) icon.setAttribute("data-lucide", next === "dark" ? "sun" : "moon");
+      lucide.createIcons();
+      updateChartsTheme();
+      showToast(next === "dark" ? "Mode gelap aktif" : "Mode terang aktif");
+    }
+
+    function showToast(message) {
+      const wrap = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.innerHTML = `<span class="dot dot-blue"></span><span>${escapeHtml(message)}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.2s ease";
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
     function openCreateModal() {
-      const mediaInput = document.getElementById('modal-media-url');
-      if (mediaInput && generatedImageUrl && !mediaInput.value.trim()) {
-        mediaInput.value = generatedImageUrl;
-      }
-      document.getElementById('create-modal').classList.add('open');
+      document.getElementById("create-modal").classList.add("open");
     }
-    function closeCreateModal() { document.getElementById('create-modal').classList.remove('open'); }
+    function closeCreateModal() {
+      document.getElementById("create-modal").classList.remove("open");
+    }
 
     async function submitNewContent() {
-      const title = document.getElementById('modal-title').value.trim();
-      const format = document.getElementById('modal-format').value;
-      const date = document.getElementById('modal-date').value;
-      const mediaUrl = document.getElementById('modal-media-url').value.trim() || generatedImageUrl || '';
-      if (!title) { showToast('Masukkan judul konten terlebih dahulu'); return; }
+      const title = document.getElementById("modal-title").value.trim();
+      const format = document.getElementById("modal-format").value;
+      const date = document.getElementById("modal-date").value;
+      const mediaUrl = document.getElementById("modal-media-url").value.trim() || generatedImageUrl || "";
+      if (!title) { showToast("Masukkan judul konten terlebih dahulu"); return; }
 
       try {
         const res = await fetch(`${API_BASE}/api/publish/schedule`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ title, format, date, mediaUrl })
         });
-        if (!res.ok) throw new Error("Gagal menjadwalkan");
         const data = await res.json();
-        publishingQueue = data.queue || publishingQueue;
+        if (!res.ok) throw new Error(data.message || "Gagal menjadwalkan");
+        if (Array.isArray(data.queue)) publishingQueue = data.queue;
+        renderPublishing();
+        document.getElementById("modal-title").value = "";
+        document.getElementById("modal-media-url").value = "";
+        closeCreateModal();
+        showToast("Konten masuk ke antrean publikasi");
       } catch (err) {
-        publishingQueue.unshift({ id: Date.now(), title, format, date: `${date} • 19:00 WIB`, status: 'scheduled', mediaUrl });
+        showToast("Gagal menjadwalkan: " + err.message);
       }
-
-      renderPublishing();
-      document.getElementById('modal-title').value = '';
-      document.getElementById('modal-media-url').value = '';
-      closeCreateModal();
-      showToast('Konten masuk ke antrean publikasi');
     }
 
-    function openInfoModal() { document.getElementById('info-modal').classList.add('open'); }
-    function closeInfoModal() { document.getElementById('info-modal').classList.remove('open'); }
+    function closeInfoModal() {
+      document.getElementById("info-modal").classList.remove("open");
+    }
 
-    /* ============================================================
-       GRAFIK CHART.JS
-       ============================================================ */
     const charts = {};
     function chartPalette() {
-      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
       return {
-        text: dark ? '#A1A1AA' : '#64748B',
-        grid: dark ? '#27272A' : '#E2E8F0'
+        text: dark ? "#A1A1AA" : "#64748B",
+        grid: dark ? "#27272A" : "#E2E8F0"
       };
     }
 
@@ -2360,15 +2552,15 @@
         }
       };
 
-      charts.followers = new Chart(document.getElementById('chart-followers'), {
-        type: 'line',
+      charts.followers = new Chart(document.getElementById("chart-followers"), {
+        type: "line",
         data: {
-          labels: ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+          labels: [],
           datasets: [{
-            label: 'Pengikut',
-            data: [8120, 8950, 9640, 10520, 11250, 12840],
-            borderColor: '#2563EB',
-            backgroundColor: 'rgba(37, 99, 235, 0.08)',
+            label: "Pengikut",
+            data: [],
+            borderColor: "#2563EB",
+            backgroundColor: "rgba(37, 99, 235, 0.08)",
             borderWidth: 2,
             fill: true,
             tension: 0.35,
@@ -2378,47 +2570,102 @@
         options: baseOpts
       });
 
-      charts.reach = new Chart(document.getElementById('chart-reach'), {
-        type: 'bar',
+      charts.reach = new Chart(document.getElementById("chart-reach"), {
+        type: "bar",
         data: {
-          labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'],
+          labels: [],
           datasets: [
-            { label: 'Jangkauan (Rb)', data: [24, 29, 27, 34, 32, 38.5], backgroundColor: '#2563EB', borderRadius: 4 },
-            { label: 'Interaksi (Rb)', data: [3.2, 3.8, 3.6, 4.5, 4.3, 5.2], backgroundColor: '#94A3B8', borderRadius: 4 }
+            { label: "Suka", data: [], backgroundColor: "#2563EB", borderRadius: 4 },
+            { label: "Komentar", data: [], backgroundColor: "#94A3B8", borderRadius: 4 }
           ]
         },
         options: baseOpts
       });
 
-      charts.day30 = new Chart(document.getElementById('chart-30day'), {
-        type: 'bar',
+      charts.day30 = new Chart(document.getElementById("chart-30day"), {
+        type: "bar",
         data: {
-          labels: Array.from({ length: 15 }, (_, i) => `H${(i + 1) * 2}`),
+          labels: [],
           datasets: [
-            { label: 'Views', data: [4200, 5100, 4800, 6200, 5800, 7400, 6900, 8100, 7200, 8900, 7600, 9400, 8200, 9800, 10400], backgroundColor: '#2563EB', borderRadius: 3 },
-            { label: 'Saves', data: [120, 150, 140, 210, 180, 260, 230, 290, 250, 340, 280, 390, 310, 420, 460], backgroundColor: '#94A3B8', borderRadius: 3 }
+            { label: "Suka", data: [], backgroundColor: "#2563EB", borderRadius: 3 },
+            { label: "Komentar", data: [], backgroundColor: "#94A3B8", borderRadius: 3 }
           ]
         },
         options: baseOpts
       });
 
-      charts.format = new Chart(document.getElementById('chart-format'), {
-        type: 'bar',
+      charts.format = new Chart(document.getElementById("chart-format"), {
+        type: "bar",
         data: {
-          labels: ['Reels', 'Carousel', 'Single Image'],
-          datasets: [{ label: 'Rata-Rata Jangkauan', data: [24800, 16200, 7900], backgroundColor: ['#2563EB', '#0F172A', '#94A3B8'], borderRadius: 5 }]
+          labels: [],
+          datasets: [{ label: "Rata-Rata Suka", data: [], backgroundColor: "#2563EB", borderRadius: 5 }]
         },
         options: baseOpts
       });
 
-      charts.times = new Chart(document.getElementById('chart-times'), {
-        type: 'line',
+      charts.times = new Chart(document.getElementById("chart-times"), {
+        type: "line",
         data: {
-          labels: ['08:00', '10:00', '12:00', '15:00', '17:00', '19:00', '21:00'],
-          datasets: [{ label: 'Aktivitas', data: [42, 58, 76, 61, 79, 96, 84], borderColor: '#2563EB', borderWidth: 2, tension: 0.4, fill: false }]
+          labels: [],
+          datasets: [{ label: "Suka", data: [], borderColor: "#2563EB", borderWidth: 2, tension: 0.35, fill: false }]
         },
         options: baseOpts
       });
+    }
+
+    function updateChartsFromLiveData() {
+      const followersBadge = document.getElementById("chart-followers-badge");
+      const reachBadge = document.getElementById("chart-reach-badge");
+
+      if (charts.followers && typeof liveMetrics?.followers === "number") {
+        const label = liveProfile?.username ? `@${liveProfile.username}` : "Akun IG";
+        charts.followers.data.labels = [label];
+        charts.followers.data.datasets[0].data = [liveMetrics.followers];
+        charts.followers.update();
+        if (followersBadge) followersBadge.textContent = `${liveMetrics.followers.toLocaleString("id-ID")} pengikut`;
+      }
+
+      if (liveMedia.length) {
+        const chronological = [...liveMedia].reverse();
+        const shortLabels = chronological.map((m, i) =>
+          m.timestamp ? new Date(m.timestamp).toLocaleDateString("id-ID", { day: "2-digit", month: "short" }) : `#${i + 1}`
+        );
+        const likesArr = chronological.map(m => Number(m.like_count || 0));
+        const commentsArr = chronological.map(m => Number(m.comments_count || 0));
+
+        if (charts.reach) {
+          charts.reach.data.labels = shortLabels;
+          charts.reach.data.datasets[0].data = likesArr;
+          charts.reach.data.datasets[1].data = commentsArr;
+          charts.reach.update();
+        }
+        if (charts.day30) {
+          charts.day30.data.labels = shortLabels;
+          charts.day30.data.datasets[0].data = likesArr;
+          charts.day30.data.datasets[1].data = commentsArr;
+          charts.day30.update();
+        }
+        if (charts.times) {
+          charts.times.data.labels = shortLabels;
+          charts.times.data.datasets[0].data = likesArr;
+          charts.times.update();
+        }
+        if (reachBadge) reachBadge.textContent = `${liveMedia.length} postingan`;
+
+        const typeMap = new Map();
+        liveMedia.forEach(m => {
+          const t = m.media_type || "MEDIA";
+          const cur = typeMap.get(t) || { sum: 0, count: 0 };
+          cur.sum += Number(m.like_count || 0);
+          cur.count += 1;
+          typeMap.set(t, cur);
+        });
+        if (charts.format) {
+          charts.format.data.labels = Array.from(typeMap.keys());
+          charts.format.data.datasets[0].data = Array.from(typeMap.values()).map(v => Math.round(v.sum / v.count));
+          charts.format.update();
+        }
+      }
     }
 
     function updateChartsTheme() {
@@ -2432,21 +2679,22 @@
       });
     }
 
-    /* Boot */
-    window.addEventListener('DOMContentLoaded', () => {
+    async function refreshAllInstagramData() {
+      showToast("Menyinkronkan data dari Instagram...");
+      await Promise.all([
+        checkBackendHealth(),
+        loadInstagramOverview(),
+        loadInstagramMediaFromAPI(),
+        loadPublishQueueFromAPI()
+      ]);
+      await loadTrendsFromAPI();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
-      renderTrends();
-      renderViralCards();
-      renderCalendar();
-      renderPublishing();
-      renderAgents();
       initCharts();
       renderStudioVisualState();
-      checkBackendHealth();
-      loadInstagramOverview();
-      loadInstagramMediaFromAPI();
-      loadTrendsFromAPI();
-      loadPublishQueueFromAPI();
+      refreshAllInstagramData();
     });
   </script>
 </body>
