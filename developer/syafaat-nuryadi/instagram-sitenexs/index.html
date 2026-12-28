@@ -105,12 +105,14 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      max-width: 100%;
     }
 
     button, input, select, textarea {
       font-family: inherit;
       font-size: inherit;
       color: inherit;
+      max-width: 100%;
     }
 
     button {
@@ -124,7 +126,13 @@
       text-decoration: none;
     }
 
-    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
+    }
 
     .sidebar {
       width: var(--sidebar-w);
@@ -153,7 +161,7 @@
       flex-shrink: 0;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; overflow: hidden; }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; overflow: hidden; min-width: 0; }
 
     .brand-mark {
       width: 32px; height: 32px; border-radius: var(--radius-md);
@@ -192,6 +200,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .ig-profile-avatar {
@@ -223,7 +232,7 @@
       display: flex; flex-direction: column; gap: 8px; font-size: 12px;
     }
 
-    .status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
     .status-label { color: var(--text-secondary); }
     .status-value { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
 
@@ -259,7 +268,7 @@
     }
     .sidebar-backdrop.open { display: block; }
 
-    .main-column { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .main-column { flex: 1; display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
 
     .topbar {
       height: var(--topbar-h); background-color: var(--bg-surface);
@@ -268,11 +277,11 @@
       gap: 12px; position: sticky; top: 0; z-index: 30;
     }
 
-    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .topbar-heading { display: flex; flex-direction: column; min-width: 0; }
 
-    .breadcrumb { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; line-height: 1.2; }
-    .breadcrumb strong { color: var(--text-primary); font-weight: 500; }
+    .breadcrumb { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; line-height: 1.25; }
+    .breadcrumb strong { color: var(--text-primary); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .page-title {
       font-size: 17px; font-weight: 600; letter-spacing: -0.02em;
@@ -286,6 +295,7 @@
       display: inline-flex; align-items: center; justify-content: center;
       color: var(--text-secondary); border: 1px solid transparent;
       position: relative; transition: background-color 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
     }
     .icon-btn svg { width: 18px; height: 18px; }
     .icon-btn:hover { background-color: var(--bg-hover); color: var(--text-primary); }
@@ -301,16 +311,17 @@
     }
 
     .avatar-btn {
-      min-width: 32px; height: 32px; padding: 0 8px; border-radius: var(--radius-pill);
+      width: 34px; height: 34px; padding: 0; border-radius: 50%;
       background-color: var(--text-primary); color: var(--bg-surface);
-      font-size: 11.5px; font-weight: 600;
+      font-size: 11.5px; font-weight: 600; overflow: hidden;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .dropdown-wrap { position: relative; }
     .dropdown-menu {
       display: none; position: absolute; right: 0; top: calc(100% + 8px);
-      width: 300px; background-color: var(--bg-surface);
+      width: 300px; max-width: calc(100vw - 24px); background-color: var(--bg-surface);
       border: 1px solid var(--border); border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg); z-index: 50; overflow: hidden;
     }
@@ -337,9 +348,9 @@
     .dropdown-link:hover { background-color: var(--bg-hover); }
     .dropdown-link svg { width: 15px; height: 15px; color: var(--text-secondary); }
 
-    .main-content { padding: 24px; max-width: 1400px; width: 100%; margin: 0 auto; }
+    .main-content { padding: 24px; max-width: 1400px; width: 100%; margin: 0 auto; min-width: 0; }
 
-    .view-section { display: none; animation: fadeIn 0.2s ease-out; }
+    .view-section { display: none; animation: fadeIn 0.2s ease-out; min-width: 0; }
     .view-section.active { display: flex; flex-direction: column; gap: 20px; }
 
     @keyframes fadeIn {
@@ -350,12 +361,12 @@
     .card {
       background-color: var(--bg-surface); border: 1px solid var(--border);
       border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-xs);
+      min-width: 0; max-width: 100%;
     }
     .card-sm { padding: 16px; }
     .card-accent-left { border-left: 3px solid var(--accent); }
-    .card-warning-left { border-left: 3px solid var(--warning); }
 
-    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     .card-title { font-size: 14px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; }
     .card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
@@ -363,6 +374,7 @@
       display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
       border-radius: var(--radius-pill); font-size: 11px; font-weight: 600;
       line-height: 1.4; white-space: nowrap; border: 1px solid transparent;
+      max-width: 100%;
     }
     .badge-neutral { background-color: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border); }
     .badge-accent { background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
@@ -374,8 +386,9 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 8px 14px; border-radius: var(--radius-md); font-size: 13px; font-weight: 500;
       border: 1px solid transparent; transition: all 0.15s ease; white-space: nowrap;
+      max-width: 100%;
     }
-    .btn svg { width: 15px; height: 15px; }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
     .btn-primary { background-color: var(--accent); color: #FFFFFF; box-shadow: var(--shadow-xs); }
     .btn-primary:hover { background-color: var(--accent-hover); }
     .btn-secondary { background-color: var(--bg-surface); color: var(--text-primary); border-color: var(--border); }
@@ -387,7 +400,7 @@
     .btn-sm { padding: 6px 10px; font-size: 12px; }
     .btn-full { width: 100%; }
 
-    .link-btn { font-size: 12px; font-weight: 500; color: var(--accent); }
+    .link-btn { font-size: 12px; font-weight: 500; color: var(--accent); white-space: nowrap; }
     .link-btn:hover { text-decoration: underline; }
 
     .grid-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -395,25 +408,25 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-    .grid-studio { display: grid; grid-template-columns: 7fr 5fr; gap: 20px; align-items: start; }
-    .grid-viral { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
+    .grid-studio { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 20px; align-items: start; }
+    .grid-viral { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 
     .section-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .section-title { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
     .section-desc { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
 
-    .stat-top { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 500; color: var(--text-secondary); margin-bottom: 10px; }
-    .stat-top svg { width: 16px; height: 16px; color: var(--text-muted); }
-    .stat-value { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1.2; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 500; color: var(--text-secondary); margin-bottom: 10px; gap: 6px; }
+    .stat-top svg { width: 16px; height: 16px; color: var(--text-muted); flex-shrink: 0; }
+    .stat-value { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1.2; overflow-wrap: anywhere; }
     .stat-meta { margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
 
     .progress-track { width: 100%; height: 6px; border-radius: var(--radius-pill); background-color: var(--bg-subtle); overflow: hidden; }
     .progress-fill { height: 100%; background-color: var(--accent); border-radius: var(--radius-pill); }
 
-    .chart-box { position: relative; width: 100%; height: 250px; }
-    .chart-box.short { height: 220px; }
+    .chart-box { position: relative; width: 100%; height: 240px; min-width: 0; }
+    .chart-box.short { height: 210px; }
 
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .form-label { font-size: 12px; font-weight: 600; color: var(--text-primary); }
     .form-control {
       width: 100%; padding: 9px 12px; border-radius: var(--radius-md);
@@ -438,16 +451,16 @@
     .segmented {
       display: inline-flex; padding: 4px; background-color: var(--bg-subtle);
       border: 1px solid var(--border); border-radius: var(--radius-md); gap: 2px;
+      flex-wrap: wrap; max-width: 100%;
     }
-    .segmented button { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
+    .segmented button { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
     .segmented button.active { background-color: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-xs); }
 
-    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
-    .stack-md { display: flex; flex-direction: column; gap: 14px; }
-    .stack-lg { display: flex; flex-direction: column; gap: 20px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-    .subtle-box { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; }
-    .content-item { display: flex; align-items: flex-start; gap: 12px; }
+    .subtle-box { background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; min-width: 0; overflow-wrap: anywhere; }
+    .content-item { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
 
     .content-thumb {
       width: 48px; height: 48px; border-radius: var(--radius-md);
@@ -457,79 +470,183 @@
     }
     .content-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .content-thumb.blue { background-color: var(--accent); }
-    .content-thumb.slate { background-color: #334155; }
 
-    .activity-item { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; }
+    .activity-item { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; min-width: 0; }
     .activity-item .dot { margin-top: 6px; }
 
-    .viral-card { cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease; display: flex; flex-direction: column; gap: 10px; }
+    .viral-card { cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
     .viral-card:hover, .viral-card.selected { border-color: var(--accent); box-shadow: var(--shadow-sm); }
 
-    .viral-thumb {
-      min-height: 92px; border-radius: var(--radius-md);
-      background: linear-gradient(135deg, #0F172A 0%, #1E293B 65%, #1D4ED8 100%);
-      color: #FFFFFF; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
-      overflow: hidden;
+    .viral-media-banner {
+      width: 100%; height: 132px; border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #1E3A8A 100%);
+      color: #FFFFFF; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
     }
-    .viral-thumb img { width: 100%; height: 84px; object-fit: cover; border-radius: var(--radius-sm); display: block; }
+    .viral-media-banner img.viral-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; z-index: 0;
+    }
+    .viral-media-banner > *:not(img) { position: relative; z-index: 1; }
 
     .media-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .media-card { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-subtle); display: flex; flex-direction: column; }
+    .media-card { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-subtle); display: flex; flex-direction: column; min-width: 0; }
     .media-card img { width: 100%; height: 160px; object-fit: cover; background: #0F172A; display: block; }
-    .media-card-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .media-card-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; overflow-wrap: anywhere; }
 
-    .ig-preview-wrap { display: flex; justify-content: center; }
-    .ig-card { width: 100%; max-width: 360px; background-color: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
-    .ig-header { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
-    .ig-user { display: flex; align-items: center; gap: 10px; }
-    .ig-avatar { width: 30px; height: 30px; border-radius: 50%; background-color: var(--accent); color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+    /* Studio & Carousel Multi-Slide */
+    .ig-preview-wrap { display: flex; justify-content: center; width: 100%; min-width: 0; }
+    .ig-card { width: 100%; max-width: 380px; background-color: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .ig-header { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); gap: 8px; }
+    .ig-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ig-avatar { width: 32px; height: 32px; border-radius: 50%; background-color: var(--accent); color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .ig-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
     .ig-visual {
       aspect-ratio: 1 / 1;
-      background: linear-gradient(145deg, #0F172A 0%, #1E293B 60%, #1E3A8A 100%);
-      color: #FFFFFF;
+      width: 100%;
       position: relative;
       overflow: hidden;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      align-items: stretch;
+      justify-content: stretch;
     }
-    .ig-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .ig-placeholder {
-      padding: 24px;
-      text-align: left;
+
+    /* Gaya Non-Kartun: Ruangan Kantor + Gradasi Teks */
+    .style-office-gradient {
+      background:
+        linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.78) 62%, rgba(15, 23, 42, 0.94) 100%),
+        linear-gradient(135deg, #1E293B 0%, #334155 55%, #0F172A 100%);
+      color: #FFFFFF;
+    }
+
+    /* Gaya Non-Kartun: Minimalis Editorial */
+    .style-minimal-editorial {
+      background: linear-gradient(160deg, #F8FAFC 0%, #E2E8F0 100%);
+      color: #0F172A;
+    }
+
+    /* Gaya Non-Kartun: Studio & Cahaya Hangat */
+    .style-warm-studio {
+      background:
+        linear-gradient(180deg, rgba(24, 24, 27, 0.15) 0%, rgba(24, 24, 27, 0.82) 70%),
+        linear-gradient(135deg, #292524 0%, #44403C 60%, #1C1917 100%);
+      color: #FFFFFF;
+    }
+
+    .ig-visual img.slide-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      z-index: 0;
+    }
+
+    .slide-overlay {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .slide-overlay.has-photo {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.65) 55%, rgba(15, 23, 42, 0.92) 100%);
+      color: #FFFFFF;
+    }
+
+    .slide-heading {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
+
+    .slide-body-copy {
+      font-size: 12.5px;
+      line-height: 1.5;
+      opacity: 0.92;
+      overflow-wrap: anywhere;
+    }
+
+    .carousel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background-color: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .carousel-dots { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .carousel-pill {
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+    .carousel-pill.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .slide-editor-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background-color: var(--bg-subtle);
       display: flex;
       flex-direction: column;
       gap: 10px;
-      width: 100%;
     }
-    .ig-footer { padding: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+
+    .ig-footer { padding: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; overflow-wrap: anywhere; }
     .ig-actions { display: flex; align-items: center; justify-content: space-between; color: var(--text-primary); }
     .ig-actions-left { display: flex; align-items: center; gap: 14px; }
     .ig-actions svg { width: 18px; height: 18px; }
 
-    .cal-wrapper { overflow: hidden; padding: 0; }
-    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid var(--border); background-color: var(--bg-subtle); text-align: center; font-size: 11.5px; font-weight: 600; color: var(--text-secondary); padding: 10px 0; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
-    .cal-cell { min-height: 92px; padding: 8px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; cursor: pointer; transition: background-color 0.12s ease; }
+    /* Kalender anti-tumpuk */
+    .cal-wrapper { overflow-x: auto; padding: 0; }
+    .cal-board { min-width: 560px; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--border); background-color: var(--bg-subtle); text-align: center; font-size: 11.5px; font-weight: 600; color: var(--text-secondary); padding: 10px 0; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .cal-cell { min-height: 92px; padding: 7px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 5px; cursor: pointer; transition: background-color 0.12s ease; min-width: 0; overflow: hidden; }
     .cal-cell:nth-child(7n) { border-right: none; }
     .cal-cell:hover { background-color: var(--bg-hover); }
     .cal-cell.empty { background-color: var(--bg-subtle); opacity: 0.45; cursor: default; }
-    .cal-day { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+    .cal-day { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0; }
     .cal-day.today { background-color: var(--accent); color: #FFFFFF; }
-    .cal-event { padding: 4px 6px; border-radius: var(--radius-sm); font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-event {
+      display: block;
+      width: 100%;
+      padding: 3px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .data-table th { text-align: left; padding: 10px 12px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.04em; }
     .data-table td { padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-primary); }
     .data-table tr:last-child td { border-bottom: none; }
 
-    .timeline { border-left: 2px solid var(--border); padding-left: 18px; margin-left: 6px; display: flex; flex-direction: column; gap: 16px; }
-    .timeline-item { position: relative; }
-    .timeline-item::before { content: ''; position: absolute; left: -24px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background-color: var(--border-strong); border: 2px solid var(--bg-surface); }
-    .timeline-item.latest::before { background-color: var(--accent); }
-
-    .pub-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .pub-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
     .pub-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .modal-overlay { display: none; position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); z-index: 60; align-items: center; justify-content: center; padding: 16px; }
@@ -546,9 +663,6 @@
 
     .mobile-banner { display: none; }
     .sim-pill-desktop { display: inline-flex; }
-    .hide-mobile { display: inline; }
-
-    .mono-log { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; background-color: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px; }
 
     @media (max-width: 1180px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -567,26 +681,26 @@
       .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
-      .topbar { padding: 0 14px; }
-      .main-content { padding: 14px; }
-      .card { padding: 15px; }
-      .stat-value { font-size: 21px; }
+      .topbar { padding: 0 12px; gap: 8px; }
+      .topbar-right { gap: 6px; }
+      .main-content { padding: 14px; gap: 16px; }
+      .card { padding: 14px; }
+      .stat-value { font-size: 20px; }
+      .page-title { font-size: 15px; }
       .grid-stats { gap: 10px; }
-      .grid-3, .grid-4, .grid-5, .media-grid { grid-template-columns: 1fr; }
+      .grid-3, .grid-4, .media-grid { grid-template-columns: 1fr; }
       .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-row-3, .form-row-2 { grid-template-columns: 1fr; }
       .sim-pill-desktop { display: none; }
       .mobile-banner { display: flex; }
-      .hide-mobile { display: none; }
       .btn-create-label { display: none; }
-      .cal-cell { min-height: 64px; padding: 5px; }
-      .cal-event { font-size: 9px; padding: 2px 4px; }
+      .cal-cell { min-height: 76px; padding: 5px; }
 
       .responsive-table thead { display: none; }
       .responsive-table, .responsive-table tbody, .responsive-table tr, .responsive-table td { display: block; width: 100%; }
       .responsive-table tr { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 10px; background-color: var(--bg-subtle); }
-      .responsive-table td { border-bottom: none; padding: 4px 0; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
-      .responsive-table td::before { content: attr(data-label); font-weight: 600; color: var(--text-muted); font-size: 11px; text-transform: uppercase; }
+      .responsive-table td { border-bottom: none; padding: 4px 0; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; gap: 8px; }
+      .responsive-table td::before { content: attr(data-label); font-weight: 600; color: var(--text-muted); font-size: 11px; text-transform: uppercase; flex-shrink: 0; }
     }
   </style>
 </head>
@@ -759,69 +873,64 @@
             <span>Memuat data profil & metrik langsung dari Instagram Graph API...</span>
           </div>
 
-          <div class="card card-sm" style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
-            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-              <div id="overview-ig-avatar" class="ig-avatar" style="width:44px; height:44px; font-size:13px;">...</div>
-              <div style="min-width:0;">
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <strong id="overview-ig-name" style="font-size:14.5px;">Memuat nama akun Instagram...</strong>
-                  <span id="overview-ig-handle" class="badge badge-neutral">@loading</span>
+          <div class="card card-sm">
+            <div class="status-row" style="flex-wrap:wrap; gap:12px;">
+              <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                <div id="overview-ig-avatar" class="ig-avatar" style="width:44px; height:44px; font-size:13px;">...</div>
+                <div style="min-width:0;">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <strong id="overview-ig-name" style="font-size:14.5px; overflow-wrap:anywhere;">Memuat nama akun Instagram...</strong>
+                    <span id="overview-ig-handle" class="badge badge-neutral">@loading</span>
+                  </div>
+                  <div id="overview-ig-id" class="text-muted" style="font-size:11.5px; margin-top:2px; overflow-wrap:anywhere;">IG User ID: Memuat...</div>
                 </div>
-                <div id="overview-ig-id" class="text-muted" style="font-size:11.5px; margin-top:2px;">IG User ID: Memuat...</div>
               </div>
+              <button class="btn btn-secondary btn-sm" onclick="refreshAllInstagramData()">
+                <i data-lucide="refresh-cw"></i>Muat Ulang Data IG
+              </button>
             </div>
-            <button class="btn btn-secondary btn-sm" onclick="refreshAllInstagramData()">
-              <i data-lucide="refresh-cw"></i>Muat Ulang Data IG
-            </button>
           </div>
 
           <div class="grid-stats">
             <div class="card card-sm">
               <div class="stat-top"><span>Total Pengikut</span><i data-lucide="users"></i></div>
               <div id="stat-followers" class="stat-value">Memuat...</div>
-              <div class="stat-meta">
-                <span id="stat-followers-meta" class="text-muted">Dari Instagram API</span>
-              </div>
+              <div class="stat-meta"><span class="text-muted">Dari Instagram API</span></div>
             </div>
             <div class="card card-sm">
               <div class="stat-top"><span>Total Jangkauan</span><i data-lucide="radio"></i></div>
               <div id="stat-reach" class="stat-value">Memuat...</div>
-              <div class="stat-meta">
-                <span id="stat-reach-meta" class="text-muted">Dari Instagram API</span>
-              </div>
+              <div class="stat-meta"><span class="text-muted">Dari Instagram API</span></div>
             </div>
             <div class="card card-sm">
               <div class="stat-top"><span>Total Interaksi</span><i data-lucide="heart"></i></div>
               <div id="stat-engagement" class="stat-value">Memuat...</div>
-              <div class="stat-meta">
-                <span id="stat-engagement-meta" class="text-muted">Dari Instagram API</span>
-              </div>
+              <div class="stat-meta"><span class="text-muted">Dari Instagram API</span></div>
             </div>
             <div class="card card-sm">
               <div class="stat-top"><span>Konten Terbit</span><i data-lucide="layers"></i></div>
               <div id="stat-media-count" class="stat-value">Memuat...</div>
-              <div class="stat-meta">
-                <span id="stat-media-meta" class="text-muted">Dari Instagram API</span>
-              </div>
+              <div class="stat-meta"><span class="text-muted">Dari Instagram API</span></div>
             </div>
           </div>
 
           <div class="card card-accent-left">
             <div class="card-header" style="margin-bottom:8px;">
-              <div>
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <span class="card-title text-accent" style="display:inline-flex; align-items:center; gap:6px;">
-                    <i data-lucide="sparkles" style="width:15px;height:15px;"></i>Ringkasan Intelijen Viral AI
-                  </span>
-                  <span id="ai-summary-badge" class="badge badge-neutral">Memuat...</span>
-                </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="card-title text-accent" style="display:inline-flex; align-items:center; gap:6px;">
+                  <i data-lucide="sparkles" style="width:15px;height:15px;"></i>Ringkasan Intelijen Viral AI
+                </span>
+                <span id="ai-summary-badge" class="badge badge-neutral">Memuat...</span>
               </div>
-              <button class="btn btn-secondary btn-sm" onclick="navigateTo('viral')">Lihat Pola Viral</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="autoBuildCarouselFromTrendAI()">Buat Carousel Otomatis</button>
+                <button class="btn btn-secondary btn-sm" onclick="navigateTo('viral')">Lihat Pola Viral</button>
+              </div>
             </div>
-            <p id="ai-summary-text" style="font-size:13.5px; color:var(--text-secondary); margin-bottom:8px; max-width:920px;">
+            <p id="ai-summary-text" style="font-size:13.5px; color:var(--text-secondary); margin-bottom:8px; overflow-wrap:anywhere;">
               Memuat ringkasan analisis AI dari data Instagram asli...
             </p>
-            <p id="ai-summary-rec" style="font-size:12.5px; color:var(--text-muted);">
+            <p id="ai-summary-rec" style="font-size:12.5px; color:var(--text-muted); overflow-wrap:anywhere;">
               Menunggu data postingan & performa akun Instagram...
             </p>
           </div>
@@ -940,7 +1049,7 @@
                 <i data-lucide="sparkles" style="width:15px;height:15px;"></i>Panel Bedah Viral AI
               </div>
               <div>
-                <h3 id="va-title" class="card-title" style="font-size:15px;">Memuat konten...</h3>
+                <h3 id="va-title" class="card-title" style="font-size:15px; overflow-wrap:anywhere;">Memuat konten...</h3>
                 <p id="va-meta" class="card-subtitle" style="margin-top:4px;">Mengambil data postingan Instagram...</p>
               </div>
               <div class="subtle-box">
@@ -951,19 +1060,21 @@
                 <div style="font-size:12px; font-weight:600; margin-bottom:4px;">Cuplikan Caption & Format</div>
                 <p id="va-structure" style="font-size:12.5px; color:var(--text-secondary);">Memuat...</p>
               </div>
-              <button class="btn btn-primary btn-full" onclick="adaptSelectedViralInStudio()">Gunakan Pola Ini di Studio Konten AI</button>
+              <button class="btn btn-primary btn-full" onclick="adaptSelectedViralInStudio()">Buat Carousel Otomatis dari Pola Ini</button>
             </div>
           </div>
         </section>
 
-        <!-- 4. STUDIO KONTEN AI / AI CONTENT STUDIO -->
+        <!-- 4. STUDIO KONTEN AI / AI CONTENT STUDIO (CAROUSEL MULTI-SLIDE & NON-KARTUN) -->
         <section id="view-studio" class="view-section">
           <div class="section-header">
             <div>
               <h2 class="section-title">Studio Konten AI</h2>
-              <p class="section-desc">Susun hook, caption, hashtag, dan gambar AI bersih tanpa teks berantakan di dalam gambar.</p>
+              <p class="section-desc">Buat Carousel multi-slide (lebih dari 1 gambar) otomatis sesuai tren analisis AI dengan gaya nyata/minimalis tanpa kartun.</p>
             </div>
-            <span class="badge badge-neutral">Gemini AI + Cloudflare Flux</span>
+            <button class="btn btn-secondary btn-sm" onclick="autoBuildCarouselFromTrendAI()">
+              <i data-lucide="wand-2"></i>Otomatis dari Tren AI
+            </button>
           </div>
 
           <div class="grid-studio">
@@ -971,23 +1082,44 @@
               <div class="card stack-md">
                 <div class="form-group">
                   <label class="form-label" for="studio-topic">Topik / Sudut Pandang Konten</label>
-                  <input id="studio-topic" class="form-control" type="text" placeholder="Masukkan topik konten..." oninput="syncStudioPreview()" />
+                  <input id="studio-topic" class="form-control" type="text" placeholder="Masukkan topik konten atau klik Otomatis dari Tren AI..." oninput="syncStudioPreview()" />
                 </div>
+
                 <div class="form-row-3">
                   <div class="form-group">
                     <label class="form-label" for="studio-format">Format</label>
                     <select id="studio-format" class="form-control" onchange="syncStudioPreview()">
-                      <option value="Reels">Reels</option>
-                      <option value="Carousel" selected>Carousel</option>
+                      <option value="Carousel" selected>Carousel (Multi-Slide)</option>
                       <option value="Single Image">Single Image</option>
+                      <option value="Reels">Reels</option>
                     </select>
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="studio-audience">Target Audiens</label>
-                    <input id="studio-audience" class="form-control" type="text" placeholder="Contoh: Audiens Instagram" />
+                    <label class="form-label" for="studio-slide-count">Jumlah Gambar Carousel</label>
+                    <select id="studio-slide-count" class="form-control" onchange="changeSlideCount(this.value)">
+                      <option value="2">2 Gambar (Slide 1–2)</option>
+                      <option value="3" selected>3 Gambar (Slide 1–3)</option>
+                      <option value="4">4 Gambar (Slide 1–4)</option>
+                      <option value="5">5 Gambar (Slide 1–5)</option>
+                    </select>
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="studio-style">Gaya Bahasa</label>
+                    <label class="form-label" for="studio-visual-style">Gaya Visual (Non-Kartun)</label>
+                    <select id="studio-visual-style" class="form-control" onchange="syncStudioPreview()">
+                      <option value="office-gradient" selected>Ruangan Kantor + Gradasi Teks</option>
+                      <option value="minimal-editorial">Postingan Minimalis Editorial</option>
+                      <option value="warm-studio">Ruang Kerja & Cahaya Hangat</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label" for="studio-audience">Target Audiens</label>
+                    <input id="studio-audience" class="form-control" type="text" placeholder="Contoh: Pemilik Bisnis & Kreator" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="studio-style">Gaya Bahasa Caption</label>
                     <select id="studio-style" class="form-control">
                       <option value="Edukatif & Tegas">Edukatif & Tegas</option>
                       <option value="Kontradiktif & Berani">Kontradiktif & Berani</option>
@@ -995,64 +1127,86 @@
                     </select>
                   </div>
                 </div>
+
                 <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                  <button class="btn btn-primary" onclick="generateStudioAll()"><i data-lucide="sparkles"></i>Buat Paket Konten AI</button>
-                  <button class="btn btn-primary" onclick="generateCloudflareImage()"><i data-lucide="image"></i>Buat Gambar AI Bersih</button>
-                  <button class="btn btn-secondary btn-sm" onclick="generateHook()">Buat Hook</button>
-                  <button class="btn btn-secondary btn-sm" onclick="generateCaption()">Buat Caption</button>
-                  <button class="btn btn-secondary btn-sm" onclick="generateHashtags()">Saran Hashtag</button>
-                  <button class="btn btn-secondary btn-sm" onclick="generateVisual()">Konsep Visual</button>
+                  <button class="btn btn-primary" onclick="autoBuildCarouselFromTrendAI()"><i data-lucide="sparkles"></i>Otomatis Carousel Sesuai Tren AI</button>
+                  <button class="btn btn-primary" onclick="generateAllCarouselImages()"><i data-lucide="images"></i>Buat Gambar Semua Slide</button>
+                  <button class="btn btn-secondary btn-sm" onclick="generateCloudflareImage(activeSlideIndex)">Buat Gambar Slide Aktif</button>
+                  <button class="btn btn-secondary btn-sm" onclick="generateStudioAll()">Susun Teks Gemini AI</button>
                 </div>
-                <div id="studio-image-status" class="text-muted" style="font-size:12px;">
-                  Siap membuat gambar dari Cloudflare Workers AI atau teks dari Gemini AI.
+
+                <div id="studio-image-status" class="text-muted" style="font-size:12px; overflow-wrap:anywhere;">
+                  Gaya non-kartun aktif: fotografi/visual realistis ruangan kantor modern atau editorial minimalis tanpa ilustrasi kartun.
                 </div>
               </div>
 
-              <div class="grid-2">
-                <div class="card card-sm">
-                  <div class="card-title" style="margin-bottom:6px; font-size:12.5px;">Hook Pembuka</div>
-                  <p id="out-hook" style="font-size:12.5px; color:var(--text-secondary);">Menunggu pembuatan hook...</p>
+              <!-- Editor Teks Tiap Slide -->
+              <div class="card stack-sm">
+                <div class="status-row" style="flex-wrap:wrap;">
+                  <span class="card-title" style="font-size:13px;">Isi Teks Slide <span id="editor-slide-num">1</span></span>
+                  <div id="editor-slide-tabs" class="carousel-dots"></div>
                 </div>
-                <div class="card card-sm">
-                  <div class="card-title" style="margin-bottom:6px; font-size:12.5px;">Arahan Konsep Visual</div>
-                  <p id="out-visual" style="font-size:12.5px; color:var(--text-secondary);">Ilustrasi bersih tanpa teks bertumpuk.</p>
+                <div class="form-group">
+                  <label class="form-label" for="slide-headline-input">Judul Utama di Slide</label>
+                  <input id="slide-headline-input" class="form-control" type="text" placeholder="Judul singkat di atas gambar..." oninput="updateActiveSlideFromInputs()" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="slide-body-input">Teks Gradasi / Poin Singkat Slide</label>
+                  <textarea id="slide-body-input" class="form-control" rows="2" placeholder="Ringkasan poin slide..." oninput="updateActiveSlideFromInputs()"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="slide-prompt-input">Prompt Visual Realistis (Tanpa Kartun)</label>
+                  <input id="slide-prompt-input" class="form-control" type="text" placeholder="Contoh: modern executive office interior with glass wall, natural daylight, editorial photography" oninput="updateActiveSlideFromInputs()" />
                 </div>
               </div>
 
               <div class="card card-sm stack-sm">
-                <label class="card-title" for="out-caption" style="font-size:12.5px;">Draf Caption</label>
+                <label class="card-title" for="out-caption" style="font-size:12.5px;">Draf Caption Instagram</label>
                 <textarea id="out-caption" class="form-control" rows="3" placeholder="Tulis atau hasilkan caption..." oninput="syncStudioPreview()"></textarea>
-              </div>
-
-              <div class="card card-sm">
-                <div class="card-title" style="margin-bottom:6px; font-size:12.5px;">Rekomendasi Hashtag</div>
-                <p id="out-hashtags" class="text-accent" style="font-size:12.5px;">Menunggu saran hashtag...</p>
+                <div class="status-row" style="flex-wrap:wrap; gap:8px;">
+                  <span id="out-hashtags" class="text-accent" style="font-size:12px;">#Sitenexs #StrategiKonten #BisnisDigital</span>
+                  <button class="btn btn-secondary btn-sm" onclick="generateHashtags()">Perbarui Hashtag</button>
+                </div>
               </div>
             </div>
 
+            <!-- Pratinjau Carousel Multi-Slide -->
             <div class="ig-preview-wrap">
-              <div style="width:100%; max-width:360px; display:flex; flex-direction:column; gap:10px;">
+              <div style="width:100%; max-width:380px; display:flex; flex-direction:column; gap:10px; min-width:0;">
                 <div class="ig-card">
                   <div class="ig-header">
                     <div class="ig-user">
                       <div id="preview-ig-avatar" class="ig-avatar">...</div>
-                      <div style="line-height:1.2;">
-                        <div id="preview-ig-username" style="font-size:12.5px; font-weight:600;">Memuat...</div>
-                        <div id="preview-format-sub" style="font-size:10.5px; color:var(--text-muted);">Pratinjau Konten</div>
+                      <div style="line-height:1.25; min-width:0;">
+                        <div id="preview-ig-username" style="font-size:12.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis;">Memuat...</div>
+                        <div id="preview-format-sub" style="font-size:10.5px; color:var(--text-muted);">Carousel • Slide 1 dari 3</div>
                       </div>
                     </div>
-                    <i data-lucide="more-horizontal" style="width:16px;height:16px;color:var(--text-muted);"></i>
+                    <span id="preview-style-badge" class="badge badge-neutral">Kantor + Gradasi</span>
                   </div>
 
-                  <div class="ig-visual">
-                    <img id="studio-generated-img" alt="Hasil gambar AI" style="display:none;" />
-                    <div id="studio-visual-placeholder" class="ig-placeholder">
-                      <span class="badge badge-accent" style="align-self:flex-start;">PRATINJAU VISUAL</span>
-                      <div id="preview-placeholder-topic" style="font-size:17px; font-weight:700; line-height:1.3;">Menunggu topik konten...</div>
-                      <p id="preview-placeholder-desc" style="font-size:12px; color:rgba(255,255,255,0.8); line-height:1.45;">
-                        Klik <strong>Buat Gambar AI Bersih</strong> untuk menghasilkan gambar dari Cloudflare Workers AI.
-                      </p>
+                  <div id="studio-visual-stage" class="ig-visual style-office-gradient">
+                    <img id="studio-generated-img" class="slide-photo" alt="Hasil gambar slide AI" style="display:none;" />
+                    <div id="studio-visual-overlay" class="slide-overlay">
+                      <div class="status-row">
+                        <span id="slide-badge-label" class="badge badge-accent">SLIDE 1 / 3</span>
+                        <span id="slide-trend-tag" style="font-size:11px; opacity:0.85;">Tren AI</span>
+                      </div>
+                      <div style="display:flex; flex-direction:column; gap:8px;">
+                        <div id="preview-slide-title" class="slide-heading">Menunggu topik konten...</div>
+                        <p id="preview-slide-body" class="slide-body-copy">
+                          Klik <strong>Otomatis Carousel Sesuai Tren AI</strong> untuk menyusun beberapa slide gambar secara otomatis.
+                        </p>
+                      </div>
                     </div>
+                  </div>
+
+                  <div class="carousel-bar">
+                    <div style="display:flex; gap:6px;">
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="prevSlide()">Sebelumnya</button>
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="nextSlide()">Berikutnya</button>
+                    </div>
+                    <div id="carousel-dots-bar" class="carousel-dots"></div>
                   </div>
 
                   <div class="ig-footer">
@@ -1072,11 +1226,11 @@
                   </div>
                 </div>
 
-                <a id="studio-download-link" href="#" download="sitenexs-ai.png" class="btn btn-secondary btn-sm btn-full" style="display:none;">
-                  Unduh Gambar Hasil AI (PNG)
+                <a id="studio-download-link" href="#" download="sitenexs-slide-1.png" class="btn btn-secondary btn-sm btn-full" style="display:none;">
+                  Unduh Gambar Slide Aktif (PNG)
                 </a>
                 <button type="button" class="btn btn-subtle btn-sm btn-full" onclick="sendGeneratedImageToModal()">
-                  Pakai Topik & Gambar Ini di Jadwal Publikasi
+                  Pakai Topik & Gambar Slide Aktif di Jadwal Publikasi
                 </button>
               </div>
             </div>
@@ -1098,12 +1252,14 @@
           </div>
 
           <div id="calendar-month-view" class="card cal-wrapper">
-            <div class="cal-weekdays">
-              <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
-            </div>
-            <div id="calendar-grid" class="cal-grid">
-              <div class="cal-cell empty" style="grid-column: 1 / -1; min-height: 120px; align-items:center; justify-content:center;">
-                <span class="text-muted">Memuat jadwal & riwayat unggahan Instagram...</span>
+            <div class="cal-board">
+              <div class="cal-weekdays">
+                <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+              </div>
+              <div id="calendar-grid" class="cal-grid">
+                <div class="cal-cell empty" style="grid-column: 1 / -1; min-height: 120px; align-items:center; justify-content:center;">
+                  <span class="text-muted">Memuat jadwal & riwayat unggahan Instagram...</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1311,15 +1467,15 @@
       <div class="modal-body">
         <div class="form-group">
           <label class="form-label" for="modal-title">Judul Konten / Topik</label>
-          <input id="modal-title" class="form-control" type="text" placeholder="Contoh: Tips Otomatisasi Bisnis" />
+          <input id="modal-title" class="form-control" type="text" placeholder="Contoh: Strategi Pertumbuhan Bisnis" />
         </div>
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label" for="modal-format">Format</label>
             <select id="modal-format" class="form-control">
-              <option>Reels</option>
               <option>Carousel</option>
               <option>Single Image</option>
+              <option>Reels</option>
             </select>
           </div>
           <div class="form-group">
@@ -1339,26 +1495,9 @@
     </div>
   </div>
 
-  <!-- Modal Detail -->
-  <div id="info-modal" class="modal-overlay" onclick="if(event.target===this) closeInfoModal()">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="info-modal-title">Detail</h3>
-        <button class="icon-btn" onclick="closeInfoModal()"><i data-lucide="x"></i></button>
-      </div>
-      <div id="info-modal-body" class="modal-body"></div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary btn-sm" onclick="closeInfoModal()">Tutup</button>
-      </div>
-    </div>
-  </div>
-
   <div id="toast-container" class="toast-container"></div>
 
   <script>
-    /* ============================================================
-       KONFIGURASI API BACKEND (TANPA DATA DUMMY)
-       ============================================================ */
     const API_BASE = "https://api.sitenexs.com";
 
     let liveProfile = null;
@@ -1369,8 +1508,30 @@
     let publishingQueue = [];
     let currentPubTab = 'all';
     let selectedViralId = null;
-    let generatedImageUrl = "";
     let backendHealth = null;
+
+    /* State Carousel Multi-Slide (Non-Kartun) */
+    let activeSlideIndex = 0;
+    let carouselSlides = [
+      {
+        title: "Ruang Kerja Terstruktur, Pertumbuhan Lebih Terukur",
+        body: "Langkah praktis menyusun alur konten dan operasional bisnis berbasis data.",
+        prompt: "modern executive office interior with glass wall, warm natural daylight, architectural photography, realistic, no cartoon, no illustration",
+        imageUrl: ""
+      },
+      {
+        title: "Pola Tren yang Paling Banyak Direspons",
+        body: "Fokus pada masalah nyata audiens dan solusi ringkas yang mudah dipraktikkan.",
+        prompt: "minimalist modern office conference room with soft gradient light, clean concrete and oak wood, editorial photography, realistic, no cartoon",
+        imageUrl: ""
+      },
+      {
+        title: "Konsistensi Mingguan Tanpa Kehabisan Ide",
+        body: "Jadwalkan materi inti dan evaluasi performa secara rutin setiap pekan.",
+        prompt: "minimalist work desk inside bright office space, notebook and coffee cup, soft morning shadows, clean editorial photography, no cartoon",
+        imageUrl: ""
+      }
+    ];
 
     const viewTitles = {
       overview: 'Ringkasan',
@@ -1378,7 +1539,7 @@
       viral: 'Analisis Viral',
       studio: 'Studio Konten AI',
       calendar: 'Kalender Konten',
-      publishing: 'Manajer Publikasi',
+      publishing: 'Antrean Publikasi',
       analytics: 'Analitik Instagram',
       agents: 'Pusat Agen AI',
       strategy: 'Evolusi Strategi',
@@ -1431,7 +1592,7 @@
       const topBtn = document.getElementById("topbar-profile-btn");
       const menuName = document.getElementById("menu-profile-name");
       const menuUser = document.getElementById("menu-profile-username");
-      if (topBtn) topBtn.textContent = initials;
+      if (topBtn) topBtn.innerHTML = avatarHtml;
       if (menuName) menuName.textContent = displayName;
       if (menuUser) menuUser.textContent = handle;
 
@@ -1448,14 +1609,6 @@
       if (setName) setName.value = displayName;
       if (setUser) setUser.value = handle;
       if (setId) setId.value = profile?.id || "-";
-
-      if (!document.getElementById("studio-topic")?.value) {
-        const topPost = liveMedia[0]?.caption ? liveMedia[0].caption.split("\n")[0].slice(0, 70) : "";
-        if (topPost) {
-          document.getElementById("studio-topic").value = topPost;
-          syncStudioPreview();
-        }
-      }
     }
 
     async function checkBackendHealth() {
@@ -1510,16 +1663,16 @@
 
         const followersVal = typeof liveMetrics?.followers === "number"
           ? liveMetrics.followers.toLocaleString("id-ID")
-          : "Memuat...";
+          : "0";
         const reachVal = typeof liveMetrics?.reach === "number"
           ? liveMetrics.reach.toLocaleString("id-ID")
-          : "Memuat...";
+          : "0";
         const engagementVal = typeof liveMetrics?.engagement === "number"
           ? liveMetrics.engagement.toLocaleString("id-ID")
-          : "Memuat...";
+          : "0";
         const mediaCountVal = typeof liveMetrics?.published_content === "number"
           ? liveMetrics.published_content.toLocaleString("id-ID")
-          : "Memuat...";
+          : "0";
 
         document.getElementById("stat-followers").textContent = followersVal;
         document.getElementById("stat-reach").textContent = reachVal;
@@ -1579,11 +1732,6 @@
           banner.style.cssText = "padding:10px 12px; border-radius:var(--radius-md); white-space:normal;";
           banner.innerHTML = `<span class="dot dot-amber"></span><span>Memuat / menunggu respons Instagram Graph API: ${escapeHtml(err.message)}</span>`;
         }
-        const settingsIg = document.getElementById("settings-ig-status");
-        if (settingsIg) {
-          settingsIg.className = "text-warning";
-          settingsIg.textContent = err.message;
-        }
       }
     }
 
@@ -1615,9 +1763,10 @@
             const title = (m.caption || "Postingan tanpa caption").slice(0, 78);
             const likes = Number(m.like_count || 0).toLocaleString("id-ID");
             const comments = Number(m.comments_count || 0).toLocaleString("id-ID");
-            const thumb = m.media_url
+            const hasPhoto = Boolean(m.media_url) && String(m.media_type || "").toUpperCase() !== "VIDEO";
+            const thumb = hasPhoto
               ? `<img src="${escapeHtml(m.media_url)}" alt="${escapeHtml(title)}" loading="lazy" />`
-              : `<div style="height:160px; display:flex; align-items:center; justify-content:center; background:#0F172A; color:#fff; font-size:12px; font-weight:600;">${escapeHtml(m.media_type || "MEDIA")}</div>`;
+              : `<div style="height:160px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:linear-gradient(135deg,#0F172A,#1E293B); color:#fff; font-size:12px; font-weight:600; padding:12px; text-align:center;"><span>${escapeHtml(m.media_type || "MEDIA")}</span><span style="font-size:11px; opacity:0.75; font-weight:400;">${escapeHtml(title.slice(0, 40))}</span></div>`;
             const link = m.permalink
               ? `<a href="${escapeHtml(m.permalink)}" target="_blank" rel="noopener noreferrer" class="link-btn">Buka di Instagram</a>`
               : "";
@@ -1648,7 +1797,8 @@
             const likes = Number(m.like_count || 0).toLocaleString("id-ID");
             const comments = Number(m.comments_count || 0).toLocaleString("id-ID");
             const label = String(m.media_type || "POST").toUpperCase().slice(0, 4);
-            const thumb = m.media_url
+            const hasPhoto = Boolean(m.media_url) && String(m.media_type || "").toUpperCase() !== "VIDEO";
+            const thumb = hasPhoto
               ? `<div class="content-thumb"><img src="${escapeHtml(m.media_url)}" alt="${escapeHtml(title)}" loading="lazy" /></div>`
               : `<div class="content-thumb blue">${escapeHtml(label)}</div>`;
             return `
@@ -1678,10 +1828,6 @@
       } catch (err) {
         if (statusEl) statusEl.textContent = `Gagal memuat media Instagram: ${err.message}`;
         if (analyticsGrid) analyticsGrid.innerHTML = `<div class="subtle-box text-warning" style="font-size:12.5px;">Menunggu respons /api/instagram/media (${escapeHtml(err.message)})</div>`;
-        if (overviewWrap) overviewWrap.innerHTML = `<div class="subtle-box text-muted" style="font-size:12.5px;">Memuat postingan Instagram...</div>`;
-        document.getElementById("an-total-likes").textContent = "—";
-        document.getElementById("an-total-comments").textContent = "—";
-        document.getElementById("an-avg-likes").textContent = "—";
       }
     }
 
@@ -1698,7 +1844,7 @@
             category: t.category || "Instagram",
             score: Number(t.score || 0),
             growth: t.growth || "Live",
-            format: t.format || "Post"
+            format: t.format || "Carousel"
           }));
           renderTrends();
           renderOverviewTrends();
@@ -1731,7 +1877,7 @@
               category: "Instagram",
               engagement: 0,
               count: 0,
-              format: m.media_type || "POST"
+              format: "Carousel"
             };
             cur.engagement += engagement;
             cur.count += 1;
@@ -1745,7 +1891,7 @@
             category: "Instagram",
             engagement,
             count: 1,
-            format: m.media_type || "POST"
+            format: "Carousel"
           });
         }
       });
@@ -1774,8 +1920,8 @@
       }
       wrap.innerHTML = liveTrends.slice(0, 3).map(t => `
         <div class="subtle-box">
-          <div class="status-row" style="margin-bottom:4px;">
-            <strong style="font-size:13px;">${escapeHtml(t.title)}</strong>
+          <div class="status-row" style="margin-bottom:4px; gap:8px;">
+            <strong style="font-size:13px; overflow-wrap:anywhere;">${escapeHtml(t.title)}</strong>
             <span class="badge badge-accent">Skor ${t.score}/100</span>
           </div>
           <div class="status-row" style="font-size:11.5px; color:var(--text-muted);">
@@ -1804,7 +1950,7 @@
               <span class="badge badge-neutral">${escapeHtml(t.category)}</span>
               <span class="text-success" style="font-size:12px; font-weight:600;">${escapeHtml(t.growth)}</span>
             </div>
-            <h3 class="card-title">${escapeHtml(t.title)}</h3>
+            <h3 class="card-title" style="overflow-wrap:anywhere;">${escapeHtml(t.title)}</h3>
             <div>
               <div class="status-row" style="font-size:11.5px; margin-bottom:5px;">
                 <span class="text-muted">Indeks Interaksi Relatif</span>
@@ -1813,7 +1959,7 @@
               <div class="progress-track"><div class="progress-fill" style="width:${t.score}%;"></div></div>
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm btn-full" onclick="useTrendInStudio('${escapeHtml(t.title)}')">Gunakan di Studio AI</button>
+          <button class="btn btn-secondary btn-sm btn-full" onclick="useTrendInStudio('${escapeHtml(t.title)}')">Buat Carousel dari Tren Ini</button>
         </div>
       `).join("");
     }
@@ -1827,15 +1973,12 @@
 
     function useTrendInStudio(topic) {
       const inp = document.getElementById("studio-topic");
-      if (inp) {
-        inp.value = topic;
-        syncStudioPreview();
-      }
+      if (inp) inp.value = topic;
       navigateTo("studio");
+      autoBuildCarouselFromTrendAI();
     }
 
     function rebuildDerivedInsights() {
-      // Ringkasan AI dari data akun & postingan asli
       const aiBadge = document.getElementById("ai-summary-badge");
       const aiText = document.getElementById("ai-summary-text");
       const aiRec = document.getElementById("ai-summary-rec");
@@ -1864,7 +2007,6 @@
         }
       }
 
-      // Analisis Viral dari postingan Instagram asli
       if (liveMedia.length) {
         const sorted = [...liveMedia].sort(
           (a, b) => (Number(b.like_count || 0) + Number(b.comments_count || 0)) - (Number(a.like_count || 0) + Number(a.comments_count || 0))
@@ -1877,6 +2019,7 @@
           const totalEng = likes + comments;
           const score = Math.min(99, Math.max(20, Math.round((totalEng / maxScore) * 95)));
           const firstLine = (m.caption || `Postingan #${idx + 1}`).split("\n")[0].trim().slice(0, 72);
+          const hasPhoto = Boolean(m.media_url) && String(m.media_type || "").toUpperCase() !== "VIDEO";
           return {
             id: m.id || idx + 1,
             title: firstLine || `Postingan ${m.media_type || "IG"}`,
@@ -1884,7 +2027,7 @@
             score,
             likes,
             comments,
-            mediaUrl: m.media_url || "",
+            mediaUrl: hasPhoto ? m.media_url : "",
             permalink: m.permalink || "",
             caption: m.caption || "Tidak ada caption.",
             timestamp: m.timestamp || ""
@@ -1911,19 +2054,15 @@
 
       if (!liveViralItems.length) {
         grid.innerHTML = `<div class="card card-sm text-muted">Memuat analisis konten dari postingan Instagram...</div>`;
-        document.getElementById("va-title").textContent = "Memuat...";
-        document.getElementById("va-meta").textContent = "Mengambil postingan dari Instagram Graph API";
-        document.getElementById("va-why").textContent = "Memuat...";
-        document.getElementById("va-structure").textContent = "Memuat...";
         return;
       }
 
       grid.innerHTML = liveViralItems.map(v => `
         <div class="card card-sm viral-card ${v.id === selectedViralId ? "selected" : ""}" onclick="selectViral('${escapeHtml(v.id)}')">
-          <div class="viral-thumb">
-            ${v.mediaUrl ? `<img src="${escapeHtml(v.mediaUrl)}" alt="${escapeHtml(v.title)}" loading="lazy" />` : ""}
-            <span style="font-size:10px; font-weight:700; opacity:0.85; text-transform:uppercase;">${escapeHtml(v.format)} • INDEKS ${v.score}/100</span>
-            <strong style="font-size:13px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(v.title)}</strong>
+          <div class="viral-media-banner">
+            ${v.mediaUrl ? `<img class="viral-bg-img" src="${escapeHtml(v.mediaUrl)}" alt="${escapeHtml(v.title)}" loading="lazy" />` : ""}
+            <span style="font-size:10px; font-weight:700; opacity:0.9; text-transform:uppercase;">${escapeHtml(v.format)} • INDEKS ${v.score}/100</span>
+            <strong style="font-size:13px; line-height:1.35; overflow-wrap:anywhere;">${escapeHtml(v.title)}</strong>
           </div>
           <div class="status-row" style="font-size:11.5px; color:var(--text-secondary);">
             <span>${v.likes.toLocaleString("id-ID")} suka</span>
@@ -1949,14 +2088,10 @@
     function adaptSelectedViralInStudio() {
       const active = liveViralItems.find(x => String(x.id) === String(selectedViralId)) || liveViralItems[0];
       if (!active) return;
-      const topicEl = document.getElementById("studio-topic");
-      const capEl = document.getElementById("out-caption");
-      if (topicEl) topicEl.value = active.title;
-      if (capEl && active.caption && active.caption !== "Tidak ada caption.") {
-        capEl.value = active.caption;
-      }
-      syncStudioPreview();
+      document.getElementById("studio-topic").value = active.title;
+      document.getElementById("out-caption").value = active.caption;
       navigateTo("studio");
+      autoBuildCarouselFromTrendAI();
     }
 
     function renderCalendar() {
@@ -1969,7 +2104,7 @@
         .filter(m => m.timestamp)
         .map(m => ({
           dateObj: new Date(m.timestamp),
-          title: (m.caption || "Postingan Instagram").split("\n")[0].trim().slice(0, 42) || (m.media_type || "POST"),
+          title: (m.caption || "Postingan Instagram").split("\n")[0].trim().slice(0, 32) || (m.media_type || "POST"),
           format: m.media_type || "POST",
           likes: Number(m.like_count || 0),
           permalink: m.permalink || ""
@@ -2017,9 +2152,9 @@
       }
 
       list.innerHTML = datedItems.map(ev => `
-        <div class="card card-sm status-row">
-          <div>
-            <div style="font-weight:600; font-size:13.5px;">${escapeHtml(ev.title)}</div>
+        <div class="card card-sm status-row" style="flex-wrap:wrap;">
+          <div style="min-width:0;">
+            <div style="font-weight:600; font-size:13.5px; overflow-wrap:anywhere;">${escapeHtml(ev.title)}</div>
             <div class="text-muted" style="font-size:12px;">${ev.dateObj.toLocaleString("id-ID")} • ${escapeHtml(ev.format)} • ${ev.likes.toLocaleString("id-ID")} suka</div>
           </div>
           ${ev.permalink ? `<a href="${escapeHtml(ev.permalink)}" target="_blank" rel="noopener noreferrer" class="badge badge-accent">Lihat IG</a>` : `<span class="badge badge-neutral">Terbit</span>`}
@@ -2079,7 +2214,7 @@
       const top = [...liveMedia].sort((a, b) => Number(b.like_count || 0) - Number(a.like_count || 0))[0];
 
       card.innerHTML = `
-        <div class="status-row">
+        <div class="status-row" style="flex-wrap:wrap;">
           <strong style="font-size:15px;">Ringkasan Berdasarkan ${liveMedia.length} Postingan Instagram</strong>
           <span class="badge badge-success">Data Nyata</span>
         </div>
@@ -2111,11 +2246,7 @@
         });
       }
       if (!items.length) {
-        items.push({
-          dot: "dot-gray",
-          title: "Memuat status sinkronisasi",
-          sub: "Menunggu respons API..."
-        });
+        items.push({ dot: "dot-gray", title: "Memuat status sinkronisasi", sub: "Menunggu respons API..." });
       }
       feed.innerHTML = items.map(it => `
         <div class="activity-item">
@@ -2132,26 +2263,10 @@
       const grid = document.getElementById("agents-grid");
       if (!grid) return;
       const services = [
-        {
-          name: "Instagram Graph API",
-          active: Boolean(backendHealth?.instagramConfigured),
-          desc: "Mengambil profil, metrik, dan postingan dari akun Instagram."
-        },
-        {
-          name: "Gemini AI",
-          active: Boolean(backendHealth?.geminiConfigured),
-          desc: "Menyusun hook, caption, dan hashtag di Studio Konten AI."
-        },
-        {
-          name: "Cloudflare Workers AI",
-          active: Boolean(backendHealth?.cloudflareImageConfigured),
-          desc: "Menghasilkan ilustrasi gambar bersih menggunakan Flux."
-        },
-        {
-          name: "Layanan api-core",
-          active: Boolean(backendHealth),
-          desc: "Backend utama Sitenexs di server."
-        }
+        { name: "Instagram Graph API", active: Boolean(backendHealth?.instagramConfigured), desc: "Mengambil profil, metrik, dan postingan dari akun Instagram." },
+        { name: "Gemini AI", active: Boolean(backendHealth?.geminiConfigured), desc: "Menyusun hook, caption, dan hashtag di Studio Konten AI." },
+        { name: "Cloudflare Workers AI", active: Boolean(backendHealth?.cloudflareImageConfigured), desc: "Menghasilkan gambar realistis non-kartun menggunakan Flux." },
+        { name: "Layanan api-core", active: Boolean(backendHealth), desc: "Backend utama Sitenexs di server." }
       ];
 
       grid.innerHTML = services.map(s => `
@@ -2212,12 +2327,12 @@
         const cls = p.status === "published" ? "badge-success" : p.status === "failed" ? "badge-danger" : "badge-accent";
         return `
           <div class="card card-sm pub-item">
-            <div>
+            <div style="min-width:0;">
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:2px;">
-                <strong style="font-size:13.5px;">${escapeHtml(p.title)}</strong>
+                <strong style="font-size:13.5px; overflow-wrap:anywhere;">${escapeHtml(p.title)}</strong>
                 <span class="badge ${cls}">${escapeHtml(statusLabelId(p.status))}</span>
               </div>
-              <div class="text-muted" style="font-size:12px;">${escapeHtml(p.format || "POST")} • ${escapeHtml(p.date || "")}</div>
+              <div class="text-muted" style="font-size:12px;">${escapeHtml(p.format || "Carousel")} • ${escapeHtml(p.date || "")}</div>
             </div>
             <div class="pub-actions">
               ${p.status !== "published" ? `<button class="btn btn-primary btn-sm" onclick="simPublish('${escapeHtml(p.id)}')">Terbitkan Sekarang</button>` : ""}
@@ -2260,28 +2375,192 @@
     }
 
     /* ============================================================
-       STUDIO KONTEN AI & PRATINJAU
+       CAROUSEL MULTI-SLIDE & GENERATOR GAMBAR NON-KARTUN
        ============================================================ */
-    function renderStudioVisualState() {
-      const imgEl = document.getElementById("studio-generated-img");
-      const placeholderEl = document.getElementById("studio-visual-placeholder");
-      const dlLink = document.getElementById("studio-download-link");
-      const topic = (document.getElementById("studio-topic")?.value || "").trim();
-      const visualDesc = (document.getElementById("out-visual")?.textContent || "").trim();
+    function getNonCartoonBasePrompt(styleKey) {
+      if (styleKey === "minimal-editorial") {
+        return "minimalist editorial photography, clean architectural room with soft natural light and subtle gradient shadows, photorealistic, 8k, no cartoon, no comic, no anime, no 3d toy";
+      }
+      if (styleKey === "warm-studio") {
+        return "warm modern creative office workspace with natural window light, wooden desk and architectural glass, rich atmospheric gradient, realistic photography, no cartoon, no illustration";
+      }
+      return "modern corporate office interior with glass partition, warm ambient lighting and smooth dark gradient space, realistic architectural photography, no cartoon, no drawing";
+    }
 
-      const phTopic = document.getElementById("preview-placeholder-topic");
-      const phDesc = document.getElementById("preview-placeholder-desc");
-      if (phTopic) phTopic.textContent = topic || "Menunggu topik konten...";
-      if (phDesc && visualDesc) {
-        phDesc.textContent = visualDesc;
+    function buildSlidePrompt(slideTitle, slideBody, styleKey) {
+      const base = getNonCartoonBasePrompt(styleKey);
+      return `${slideTitle}. ${slideBody}. ${base}`;
+    }
+
+    function changeSlideCount(newCount) {
+      const targetCount = Math.max(2, Math.min(5, Number(newCount) || 3));
+      const topic = (document.getElementById("studio-topic")?.value || "Strategi Pertumbuhan Bisnis").trim();
+      const styleKey = document.getElementById("studio-visual-style")?.value || "office-gradient";
+
+      while (carouselSlides.length < targetCount) {
+        const idx = carouselSlides.length;
+        const title = `Poin Utama #${idx + 1}: ${topic}`;
+        const body = `Langkah terukur untuk menerapkan ${topic} secara konsisten.`;
+        carouselSlides.push({
+          title,
+          body,
+          prompt: buildSlidePrompt(title, body, styleKey),
+          imageUrl: ""
+        });
+      }
+      if (carouselSlides.length > targetCount) {
+        carouselSlides = carouselSlides.slice(0, targetCount);
+      }
+      if (activeSlideIndex >= carouselSlides.length) {
+        activeSlideIndex = carouselSlides.length - 1;
+      }
+      syncStudioPreview();
+    }
+
+    function selectSlide(idx) {
+      if (idx < 0 || idx >= carouselSlides.length) return;
+      activeSlideIndex = idx;
+      syncStudioPreview();
+    }
+
+    function prevSlide() {
+      const next = (activeSlideIndex - 1 + carouselSlides.length) % carouselSlides.length;
+      selectSlide(next);
+    }
+
+    function nextSlide() {
+      const next = (activeSlideIndex + 1) % carouselSlides.length;
+      selectSlide(next);
+    }
+
+    function updateActiveSlideFromInputs() {
+      const s = carouselSlides[activeSlideIndex];
+      if (!s) return;
+      const tVal = document.getElementById("slide-headline-input")?.value ?? s.title;
+      const bVal = document.getElementById("slide-body-input")?.value ?? s.body;
+      const pVal = document.getElementById("slide-prompt-input")?.value ?? s.prompt;
+      s.title = tVal;
+      s.body = bVal;
+      s.prompt = pVal;
+      syncStudioPreview(false);
+    }
+
+    function autoBuildCarouselFromTrendAI() {
+      const topTrend = liveTrends[0]?.title || "";
+      const topViral = liveViralItems[0]?.title || "";
+      const inputTopic = document.getElementById("studio-topic")?.value.trim();
+      const baseTopic = inputTopic || topTrend || topViral || "Strategi Pertumbuhan Bisnis di Instagram";
+
+      if (document.getElementById("studio-topic")) {
+        document.getElementById("studio-topic").value = baseTopic;
+      }
+      if (document.getElementById("studio-format")) {
+        document.getElementById("studio-format").value = "Carousel";
       }
 
-      if (generatedImageUrl && imgEl) {
-        imgEl.src = generatedImageUrl;
+      const count = Math.max(2, Math.min(5, Number(document.getElementById("studio-slide-count")?.value || 3)));
+      const styleKey = document.getElementById("studio-visual-style")?.value || "office-gradient";
+
+      const templates = [
+        {
+          title: baseTopic,
+          body: `Ringkasan insight tren terbaru untuk ${liveProfile?.username ? "@" + liveProfile.username : "akun kamu"}.`
+        },
+        {
+          title: "Mengapa Topik Ini Menarik Perhatian",
+          body: "Fokus pada masalah nyata audiens dan hasil yang dapat langsung diterapkan."
+        },
+        {
+          title: "Langkah Eksekusi yang Terukur",
+          body: "Gunakan struktur pembuka yang jelas, poin ringkas, dan ajakan diskusi relevan."
+        },
+        {
+          title: "Evaluasi & Perbaikan Mingguan",
+          body: "Pantau interaksi tiap unggahan untuk mempertajam topik berikutnya."
+        },
+        {
+          title: "Mulai Terapkan Hari Ini",
+          body: "Simpan dan bagikan rangkaian slide ini agar mudah dijadikan panduan tim."
+        }
+      ];
+
+      carouselSlides = templates.slice(0, count).map(tpl => ({
+        title: tpl.title,
+        body: tpl.body,
+        prompt: buildSlidePrompt(tpl.title, tpl.body, styleKey),
+        imageUrl: ""
+      }));
+
+      activeSlideIndex = 0;
+
+      const capEl = document.getElementById("out-caption");
+      if (capEl && !capEl.value.trim()) {
+        capEl.value = `${baseTopic}\n\nGeser slide untuk melihat poin utama dari analisis tren hari ini. Bagaimana pendapatmu tentang topik ini?`;
+      }
+      generateHashtags();
+      syncStudioPreview();
+      showToast(`Carousel ${count} slide disusun otomatis dari tren AI`);
+    }
+
+    function syncStudioPreview(refreshInputs = true) {
+      const s = carouselSlides[activeSlideIndex] || carouselSlides[0];
+      if (!s) return;
+
+      const total = carouselSlides.length;
+      const styleKey = document.getElementById("studio-visual-style")?.value || "office-gradient";
+      const format = document.getElementById("studio-format")?.value || "Carousel";
+      const caption = document.getElementById("out-caption")?.value || "Belum ada caption.";
+      const hashtags = document.getElementById("out-hashtags")?.textContent || "";
+
+      if (refreshInputs) {
+        const hInp = document.getElementById("slide-headline-input");
+        const bInp = document.getElementById("slide-body-input");
+        const pInp = document.getElementById("slide-prompt-input");
+        if (hInp) hInp.value = s.title;
+        if (bInp) bInp.value = s.body;
+        if (pInp) pInp.value = s.prompt;
+      }
+
+      document.getElementById("editor-slide-num").textContent = String(activeSlideIndex + 1);
+      document.getElementById("preview-format-sub").textContent = `${format} • Slide ${activeSlideIndex + 1} dari ${total}`;
+      document.getElementById("slide-badge-label").textContent = `SLIDE ${activeSlideIndex + 1} / ${total}`;
+      document.getElementById("preview-slide-title").textContent = s.title || "Judul slide...";
+      document.getElementById("preview-slide-body").textContent = s.body || "Teks gradasi slide...";
+      document.getElementById("preview-caption").textContent = caption;
+      document.getElementById("preview-hashtags").textContent = hashtags;
+
+      const styleBadge = document.getElementById("preview-style-badge");
+      if (styleBadge) {
+        styleBadge.textContent =
+          styleKey === "minimal-editorial"
+            ? "Minimalis Editorial"
+            : styleKey === "warm-studio"
+              ? "Ruang Kerja Hangat"
+              : "Kantor + Gradasi";
+      }
+
+      const stage = document.getElementById("studio-visual-stage");
+      const overlay = document.getElementById("studio-visual-overlay");
+      const imgEl = document.getElementById("studio-generated-img");
+      const dlLink = document.getElementById("studio-download-link");
+
+      if (stage) {
+        stage.className = "ig-visual " + (
+          styleKey === "minimal-editorial"
+            ? "style-minimal-editorial"
+            : styleKey === "warm-studio"
+              ? "style-warm-studio"
+              : "style-office-gradient"
+        );
+      }
+
+      if (s.imageUrl && imgEl) {
+        imgEl.src = s.imageUrl;
         imgEl.style.display = "block";
-        if (placeholderEl) placeholderEl.style.display = "none";
+        if (overlay) overlay.classList.add("has-photo");
         if (dlLink) {
-          dlLink.href = generatedImageUrl;
+          dlLink.href = s.imageUrl;
+          dlLink.setAttribute("download", `sitenexs-slide-${activeSlideIndex + 1}.png`);
           dlLink.style.display = "inline-flex";
         }
       } else {
@@ -2289,109 +2568,124 @@
           imgEl.removeAttribute("src");
           imgEl.style.display = "none";
         }
-        if (placeholderEl) placeholderEl.style.display = "flex";
+        if (overlay) overlay.classList.remove("has-photo");
         if (dlLink) {
           dlLink.removeAttribute("href");
           dlLink.style.display = "none";
         }
       }
+
+      const tabsHtml = carouselSlides.map((_, idx) =>
+        `<button type="button" class="carousel-pill ${idx === activeSlideIndex ? "active" : ""}" onclick="selectSlide(${idx})">S${idx + 1}</button>`
+      ).join("");
+
+      const editorTabs = document.getElementById("editor-slide-tabs");
+      const dotsBar = document.getElementById("carousel-dots-bar");
+      if (editorTabs) editorTabs.innerHTML = tabsHtml;
+      if (dotsBar) dotsBar.innerHTML = tabsHtml;
     }
 
-    async function generateCloudflareImage() {
-      const topic = document.getElementById("studio-topic")?.value.trim() || "Konten Instagram";
+    async function generateCloudflareImage(slideIdx = activeSlideIndex, silentToast = false) {
+      const idx = Math.max(0, Math.min(carouselSlides.length - 1, Number(slideIdx) || 0));
+      const slide = carouselSlides[idx];
+      if (!slide) return false;
+
+      const styleKey = document.getElementById("studio-visual-style")?.value || "office-gradient";
+      const topic = document.getElementById("studio-topic")?.value.trim() || slide.title || "Konten Instagram";
       const format = document.getElementById("studio-format")?.value || "Carousel";
       const audience = document.getElementById("studio-audience")?.value.trim() || "Audiens Instagram";
-      const visualConcept = document.getElementById("out-visual")?.textContent.trim() || "";
+      const visualConcept = slide.prompt || buildSlidePrompt(slide.title, slide.body, styleKey);
       const statusEl = document.getElementById("studio-image-status");
-      const dlLink = document.getElementById("studio-download-link");
 
       if (statusEl) {
         statusEl.className = "text-accent";
-        statusEl.textContent = "Membuat ilustrasi bersih melalui Cloudflare Workers AI...";
+        statusEl.textContent = `Membuat gambar Slide ${idx + 1}/${carouselSlides.length} (gaya non-kartun) melalui Cloudflare Workers AI...`;
       }
 
       try {
         const res = await fetch(`${API_BASE}/api/studio/image`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic, format, audience, visualConcept })
+          body: JSON.stringify({
+            topic,
+            format,
+            audience,
+            visualConcept,
+            slideNumber: idx + 1,
+            styleMode: styleKey,
+            noCartoon: true
+          })
         });
         const data = await res.json();
         if (!res.ok || !data.imageUrl) {
           throw new Error(data.error || ("HTTP " + res.status));
         }
-        generatedImageUrl = data.imageUrl;
-        if (dlLink) dlLink.setAttribute("download", data.filename || "sitenexs-flux.png");
-        renderStudioVisualState();
+
+        slide.imageUrl = data.imageUrl;
+        if (idx === activeSlideIndex) syncStudioPreview();
+
         if (statusEl) {
           statusEl.className = "text-success";
-          statusEl.textContent = `Gambar siap: ${data.filename || data.imageUrl}`;
+          statusEl.textContent = `Slide ${idx + 1} siap: ${data.filename || data.imageUrl}`;
         }
-        showToast("Gambar berhasil dibuat!");
+        if (!silentToast) showToast(`Gambar Slide ${idx + 1} berhasil dibuat!`);
+        return true;
       } catch (err) {
         if (statusEl) {
           statusEl.className = "text-warning";
-          statusEl.textContent = `Gagal membuat gambar: ${err.message}`;
+          statusEl.textContent = `Gagal membuat gambar Slide ${idx + 1}: ${err.message}`;
         }
-        showToast("Gagal membuat gambar: " + err.message);
+        if (!silentToast) showToast("Gagal membuat gambar: " + err.message);
+        return false;
       }
     }
 
+    async function generateAllCarouselImages() {
+      const statusEl = document.getElementById("studio-image-status");
+      let successCount = 0;
+
+      for (let i = 0; i < carouselSlides.length; i++) {
+        activeSlideIndex = i;
+        syncStudioPreview();
+        const ok = await generateCloudflareImage(i, true);
+        if (ok) successCount += 1;
+      }
+
+      activeSlideIndex = 0;
+      syncStudioPreview();
+
+      if (statusEl) {
+        statusEl.className = successCount === carouselSlides.length ? "text-success" : "text-warning";
+        statusEl.textContent = `Selesai memproses ${successCount} dari ${carouselSlides.length} gambar slide Carousel.`;
+      }
+      showToast(`${successCount}/${carouselSlides.length} gambar slide berhasil dibuat`);
+    }
+
     function sendGeneratedImageToModal() {
+      const activeSlide = carouselSlides[activeSlideIndex] || carouselSlides[0];
       const inputEl = document.getElementById("modal-media-url");
       const titleEl = document.getElementById("modal-title");
       const formatEl = document.getElementById("modal-format");
-      const studioTopic = document.getElementById("studio-topic")?.value.trim() || "";
+      const studioTopic = document.getElementById("studio-topic")?.value.trim() || activeSlide?.title || "";
       const studioFormat = document.getElementById("studio-format")?.value || "Carousel";
 
       if (titleEl && studioTopic) titleEl.value = studioTopic;
       if (formatEl) formatEl.value = studioFormat;
-      if (inputEl) inputEl.value = generatedImageUrl || "";
+      if (inputEl) inputEl.value = activeSlide?.imageUrl || "";
       openCreateModal();
     }
 
-    function syncStudioPreview() {
-      const format = document.getElementById("studio-format")?.value || "Carousel";
-      const caption = document.getElementById("out-caption")?.value || "Belum ada caption.";
-      const hashtags = document.getElementById("out-hashtags")?.textContent || "";
-
-      const subEl = document.getElementById("preview-format-sub");
-      const capEl = document.getElementById("preview-caption");
-      const hashEl = document.getElementById("preview-hashtags");
-
-      if (subEl) subEl.textContent = `${format} • Pratinjau Langsung`;
-      if (capEl) capEl.textContent = caption;
-      if (hashEl) hashEl.textContent = hashtags;
-      renderStudioVisualState();
-    }
-
-    function generateHook() {
-      const topic = document.getElementById("studio-topic").value.trim();
-      if (!topic) { showToast("Isi topik terlebih dahulu"); return; }
-      document.getElementById("out-hook").textContent = `"${topic} — simak ringkasannya di bawah ini."`;
-      showToast("Hook dibuat");
-    }
-
-    function generateCaption() {
-      const topic = document.getElementById("studio-topic").value.trim();
-      if (!topic) { showToast("Isi topik terlebih dahulu"); return; }
-      document.getElementById("out-caption").value = `${topic}. Simpan postingan ini untuk dibaca kembali.`;
-      syncStudioPreview();
-      showToast("Caption dibuat");
-    }
-
     function generateHashtags() {
-      const topic = document.getElementById("studio-topic").value.trim().replace(/[^a-zA-Z0-9\s]/g, "").split(/\s+/).filter(Boolean).slice(0, 3);
-      const tags = topic.length ? topic.map(w => `#${w}`).join(" ") : "#Instagram #KontenKreator";
+      const topic = (document.getElementById("studio-topic")?.value || "")
+        .replace(/[^a-zA-Z0-9\s]/g, "")
+        .split(/\s+/)
+        .filter(w => w.length > 2)
+        .slice(0, 3);
+      const tags = topic.length
+        ? topic.map(w => `#${w.charAt(0).toUpperCase() + w.slice(1)}`).join(" ") + " #Instagram #StrategiKonten"
+        : "#Instagram #StrategiKonten #BisnisDigital";
       document.getElementById("out-hashtags").textContent = tags;
-      syncStudioPreview();
-      showToast("Hashtag diperbarui");
-    }
-
-    function generateVisual() {
-      document.getElementById("out-visual").textContent = "Ilustrasi bersih, pencahayaan jelas, tanpa teks kecil bertumpuk di dalam gambar.";
-      syncStudioPreview();
-      showToast("Konsep visual diperbarui");
+      syncStudioPreview(false);
     }
 
     async function generateStudioAll() {
@@ -2401,24 +2695,31 @@
       const audience = document.getElementById("studio-audience").value.trim() || "Audiens Instagram";
       const style = document.getElementById("studio-style").value;
 
-      showToast("Menyusun konten dengan Gemini AI...");
+      showToast("Menyusun caption & poin slide dengan Gemini AI...");
       try {
         const res = await fetch(`${API_BASE}/api/studio/generate`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic, format, audience, tone: style })
+          body: JSON.stringify({ topic, format, audience, tone: style, slides: carouselSlides.length })
         });
         const data = await res.json();
         if (!res.ok || data.error) throw new Error(data.error || ("HTTP " + res.status));
 
-        if (Array.isArray(data.hooks) && data.hooks[0]) {
-          document.getElementById("out-hook").textContent = `"${data.hooks[0]}"`;
-        }
         if (data.caption) document.getElementById("out-caption").value = data.caption;
         if (data.hashtags) document.getElementById("out-hashtags").textContent = data.hashtags;
-        if (data.visualConcept) document.getElementById("out-visual").textContent = data.visualConcept;
+        if (Array.isArray(data.hooks) && data.hooks.length) {
+          const styleKey = document.getElementById("studio-visual-style")?.value || "office-gradient";
+          carouselSlides = carouselSlides.map((s, idx) => {
+            const nextTitle = data.hooks[idx] || s.title;
+            return {
+              ...s,
+              title: nextTitle,
+              prompt: buildSlidePrompt(nextTitle, s.body, styleKey)
+            };
+          });
+        }
         syncStudioPreview();
-        showToast("Paket konten berhasil dibuat!");
+        showToast("Teks konten berhasil diperbarui!");
       } catch (err) {
         showToast("Gagal membuat konten AI: " + err.message);
       }
@@ -2505,7 +2806,8 @@
       const title = document.getElementById("modal-title").value.trim();
       const format = document.getElementById("modal-format").value;
       const date = document.getElementById("modal-date").value;
-      const mediaUrl = document.getElementById("modal-media-url").value.trim() || generatedImageUrl || "";
+      const activeSlide = carouselSlides[activeSlideIndex] || carouselSlides[0];
+      const mediaUrl = document.getElementById("modal-media-url").value.trim() || activeSlide?.imageUrl || "";
       if (!title) { showToast("Masukkan judul konten terlebih dahulu"); return; }
 
       try {
@@ -2525,10 +2827,6 @@
       } catch (err) {
         showToast("Gagal menjadwalkan: " + err.message);
       }
-    }
-
-    function closeInfoModal() {
-      document.getElementById("info-modal").classList.remove("open");
     }
 
     const charts = {};
@@ -2554,19 +2852,7 @@
 
       charts.followers = new Chart(document.getElementById("chart-followers"), {
         type: "line",
-        data: {
-          labels: [],
-          datasets: [{
-            label: "Pengikut",
-            data: [],
-            borderColor: "#2563EB",
-            backgroundColor: "rgba(37, 99, 235, 0.08)",
-            borderWidth: 2,
-            fill: true,
-            tension: 0.35,
-            pointRadius: 3
-          }]
-        },
+        data: { labels: [], datasets: [{ label: "Pengikut", data: [], borderColor: "#2563EB", backgroundColor: "rgba(37, 99, 235, 0.08)", borderWidth: 2, fill: true, tension: 0.35, pointRadius: 3 }] },
         options: baseOpts
       });
 
@@ -2596,19 +2882,13 @@
 
       charts.format = new Chart(document.getElementById("chart-format"), {
         type: "bar",
-        data: {
-          labels: [],
-          datasets: [{ label: "Rata-Rata Suka", data: [], backgroundColor: "#2563EB", borderRadius: 5 }]
-        },
+        data: { labels: [], datasets: [{ label: "Rata-Rata Suka", data: [], backgroundColor: "#2563EB", borderRadius: 5 }] },
         options: baseOpts
       });
 
       charts.times = new Chart(document.getElementById("chart-times"), {
         type: "line",
-        data: {
-          labels: [],
-          datasets: [{ label: "Suka", data: [], borderColor: "#2563EB", borderWidth: 2, tension: 0.35, fill: false }]
-        },
+        data: { labels: [], datasets: [{ label: "Suka", data: [], borderColor: "#2563EB", borderWidth: 2, tension: 0.35, fill: false }] },
         options: baseOpts
       });
     }
@@ -2693,7 +2973,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
       initCharts();
-      renderStudioVisualState();
+      syncStudioPreview();
       refreshAllInstagramData();
     });
   </script>
