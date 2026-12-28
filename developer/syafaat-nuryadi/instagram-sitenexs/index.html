@@ -1805,34 +1805,35 @@
         : 'Minimal white slide layout, bold black typography, subtle borders, and numbered step indicators.';
       showToast('Visual concept updated (simulated)');
     }
-    async function generateStudioAll() {
-      const topic = document.getElementById('studio-topic').value.trim() || 'AI Productivity';
-      const style = document.getElementById('studio-style').value;
+   async function generateStudioAll() {
+  const topic = document.getElementById('studio-topic').value.trim() || 'AI Productivity';
+  const format = document.getElementById('studio-format').value;
+  const audience = document.getElementById('studio-audience').value.trim() || 'Founders & UMKM';
+  const style = document.getElementById('studio-style').value;
 
-      showToast('Menghubungi Sitenexs API Core...');
-      try {
-        const res = await fetch(`${API_BASE}/api/studio/generate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic, tone: style })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-
-        document.getElementById('out-hook').textContent = `"${data.hooks[0]}"`;
-        document.getElementById('out-caption').value = data.caption;
-        generateHashtags();
-        generateVisual();
-        syncStudioPreview();
-        showToast('Draft berhasil dibuat dari VPS api-core!');
-      } catch (err) {
-        generateHook();
-        generateCaption();
-        generateHashtags();
-        generateVisual();
-        showToast('Menggunakan simulasi lokal (VPS API offline)');
-      }
+  showToast('Menghasilkan konten dengan Gemini AI...');
+  try {
+    const res = await fetch(`${API_BASE}/api/studio/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, format, audience, tone: style })
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      throw new Error(data.error || ('HTTP ' + res.status));
     }
+
+    document.getElementById('out-hook').textContent = `"${data.hooks[0]}"`;
+    document.getElementById('out-caption').value = data.caption;
+    if (data.hashtags) document.getElementById('out-hashtags').textContent = data.hashtags;
+    if (data.visualConcept) document.getElementById('out-visual').textContent = data.visualConcept;
+    syncStudioPreview();
+    showToast('Konten berhasil dibuat oleh Gemini AI!');
+  } catch (err) {
+    showToast('Gagal generate AI: ' + err.message);
+  }
+}
+
 
     /* ============================================================
        CONTENT CALENDAR
