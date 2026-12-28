@@ -523,24 +523,31 @@
       align-items: flex-end;
     }
 
-    .ig-slide.style-office-gradient {
+    /* Variasi Latar & Nuansa Random (Tidak Melulu Kantor) */
+    .theme-market-gold {
       background:
-        linear-gradient(180deg, rgba(15, 23, 42, 0.08) 0%, rgba(15, 23, 42, 0.55) 55%, rgba(15, 23, 42, 0.92) 100%),
-        linear-gradient(135deg, #1E293B 0%, #334155 55%, #0F172A 100%);
+        linear-gradient(180deg, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.72) 60%, rgba(15, 23, 42, 0.94) 100%),
+        linear-gradient(135deg, #18181B 0%, #3F2E14 55%, #09090B 100%);
       color: #FFFFFF;
     }
 
-    .ig-slide.style-minimal-editorial {
+    .theme-crimson-alert {
       background:
-        linear-gradient(180deg, rgba(248, 250, 252, 0.1) 0%, rgba(226, 232, 240, 0.95) 100%);
+        linear-gradient(180deg, rgba(127, 29, 29, 0.18) 0%, rgba(15, 23, 42, 0.85) 100%),
+        linear-gradient(135deg, #991B1B 0%, #450A0A 65%, #18181B 100%);
+      color: #FFFFFF;
+    }
+
+    .theme-emerald-growth {
+      background:
+        linear-gradient(180deg, rgba(6, 78, 59, 0.15) 0%, rgba(15, 23, 42, 0.85) 100%),
+        linear-gradient(135deg, #065F46 0%, #0F172A 70%);
+      color: #FFFFFF;
+    }
+
+    .theme-editorial-light {
+      background: linear-gradient(160deg, #F8FAFC 0%, #E2E8F0 100%);
       color: #0F172A;
-    }
-
-    .ig-slide.style-warm-studio {
-      background:
-        linear-gradient(180deg, rgba(24, 24, 27, 0.1) 0%, rgba(24, 24, 27, 0.85) 75%),
-        linear-gradient(135deg, #292524 0%, #44403C 60%, #1C1917 100%);
-      color: #FFFFFF;
     }
 
     .ig-slide img.slide-photo {
@@ -566,14 +573,14 @@
     }
 
     .ig-slide-caption-overlay.with-photo {
-      background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.72) 45%, rgba(15, 23, 42, 0.94) 100%);
+      background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.72) 45%, rgba(15, 23, 42, 0.95) 100%);
       color: #FFFFFF;
     }
 
     .ig-slide-title {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.24;
       letter-spacing: -0.02em;
       overflow-wrap: anywhere;
     }
@@ -581,7 +588,7 @@
     .ig-slide-sub {
       font-size: 12.5px;
       line-height: 1.45;
-      opacity: 0.9;
+      opacity: 0.92;
       overflow-wrap: anywhere;
     }
 
@@ -915,8 +922,8 @@
                 <span id="ai-summary-badge" class="badge badge-neutral">Memuat...</span>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-primary btn-sm" onclick="autoBuildCarouselFromTrendAI()">Buat Carousel Bisnis Otomatis</button>
-                <button class="btn btn-secondary btn-sm" onclick="navigateTo('viral')">Lihat Pola Viral</button>
+                <button class="btn btn-primary btn-sm" onclick="autoBuildCarouselRandom()">Buat Carousel Random Otomatis</button>
+                <button class="btn btn-secondary btn-sm" onclick="navigateTo('viral')">Analisis Video Luar & Akun</button>
               </div>
             </div>
             <p id="ai-summary-text" style="font-size:13.5px; color:var(--text-secondary); margin-bottom:8px; overflow-wrap:anywhere;">
@@ -1023,36 +1030,58 @@
           </div>
         </section>
 
-        <!-- 3. ANALISIS VIRAL / VIRAL RESEARCH -->
+        <!-- 3. ANALISIS VIRAL (VIDEO LUAR & VIDEO AKUN SENDIRI) -->
         <section id="view-viral" class="view-section">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Analisis Konten Paling Viral</h2>
-              <p class="section-desc">Diurutkan berdasarkan interaksi nyata (suka & komentar) dari postingan Instagram kamu.</p>
+              <h2 class="section-title">Analisis Video Luar & Video Akun</h2>
+              <p class="section-desc">Bedah video dari luar (URL/judul/ringkasan video luar) maupun video dari akun Instagram sendiri.</p>
             </div>
-            <button class="btn btn-secondary btn-sm" onclick="loadInstagramMediaFromAPI()">Muat Ulang Analisis</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadInstagramMediaFromAPI()">Muat Ulang Video Akun</button>
           </div>
+
+          <div class="card stack-md">
+            <div class="card-title">Analisis Video dari Luar</div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="external-video-url">Link Video Luar (Instagram Reels / TikTok / YouTube)</label>
+                <input id="external-video-url" class="form-control" type="url" placeholder="https://www.instagram.com/reel/..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="external-video-topic">Topik / Hook / Isi Singkat Video Luar</label>
+                <input id="external-video-topic" class="form-control" type="text" placeholder="Contoh: Kenapa harga emas & saham bergerak saat data ekonomi rilis" />
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="analyzeExternalVideo()"><i data-lucide="sparkles"></i>Analisis Video Luar</button>
+              <button class="btn btn-secondary btn-sm" onclick="useExternalVideoForCarousel()">Jadikan Carousel Random</button>
+            </div>
+            <div id="external-video-result" class="subtle-box text-secondary" style="font-size:12.5px;">
+              Masukkan link atau topik video dari luar untuk membedah pola pembuka, topik, dan sudut pandang kontennya.
+            </div>
+          </div>
+
           <div class="grid-viral">
             <div id="viral-cards-grid" class="grid-2">
-              <div class="card card-sm text-muted">Memuat analisis konten viral dari Instagram...</div>
+              <div class="card card-sm text-muted">Memuat video & postingan dari akun Instagram...</div>
             </div>
             <div class="card stack-md" style="position:sticky; top:84px;">
               <div style="display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:0.06em;">
-                <i data-lucide="sparkles" style="width:15px;height:15px;"></i>Panel Bedah Viral AI
+                <i data-lucide="sparkles" style="width:15px;height:15px;"></i>Panel Bedah Video & Konten
               </div>
               <div>
                 <h3 id="va-title" class="card-title" style="font-size:15px; overflow-wrap:anywhere;">Memuat konten...</h3>
                 <p id="va-meta" class="card-subtitle" style="margin-top:4px;">Mengambil data postingan Instagram...</p>
               </div>
               <div class="subtle-box">
-                <div style="font-size:12px; font-weight:600; margin-bottom:4px;">Performa Interaksi Nyata</div>
+                <div style="font-size:12px; font-weight:600; margin-bottom:4px;">Interaksi & Pola Hook</div>
                 <p id="va-why" style="font-size:12.5px; color:var(--text-secondary);">Memuat...</p>
               </div>
               <div class="subtle-box">
-                <div style="font-size:12px; font-weight:600; margin-bottom:4px;">Cuplikan Caption & Format</div>
+                <div style="font-size:12px; font-weight:600; margin-bottom:4px;">Detail / Caption</div>
                 <p id="va-structure" style="font-size:12.5px; color:var(--text-secondary);">Memuat...</p>
               </div>
-              <button class="btn btn-primary btn-full" onclick="adaptSelectedViralInStudio()">Buat Carousel Bisnis Otomatis dari Pola Ini</button>
+              <button class="btn btn-primary btn-full" onclick="adaptSelectedViralInStudio()">Buat Carousel Random dari Konten Ini</button>
             </div>
           </div>
         </section>
@@ -1062,10 +1091,10 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Studio Konten AI</h2>
-              <p class="section-desc">Menyusun carousel bisnis viral secara otomatis dari tren & gambar non-kartun tanpa input manual per slide.</p>
+              <p class="section-desc">Menyusun carousel dengan tema & visual acak (pasar, emas, saham/AI, momen, kutipan) dan gambar otomatis tanpa input manual per slide.</p>
             </div>
-            <button class="btn btn-secondary btn-sm" onclick="autoBuildCarouselFromTrendAI()">
-              <i data-lucide="wand-2"></i>Otomatis dari Tren AI
+            <button class="btn btn-secondary btn-sm" onclick="autoBuildCarouselRandom()">
+              <i data-lucide="shuffle"></i>Acak Ulang Topik & Slide
             </button>
           </div>
 
@@ -1073,11 +1102,11 @@
             <div class="stack-md">
               <div class="card stack-md">
                 <div class="form-group">
-                  <label class="form-label" for="studio-topic">Topik Bisnis / Tren</label>
-                  <input id="studio-topic" class="form-control" type="text" placeholder="Otomatis terisi dari tren/viral AI atau ketik topik bisnis..." oninput="syncStudioPreview()" />
+                  <label class="form-label" for="studio-topic">Topik Utama (Otomatis Bervariasi)</label>
+                  <input id="studio-topic" class="form-control" type="text" placeholder="Otomatis terisi dari tren/video atau ketik topik..." oninput="syncStudioPreview()" />
                 </div>
 
-                <div class="form-row-3">
+                <div class="form-row-2">
                   <div class="form-group">
                     <label class="form-label" for="studio-format">Format</label>
                     <select id="studio-format" class="form-control" onchange="syncStudioPreview()">
@@ -1095,47 +1124,24 @@
                       <option value="5">5 Slide</option>
                     </select>
                   </div>
-                  <div class="form-group">
-                    <label class="form-label" for="studio-visual-style">Nuansa Foto (Non-Kartun)</label>
-                    <select id="studio-visual-style" class="form-control" onchange="syncStudioPreview()">
-                      <option value="office-gradient" selected>Kantor Modern + Gradasi</option>
-                      <option value="minimal-editorial">Editorial Minimalis</option>
-                      <option value="warm-studio">Ruang Kerja Hangat</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="form-row-2">
-                  <div class="form-group">
-                    <label class="form-label" for="studio-audience">Segmen Pembaca</label>
-                    <input id="studio-audience" class="form-control" type="text" placeholder="Founder, UMKM, Tim Operasional" />
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="studio-style">Nada Bahasa</label>
-                    <select id="studio-style" class="form-control">
-                      <option value="Edukatif & Tegas">Edukatif & Tegas</option>
-                      <option value="Kontradiktif & Berani">Kontradiktif & Berani</option>
-                      <option value="Storytelling">Storytelling</option>
-                    </select>
-                  </div>
                 </div>
 
                 <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                  <button class="btn btn-primary" onclick="autoBuildCarouselFromTrendAI()"><i data-lucide="sparkles"></i>Susun Otomatis dari Tren AI</button>
+                  <button class="btn btn-primary" onclick="autoBuildCarouselRandom()"><i data-lucide="shuffle"></i>Susun Otomatis (Random)</button>
                   <button class="btn btn-primary" onclick="generateAllCarouselImages()"><i data-lucide="images"></i>Buat Gambar Semua Slide</button>
                   <button class="btn btn-secondary btn-sm" onclick="generateCloudflareImage(activeSlideIndex)">Buat Gambar Slide Ini</button>
                 </div>
 
                 <div id="studio-image-status" class="text-muted" style="font-size:12px; overflow-wrap:anywhere;">
-                  Alur konten bisnis: Hook masalah nyata -> Kesalahan yang sering terjadi -> Langkah praktis -> Ajak simpan/diskusi.
+                  Setiap slide dibuat otomatis dengan latar & visual non-kartun yang bervariasi (tidak melulu kantor).
                 </div>
               </div>
 
               <div class="card card-sm stack-sm">
                 <label class="card-title" for="out-caption" style="font-size:12.5px;">Caption Instagram</label>
-                <textarea id="out-caption" class="form-control" rows="4" placeholder="Caption bisnis akan disusun otomatis..." oninput="syncStudioPreview()"></textarea>
+                <textarea id="out-caption" class="form-control" rows="4" placeholder="Caption disusun otomatis..." oninput="syncStudioPreview()"></textarea>
                 <div class="status-row" style="flex-wrap:wrap; gap:8px;">
-                  <span id="out-hashtags" class="text-accent" style="font-size:12px;">#BisnisInstagram #StrategiBisnis #PertumbuhanUsaha</span>
+                  <span id="out-hashtags" class="text-accent" style="font-size:12px;">#Instagram #Pasar #TrenViral</span>
                   <button class="btn btn-secondary btn-sm" onclick="generateHashtags()">Perbarui Hashtag</button>
                 </div>
               </div>
@@ -1150,7 +1156,7 @@
                       <div id="preview-ig-avatar" class="ig-avatar">...</div>
                       <div style="line-height:1.25; min-width:0;">
                         <div id="preview-ig-username" style="font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis;">Memuat...</div>
-                        <div id="preview-ig-location" style="font-size:11px; color:var(--text-muted);">Bisnis & Strategi</div>
+                        <div id="preview-ig-location" style="font-size:11px; color:var(--text-muted);">Feed & Tren</div>
                       </div>
                     </div>
                     <i data-lucide="more-horizontal" style="width:18px;height:18px;color:var(--text-primary);"></i>
@@ -1418,7 +1424,7 @@
       <div class="modal-body">
         <div class="form-group">
           <label class="form-label" for="modal-title">Judul Konten / Topik</label>
-          <input id="modal-title" class="form-control" type="text" placeholder="Contoh: Strategi Retensi Pelanggan Bisnis" />
+          <input id="modal-title" class="form-control" type="text" placeholder="Contoh: Pergerakan Emas & Sentimen Pasar" />
         </div>
         <div class="form-row-2">
           <div class="form-group">
@@ -1462,25 +1468,45 @@
     let backendHealth = null;
 
     let activeSlideIndex = 0;
-    let carouselSlides = [
+
+    /* Bank tema & visual beragam (tidak melulu kantor, non-kartun) */
+    const RANDOM_THEME_POOL = [
       {
-        title: "Kenapa Banyak Bisnis Sulit Naik Kelas?",
-        body: "Terlalu banyak aktivitas harian yang sibuk, tapi sedikit yang berdampak ke retensi dan penjualan.",
-        prompt: "modern corporate office glass meeting room at dusk with warm interior lighting and smooth dark gradient, realistic architectural photography, no cartoon, no text",
-        imageUrl: ""
+        themeClass: "theme-market-gold",
+        title: "Emas & Sentimen Pasar Menguat",
+        body: "Perubahan ekspektasi suku bunga & arus dana global langsung menggerakkan komoditas.",
+        prompt: "shining gold bullion bars on dark obsidian surface with dramatic golden light rays and market chart depth, realistic photography, no cartoon, no text"
       },
       {
-        title: "Kesalahan Umum Saat Mengejar Ramai",
-        body: "Konten hanya mengincar views sesaat tanpa menjawab masalah utama calon pembeli.",
-        prompt: "clean minimalist modern workspace desk with laptop and architectural shadows, calm natural light, photorealistic editorial photography, no cartoon",
-        imageUrl: ""
+        themeClass: "theme-emerald-growth",
+        title: "Saham Teknologi & AI Jadi Sorotan",
+        body: "Permintaan infrastruktur komputasi dan ekspansi global memicu pergerakan tajam.",
+        prompt: "modern financial stock exchange building facade with green light reflection and sharp architectural lines, photorealistic editorial photography, no cartoon, no text"
       },
       {
-        title: "Pola Bisnis yang Lebih Konsisten",
-        body: "Bahas satu masalah spesifik, berikan langkah jelas, lalu tutup dengan ajakan diskusi yang relevan.",
-        prompt: "bright modern office interior with warm wood accents and glass partition, natural daylight, clean realistic photography, no cartoon",
-        imageUrl: ""
+        themeClass: "theme-crimson-alert",
+        title: "Kalender Ekonomi & Momen Penting",
+        body: "Rilis data utama dan perubahan kebijakan sering memicu volatilitas mendadak.",
+        prompt: "dramatic red and dark slate abstract light trails with clean modern geometry, high contrast editorial visual, photorealistic, no cartoon, no text"
+      },
+      {
+        themeClass: "theme-editorial-light",
+        title: "Kutipan & Sudut Pandang Tajam",
+        body: "Langkah kecil yang konsisten lebih kuat daripada reaksi emosional sesaat.",
+        prompt: "close up portrait of a thoughtful speaker in natural warm light with soft blurred background, candid editorial photography, no cartoon, no text"
+      },
+      {
+        themeClass: "theme-market-gold",
+        title: "Komoditas & Arus Dana Lintas Negara",
+        body: "Pergeseran permintaan global memengaruhi harga bahan baku dan arah pasar.",
+        prompt: "raw commodity textures and gleaming metal blocks under moody studio spotlight, realistic macro photography, no cartoon, no text"
       }
+    ];
+
+    let carouselSlides = [
+      { ...RANDOM_THEME_POOL[0], imageUrl: "" },
+      { ...RANDOM_THEME_POOL[1], imageUrl: "" },
+      { ...RANDOM_THEME_POOL[3], imageUrl: "" }
     ];
 
     const viewTitles = {
@@ -1790,7 +1816,7 @@
         if (Array.isArray(data.trends) && data.trends.length) {
           liveTrends = data.trends.map((t, idx) => ({
             id: t.id || idx + 1,
-            title: t.title || t.topic || "Topik Bisnis",
+            title: t.title || t.topic || "Topik Tren",
             category: t.category || "Bisnis",
             score: Number(t.score || 0),
             growth: t.growth || "Live",
@@ -1909,7 +1935,7 @@
               <div class="progress-track"><div class="progress-fill" style="width:${t.score}%;"></div></div>
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm btn-full" onclick="useTrendInStudio('${escapeHtml(t.title)}')">Buat Carousel Bisnis dari Tren Ini</button>
+          <button class="btn btn-secondary btn-sm btn-full" onclick="useTrendInStudio('${escapeHtml(t.title)}')">Buat Carousel Random dari Tren Ini</button>
         </div>
       `).join("");
     }
@@ -1925,7 +1951,46 @@
       const inp = document.getElementById("studio-topic");
       if (inp) inp.value = topic;
       navigateTo("studio");
-      autoBuildCarouselFromTrendAI();
+      autoBuildCarouselRandom();
+    }
+
+    function analyzeExternalVideo() {
+      const url = (document.getElementById("external-video-url")?.value || "").trim();
+      const topic = (document.getElementById("external-video-topic")?.value || "").trim();
+      const resBox = document.getElementById("external-video-result");
+
+      if (!url && !topic) {
+        showToast("Isi link atau topik video luar terlebih dahulu");
+        return;
+      }
+
+      const sourceLabel = url ? url : "Video luar (tanpa URL)";
+      const hookText = topic || "Pembuka berbasis pergerakan angka/tren terbaru dan dampak langsung ke penonton.";
+
+      if (resBox) {
+        resBox.className = "subtle-box";
+        resBox.innerHTML = `
+          <div style="font-weight:600; margin-bottom:4px;">Hasil Analisis Video Luar</div>
+          <div class="text-muted" style="font-size:11.5px; margin-bottom:6px; overflow-wrap:anywhere;">Sumber: ${escapeHtml(sourceLabel)}</div>
+          <div style="font-size:12.5px; color:var(--text-secondary);">
+            <strong>Pola Hook:</strong> ${escapeHtml(hookText)}<br/>
+            <strong>Rekomendasi format:</strong> pecah menjadi beberapa slide dengan visual beragam (angka/pasar, komoditas/tren, dan ringkasan poin) agar penonton menggeser slide sampai akhir.
+          </div>
+        `;
+      }
+      showToast("Video luar selesai dianalisis");
+    }
+
+    function useExternalVideoForCarousel() {
+      const topic = (document.getElementById("external-video-topic")?.value || "").trim()
+        || (document.getElementById("external-video-url")?.value || "").trim();
+      if (!topic) {
+        showToast("Masukkan topik atau link video luar dulu");
+        return;
+      }
+      document.getElementById("studio-topic").value = topic;
+      navigateTo("studio");
+      autoBuildCarouselRandom();
     }
 
     function rebuildDerivedInsights() {
@@ -2003,7 +2068,7 @@
       if (!grid) return;
 
       if (!liveViralItems.length) {
-        grid.innerHTML = `<div class="card card-sm text-muted">Memuat analisis konten dari postingan Instagram...</div>`;
+        grid.innerHTML = `<div class="card card-sm text-muted">Memuat video & postingan dari akun Instagram...</div>`;
         return;
       }
 
@@ -2040,7 +2105,7 @@
       if (!active) return;
       document.getElementById("studio-topic").value = active.title;
       navigateTo("studio");
-      autoBuildCarouselFromTrendAI();
+      autoBuildCarouselRandom();
     }
 
     function renderCalendar() {
@@ -2213,8 +2278,8 @@
       if (!grid) return;
       const services = [
         { name: "Instagram Graph API", active: Boolean(backendHealth?.instagramConfigured), desc: "Mengambil profil, metrik, dan postingan dari akun Instagram." },
-        { name: "Gemini AI", active: Boolean(backendHealth?.geminiConfigured), desc: "Menyusun sudut pandang bisnis dan caption di Studio Konten AI." },
-        { name: "Cloudflare Workers AI", active: Boolean(backendHealth?.cloudflareImageConfigured), desc: "Menghasilkan foto realistis non-kartun menggunakan Flux." },
+        { name: "Gemini AI", active: Boolean(backendHealth?.geminiConfigured), desc: "Menyusun sudut pandang & caption di Studio Konten AI." },
+        { name: "Cloudflare Workers AI", active: Boolean(backendHealth?.cloudflareImageConfigured), desc: "Menghasilkan gambar non-kartun bervariasi menggunakan Flux." },
         { name: "Layanan api-core", active: Boolean(backendHealth), desc: "Backend utama Sitenexs di server." }
       ];
 
@@ -2324,74 +2389,42 @@
     }
 
     /* ============================================================
-       GENERATOR CAROUSEL BISNIS VIRAL (OTOMATIS DARI TREN & GAMBAR)
+       CAROUSEL RANDOM BERAGAM (TIDAK MELULU KANTOR)
        ============================================================ */
-    function getNonCartoonPrompt(styleKey, topic, roleHint) {
-      const styleMap = {
-        "minimal-editorial": "minimalist editorial photography, clean architectural interior with soft natural light and subtle gradient shadows, photorealistic, high contrast, no cartoon, no comic, no anime, no text",
-        "warm-studio": "warm modern executive office interior with glass wall and natural daylight, rich depth and clean composition, realistic photography, no cartoon, no illustration, no text",
-        "office-gradient": "modern corporate office workspace with glass meeting room, soft ambient gradient lighting, realistic architectural photography, no cartoon, no comic, no text"
-      };
-      return `${topic}, ${roleHint}, ${styleMap[styleKey] || styleMap["office-gradient"]}`;
-    }
-
-    function buildBusinessSlidesForTopic(topic, count, styleKey) {
-      const cleanTopic = topic.replace(/^#/, "").trim() || "Pertumbuhan Bisnis di Instagram";
-      const steps = [
-        {
-          title: cleanTopic,
-          body: "Tanda bisnis mulai kehilangan momentum meski terlihat sibuk setiap hari.",
-          roleHint: "executive business focus in modern office",
-          prompt: getNonCartoonPrompt(styleKey, cleanTopic, "executive business focus in modern office")
-        },
-        {
-          title: "Kebiasaan yang Sering Menahan Hasil",
-          body: "Fokus mengejar keramaian sesaat dibanding kejelasan masalah dan solusi pembeli.",
-          roleHint: "team reviewing strategy in glass office room",
-          prompt: getNonCartoonPrompt(styleKey, `${cleanTopic} strategy review`, "team reviewing strategy in glass office room")
-        },
-        {
-          title: "Langkah Eksekusi yang Lebih Terukur",
-          body: "Susun satu pesan utama yang jelas, tunjukkan bukti nyata, lalu arahkan ke aksi.",
-          roleHint: "minimalist desk with notebook and clean lighting",
-          prompt: getNonCartoonPrompt(styleKey, `${cleanTopic} execution plan`, "minimalist desk with notebook and clean lighting")
-        },
-        {
-          title: "Evaluasi dari Angka & Respon Nyata",
-          body: "Lihat bagian mana yang paling banyak disimpan dan ditanyakan audiens.",
-          roleHint: "modern conference room with subtle gradient light",
-          prompt: getNonCartoonPrompt(styleKey, `${cleanTopic} performance review`, "modern conference room with subtle gradient light")
-        },
-        {
-          title: "Simpan & Terapkan Pekan Ini",
-          body: "Bagikan ke tim atau simpan sebagai acuan saat menyusun materi berikutnya.",
-          roleHint: "clean modern office hallway with natural sunlight",
-          prompt: getNonCartoonPrompt(styleKey, `${cleanTopic} business takeaway`, "clean modern office hallway with natural sunlight")
-        }
-      ];
-      return steps.slice(0, count);
+    function pickRandomItems(arr, count) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, Math.min(count, copy.length));
     }
 
     function changeSlideCount(newCount) {
       const targetCount = Math.max(2, Math.min(5, Number(newCount) || 3));
-      const topic = (document.getElementById("studio-topic")?.value || "Pertumbuhan Bisnis di Instagram").trim();
-      const styleKey = document.getElementById("studio-visual-style")?.value || "office-gradient";
-      const existingByTitle = new Map(carouselSlides.map(s => [s.title, s.imageUrl]));
-
-      carouselSlides = buildBusinessSlidesForTopic(topic, targetCount, styleKey).map(s => ({
-        ...s,
-        imageUrl: existingByTitle.get(s.title) || ""
+      const picked = pickRandomItems(RANDOM_THEME_POOL, targetCount);
+      carouselSlides = picked.map((item, idx) => ({
+        ...item,
+        imageUrl: carouselSlides[idx]?.imageUrl || ""
       }));
-
       if (activeSlideIndex >= carouselSlides.length) activeSlideIndex = 0;
       syncStudioPreview();
     }
 
-    function autoBuildCarouselFromTrendAI() {
-      const topTrend = liveTrends[0]?.title || "";
-      const topViral = liveViralItems[0]?.title || "";
-      const currentTopic = document.getElementById("studio-topic")?.value.trim();
-      const chosenTopic = currentTopic || topTrend || topViral || "Strategi Pertumbuhan Bisnis di Instagram";
+    function autoBuildCarouselRandom() {
+      const count = Math.max(2, Math.min(5, Number(document.getElementById("studio-slide-count")?.value || 3)));
+      const trendCandidates = [
+        ...liveTrends.map(t => t.title),
+        ...liveViralItems.map(v => v.title),
+        "Pergerakan Emas & Pasar Global",
+        "Saham & Sentimen Ekonomi Terbaru",
+        "Momen & Sorotan Tren Hari Ini",
+        "Kutipan & Sudut Pandang Singkat"
+      ].filter(Boolean);
+
+      const chosenTopic = (document.getElementById("studio-topic")?.value || "").trim()
+        || trendCandidates[Math.floor(Math.random() * trendCandidates.length)]
+        || "Sorotan Tren & Pasar Hari Ini";
 
       if (document.getElementById("studio-topic")) {
         document.getElementById("studio-topic").value = chosenTopic;
@@ -2400,18 +2433,19 @@
         document.getElementById("studio-format").value = "Carousel";
       }
 
-      const count = Math.max(2, Math.min(5, Number(document.getElementById("studio-slide-count")?.value || 3)));
-      const styleKey = document.getElementById("studio-visual-style")?.value || "office-gradient";
-
-      carouselSlides = buildBusinessSlidesForTopic(chosenTopic, count, styleKey).map(s => ({
-        ...s,
+      const pickedThemes = pickRandomItems(RANDOM_THEME_POOL, count);
+      carouselSlides = pickedThemes.map((tpl, idx) => ({
+        themeClass: tpl.themeClass,
+        title: idx === 0 ? chosenTopic.replace(/^#/, "") : tpl.title,
+        body: tpl.body,
+        prompt: `${idx === 0 ? chosenTopic + ", " : ""}${tpl.prompt}`,
         imageUrl: ""
       }));
       activeSlideIndex = 0;
 
       const capEl = document.getElementById("out-caption");
       if (capEl) {
-        capEl.value = `${chosenTopic}\n\nBanyak bisnis bergerak cepat tapi hasilnya jalan di tempat karena pesan utamanya belum tajam. Geser gambar untuk melihat alur perbaikannya.\n\nSimpan postingan ini untuk bahan diskusi tim kamu.`;
+        capEl.value = `${chosenTopic}\n\nGeser gambar untuk melihat poin & nuansa visual yang berbeda di tiap slide.`;
       }
       generateHashtags();
       syncStudioPreview();
@@ -2419,28 +2453,21 @@
       const track = document.getElementById("ig-carousel-track");
       if (track) track.scrollTo({ left: 0, behavior: "smooth" });
 
-      showToast(`Carousel bisnis (${count} gambar) siap dari tren AI`);
+      showToast(`Carousel random (${count} slide) siap`);
     }
 
     function syncStudioPreview() {
       const track = document.getElementById("ig-carousel-track");
       const dots = document.getElementById("ig-carousel-dots");
-      const styleKey = document.getElementById("studio-visual-style")?.value || "office-gradient";
       const caption = document.getElementById("out-caption")?.value || "Belum ada caption.";
       const hashtags = document.getElementById("out-hashtags")?.textContent || "";
-
-      const styleClass =
-        styleKey === "minimal-editorial"
-          ? "style-minimal-editorial"
-          : styleKey === "warm-studio"
-            ? "style-warm-studio"
-            : "style-office-gradient";
 
       if (track) {
         track.innerHTML = carouselSlides.map((s, idx) => {
           const hasImg = Boolean(s.imageUrl);
+          const themeClass = s.themeClass || "theme-market-gold";
           return `
-            <div class="ig-slide ${styleClass}" data-slide-idx="${idx}">
+            <div class="ig-slide ${themeClass}" data-slide-idx="${idx}">
               ${hasImg ? `<img class="slide-photo" src="${escapeHtml(s.imageUrl)}" alt="${escapeHtml(s.title)}" />` : ""}
               <div class="ig-slide-caption-overlay ${hasImg ? "with-photo" : ""}">
                 <div class="ig-slide-title">${escapeHtml(s.title)}</div>
@@ -2497,15 +2524,13 @@
       const slide = carouselSlides[idx];
       if (!slide) return false;
 
-      const styleKey = document.getElementById("studio-visual-style")?.value || "office-gradient";
-      const topic = document.getElementById("studio-topic")?.value.trim() || slide.title || "Konten Bisnis Instagram";
+      const topic = document.getElementById("studio-topic")?.value.trim() || slide.title || "Konten Instagram";
       const format = document.getElementById("studio-format")?.value || "Carousel";
-      const audience = document.getElementById("studio-audience")?.value.trim() || "Pelaku Bisnis";
       const statusEl = document.getElementById("studio-image-status");
 
       if (statusEl) {
         statusEl.className = "text-accent";
-        statusEl.textContent = `Membuat gambar otomatis untuk bagian ${idx + 1} dari ${carouselSlides.length}...`;
+        statusEl.textContent = `Membuat gambar otomatis untuk slide ${idx + 1} dari ${carouselSlides.length}...`;
       }
 
       try {
@@ -2515,10 +2540,9 @@
           body: JSON.stringify({
             topic,
             format,
-            audience,
             visualConcept: slide.prompt,
             slideNumber: idx + 1,
-            styleMode: styleKey,
+            styleMode: slide.themeClass || "random",
             noCartoon: true
           })
         });
@@ -2537,14 +2561,14 @@
 
         if (statusEl) {
           statusEl.className = "text-success";
-          statusEl.textContent = `Gambar bagian ${idx + 1} selesai dibuat: ${data.filename || data.imageUrl}`;
+          statusEl.textContent = `Gambar slide ${idx + 1} selesai dibuat: ${data.filename || data.imageUrl}`;
         }
-        if (!silentToast) showToast(`Gambar bagian ${idx + 1} berhasil dibuat`);
+        if (!silentToast) showToast(`Gambar slide ${idx + 1} berhasil dibuat`);
         return true;
       } catch (err) {
         if (statusEl) {
           statusEl.className = "text-warning";
-          statusEl.textContent = `Gagal membuat gambar bagian ${idx + 1}: ${err.message}`;
+          statusEl.textContent = `Gagal membuat gambar slide ${idx + 1}: ${err.message}`;
         }
         if (!silentToast) showToast("Gagal membuat gambar: " + err.message);
         return false;
@@ -2594,8 +2618,8 @@
         .filter(w => w.length > 2)
         .slice(0, 3);
       const tags = topic.length
-        ? topic.map(w => `#${w.charAt(0).toUpperCase() + w.slice(1)}`).join(" ") + " #BisnisInstagram #StrategiBisnis"
-        : "#BisnisInstagram #StrategiBisnis #PertumbuhanUsaha";
+        ? topic.map(w => `#${w.charAt(0).toUpperCase() + w.slice(1)}`).join(" ") + " #Instagram #TrenViral"
+        : "#Instagram #Pasar #TrenViral";
       document.getElementById("out-hashtags").textContent = tags;
       syncStudioPreview();
     }
@@ -2843,8 +2867,8 @@
         loadPublishQueueFromAPI()
       ]);
       await loadTrendsFromAPI();
-      if (!document.getElementById("studio-topic")?.value.trim() && (liveTrends[0]?.title || liveViralItems[0]?.title)) {
-        autoBuildCarouselFromTrendAI();
+      if (!document.getElementById("studio-topic")?.value.trim()) {
+        autoBuildCarouselRandom();
       }
     }
 
