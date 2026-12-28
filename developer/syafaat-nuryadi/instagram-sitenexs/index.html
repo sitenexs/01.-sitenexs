@@ -971,9 +971,9 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">AI Content Studio</h2>
-              <p class="section-desc">Draft hooks, captions, hashtags, and visual concepts with a live Instagram preview.</p>
+              <p class="section-desc">Draft hooks, captions, hashtags, and visual concepts with live Cloudflare Workers AI image generation.</p>
             </div>
-            <span class="badge badge-neutral">API + Simulation Fallback</span>
+            <span class="badge badge-neutral">Cloudflare Flux + Simulation Fallback</span>
           </div>
 
           <div class="grid-studio">
@@ -1007,10 +1007,14 @@
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:8px;">
                   <button class="btn btn-primary" onclick="generateStudioAll()"><i data-lucide="sparkles"></i>Generate Content</button>
+                  <button class="btn btn-primary" onclick="generateCloudflareImage()"><i data-lucide="image"></i>Generate AI Image</button>
                   <button class="btn btn-secondary btn-sm" onclick="generateHook()">Hook Generator</button>
                   <button class="btn btn-secondary btn-sm" onclick="generateCaption()">Caption Generator</button>
                   <button class="btn btn-secondary btn-sm" onclick="generateHashtags()">Hashtag Suggestions</button>
                   <button class="btn btn-secondary btn-sm" onclick="generateVisual()">Visual Concept</button>
+                </div>
+                <div id="studio-image-status" class="text-muted" style="font-size:12px;">
+                  Preview siap. Klik <strong>Generate AI Image</strong> untuk membuat gambar dari Cloudflare Workers AI.
                 </div>
               </div>
 
@@ -1021,7 +1025,7 @@
                 </div>
                 <div class="card card-sm">
                   <div class="card-title" style="margin-bottom:6px; font-size:12.5px;">Visual Concept</div>
-                  <p id="out-visual" style="font-size:12.5px; color:var(--text-secondary);">Crisp white slide deck, bold black Inter headlines, electric blue workflow arrows, and numbered steps.</p>
+                  <p id="out-visual" style="font-size:12.5px; color:var(--text-secondary);" oninput="syncStudioPreview()">Crisp white slide deck, bold black Inter headlines, electric blue workflow arrows, and numbered steps.</p>
                 </div>
               </div>
 
@@ -1075,9 +1079,12 @@
                   </div>
                 </div>
 
-                <a id="studio-download-link" download="sitenexs-content.png" class="btn btn-secondary btn-sm btn-full">
+                <a id="studio-download-link" href="#" download="sitenexs-content.png" class="btn btn-secondary btn-sm btn-full">
                   Unduh Gambar Pratinjau (PNG)
                 </a>
+                <button type="button" class="btn btn-subtle btn-sm btn-full" onclick="sendGeneratedImageToModal()">
+                  Pakai Gambar Ini di Jadwal Publikasi
+                </button>
               </div>
             </div>
 
@@ -1359,16 +1366,16 @@
               <div class="subtle-box status-row">
                 <div>
                   <div style="font-weight:600; font-size:13px;">Gemini AI</div>
-                  <div class="text-accent" style="font-size:11.5px;">Ready for Backend</div>
+                  <div id="settings-gemini-status" class="text-accent" style="font-size:11.5px;">Checking...</div>
                 </div>
-                <button class="btn btn-secondary btn-sm" onclick="showToast('Attach Node.js + Gemini API key to activate')">Configure</button>
+                <button class="btn btn-secondary btn-sm" onclick="checkBackendHealth()">Check</button>
               </div>
               <div class="subtle-box status-row">
                 <div>
-                  <div style="font-weight:600; font-size:13px;">Firebase Firestore</div>
-                  <div class="text-warning" style="font-size:11.5px;">Not Connected</div>
+                  <div style="font-weight:600; font-size:13px;">Cloudflare Workers AI (Flux)</div>
+                  <div id="settings-cf-status" class="text-warning" style="font-size:11.5px;">Checking...</div>
                 </div>
-                <button class="btn btn-secondary btn-sm" onclick="showToast('Database connection pending backend setup')">Setup</button>
+                <button class="btn btn-secondary btn-sm" onclick="checkBackendHealth()">Check</button>
               </div>
             </div>
           </div>
@@ -1406,7 +1413,7 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="modal-media-url">Media URL (HTTPS publik, opsional)</label>
-          <input id="modal-media-url" class="form-control" type="url" placeholder="https://example.com/image.jpg" />
+          <input id="modal-media-url" class="form-control" type="url" placeholder="https://api.sitenexs.com/generated/flux-....png" />
         </div>
       </div>
       <div class="modal-footer">
@@ -1437,6 +1444,7 @@
        BACKEND API CONFIG (Sitenexs api-core)
        ============================================================ */
     const API_BASE = "https://api.sitenexs.com";
+    let generatedImageUrl = "";
 
     async function checkBackendHealth() {
       try {
@@ -1448,6 +1456,19 @@
           el.className = 'badge badge-success sim-pill-desktop';
           el.innerHTML = '<span class="dot dot-green"></span>API Connected';
         });
+
+        const gemEl = document.getElementById("settings-gemini-status");
+        if (gemEl) {
+          gemEl.className = data.geminiConfigured ? "text-success" : "text-warning";
+          gemEl.textContent = data.geminiConfigured ? "Configured & Ready" : "Not Configured";
+        }
+
+        const cfEl = document.getElementById("settings-cf-status");
+        if (cfEl) {
+          cfEl.className = data.cloudflareImageConfigured ? "text-success" : "text-warning";
+          cfEl.textContent = data.cloudflareImageConfigured ? "Configured (flux-1-schnell)" : "Not Configured";
+        }
+
         return true;
       } catch (err) {
         console.warn("Backend tidak terjangkau, pakai mode simulasi.", err);
@@ -1768,7 +1789,7 @@
       const wrap = document.getElementById('toast-container');
       const el = document.createElement('div');
       el.className = 'toast';
-      el.innerHTML = `<span class="dot dot-blue"></span><span>${message}</span>`;
+      el.innerHTML = `<span class="dot dot-blue"></span><span>${escapeHtml(message)}</span>`;
       wrap.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
@@ -1787,10 +1808,10 @@
         <div class="card stack-sm" style="justify-content:space-between;">
           <div class="stack-sm">
             <div class="status-row">
-              <span class="badge badge-neutral">${t.category}</span>
-              <span class="text-success" style="font-size:12px; font-weight:600;">${t.growth}</span>
+              <span class="badge badge-neutral">${escapeHtml(t.category)}</span>
+              <span class="text-success" style="font-size:12px; font-weight:600;">${escapeHtml(t.growth)}</span>
             </div>
-            <h3 class="card-title">${t.title}</h3>
+            <h3 class="card-title">${escapeHtml(t.title)}</h3>
             <div>
               <div class="status-row" style="font-size:11.5px; margin-bottom:5px;">
                 <span class="text-muted">Trend Momentum</span>
@@ -1799,9 +1820,9 @@
               <div class="progress-track"><div class="progress-fill" style="width:${t.score}%;"></div></div>
             </div>
             <div class="grid-3" style="gap:8px; font-size:11.5px;">
-              <div><div class="text-muted">Relevance</div><strong>${t.relevance}</strong></div>
-              <div><div class="text-muted">Competition</div><strong>${t.competition}</strong></div>
-              <div><div class="text-muted">Format</div><strong>${t.format}</strong></div>
+              <div><div class="text-muted">Relevance</div><strong>${escapeHtml(t.relevance)}</strong></div>
+              <div><div class="text-muted">Competition</div><strong>${escapeHtml(t.competition)}</strong></div>
+              <div><div class="text-muted">Format</div><strong>${escapeHtml(t.format)}</strong></div>
             </div>
           </div>
           <button class="btn btn-secondary btn-sm btn-full" onclick="openTrendModal(${t.id})">Analyze Trend</button>
@@ -1821,15 +1842,15 @@
       if (!t) return;
       document.getElementById('info-modal-title').textContent = 'Trend Analysis (Simulated)';
       document.getElementById('info-modal-body').innerHTML = `
-        <div style="font-size:15px; font-weight:600;">${t.title}</div>
+        <div style="font-size:15px; font-weight:600;">${escapeHtml(t.title)}</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <span class="badge badge-accent">Momentum: ${t.score}/100</span>
-          <span class="badge badge-success">Growth: ${t.growth}</span>
-          <span class="badge badge-neutral">Format: ${t.format}</span>
+          <span class="badge badge-success">Growth: ${escapeHtml(t.growth)}</span>
+          <span class="badge badge-neutral">Format: ${escapeHtml(t.format)}</span>
         </div>
         <div class="subtle-box" style="font-size:13px; color:var(--text-secondary);">
           <strong style="color:var(--text-primary); display:block; margin-bottom:4px;">Simulated AI Assessment</strong>
-          Audience demand for practical <em>${t.title.toLowerCase()}</em> content is rising with ${t.competition.toLowerCase()} creator saturation. Publishing a focused ${t.format} captures optimal simulated reach velocity.
+          Audience demand for practical <em>${escapeHtml(t.title.toLowerCase())}</em> content is rising with ${escapeHtml(t.competition.toLowerCase())} creator saturation. Publishing a focused ${escapeHtml(t.format)} captures optimal simulated reach velocity.
         </div>
       `;
       openInfoModal();
@@ -1843,17 +1864,17 @@
       grid.innerHTML = viralData.map(v => `
         <div class="card card-sm viral-card ${v.id === selectedId ? 'selected' : ''}" onclick="selectViral(${v.id})">
           <div class="viral-thumb">
-            <span style="font-size:10px; font-weight:700; opacity:0.8; text-transform:uppercase;">${v.format}</span>
-            <strong style="font-size:13.5px; line-height:1.3;">${v.title}</strong>
+            <span style="font-size:10px; font-weight:700; opacity:0.8; text-transform:uppercase;">${escapeHtml(v.format)}</span>
+            <strong style="font-size:13.5px; line-height:1.3;">${escapeHtml(v.title)}</strong>
           </div>
           <div class="status-row" style="font-size:12px;">
             <span class="text-muted">Potential Score</span>
             <strong class="text-accent">${v.score}/100</strong>
           </div>
           <div class="status-row" style="font-size:11.5px; color:var(--text-secondary);">
-            <span>${v.views} views</span><span>${v.saves} saves</span>
+            <span>${escapeHtml(v.views)} views</span><span>${escapeHtml(v.saves)} saves</span>
           </div>
-          <div style="font-size:11.5px; padding-top:8px; border-top:1px solid var(--border);">${v.hook}</div>
+          <div style="font-size:11.5px; padding-top:8px; border-top:1px solid var(--border);">${escapeHtml(v.hook)}</div>
         </div>
       `).join('');
       const v = viralData.find(x => x.id === selectedId);
@@ -1867,7 +1888,7 @@
     function selectViral(id) { renderViralCards(id); }
 
     /* ============================================================
-       AI CONTENT STUDIO
+       AI CONTENT STUDIO (CLOUDFLARE WORKERS AI + CANVAS FALLBACK)
        ============================================================ */
     let renderStudioTimer = null;
 
@@ -1947,7 +1968,81 @@
 
       const dataUrl = canvas.toDataURL('image/png');
       imgEl.src = dataUrl;
-      if (dlLink) dlLink.href = dataUrl;
+      if (dlLink) {
+        dlLink.href = dataUrl;
+        dlLink.setAttribute('download', 'sitenexs-preview.png');
+      }
+    }
+
+    async function generateCloudflareImage() {
+      const topic = document.getElementById('studio-topic')?.value.trim() || 'AI Productivity';
+      const format = document.getElementById('studio-format')?.value || 'Carousel';
+      const audience = document.getElementById('studio-audience')?.value.trim() || 'Founders & UMKM';
+      const visualConcept = document.getElementById('out-visual')?.textContent.trim() || '';
+      const statusEl = document.getElementById('studio-image-status');
+      const imgEl = document.getElementById('studio-generated-img');
+      const dlLink = document.getElementById('studio-download-link');
+
+      if (statusEl) {
+        statusEl.className = 'text-accent';
+        statusEl.textContent = 'Generating image via Cloudflare Workers AI (@cf/black-forest-labs/flux-1-schnell)...';
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/studio/image`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, format, audience, visualConcept })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.imageUrl) {
+          throw new Error(data.error || ('HTTP ' + res.status));
+        }
+
+        generatedImageUrl = data.imageUrl;
+        if (imgEl) {
+          imgEl.src = generatedImageUrl;
+        }
+        if (dlLink) {
+          dlLink.href = generatedImageUrl;
+          dlLink.setAttribute('download', data.filename || 'sitenexs-flux.png');
+        }
+        if (statusEl) {
+          statusEl.className = 'text-success';
+          statusEl.textContent = `Generated: ${data.filename || data.imageUrl}`;
+        }
+        showToast('Gambar berhasil dibuat oleh Cloudflare Flux!');
+      } catch (err) {
+        generatedImageUrl = '';
+        renderStudioImage();
+        if (statusEl) {
+          statusEl.className = 'text-warning';
+          statusEl.textContent = `Fallback ke preview lokal: ${err.message}`;
+        }
+        showToast('Gagal generate gambar AI, pakai preview lokal: ' + err.message);
+      }
+    }
+
+    function sendGeneratedImageToModal() {
+      const inputEl = document.getElementById('modal-media-url');
+      const titleEl = document.getElementById('modal-title');
+      const formatEl = document.getElementById('modal-format');
+      const studioTopic = document.getElementById('studio-topic')?.value.trim() || '';
+      const studioFormat = document.getElementById('studio-format')?.value || 'Carousel';
+
+      if (titleEl && studioTopic && !titleEl.value.trim()) {
+        titleEl.value = studioTopic;
+      }
+      if (formatEl) {
+        formatEl.value = studioFormat;
+      }
+      if (inputEl) {
+        inputEl.value = generatedImageUrl || '';
+      }
+      openCreateModal();
+      if (!generatedImageUrl) {
+        showToast('Belum ada URL gambar dari Cloudflare; kamu bisa klik Generate AI Image dulu atau isi URL manual.');
+      }
     }
 
     function syncStudioPreview() {
@@ -1968,8 +2063,10 @@
       if (capEl) capEl.textContent = caption;
       if (hashEl) hashEl.textContent = hashtags;
 
-      clearTimeout(renderStudioTimer);
-      renderStudioTimer = setTimeout(renderStudioImage, 120);
+      if (!generatedImageUrl) {
+        clearTimeout(renderStudioTimer);
+        renderStudioTimer = setTimeout(renderStudioImage, 120);
+      }
     }
 
     function generateHook() {
@@ -2044,9 +2141,9 @@
           ev.status === 'failed' ? 'badge-danger' : 'badge-neutral'
         ) : '';
         html += `
-          <div class="cal-cell" onclick="showToast('${ev ? `Dec ${d}: ${ev.title} (${ev.status})` : `Dec ${d}: No posts scheduled`}')">
+          <div class="cal-cell" onclick="showToast('${escapeHtml(ev ? `Dec ${d}: ${ev.title} (${ev.status})` : `Dec ${d}: No posts scheduled`)}')">
             <span class="cal-day ${d === 29 ? 'today' : ''}">${d}</span>
-            ${ev ? `<span class="cal-event ${cls}">${ev.title}</span>` : ''}
+            ${ev ? `<span class="cal-event ${cls}">${escapeHtml(ev.title)}</span>` : ''}
           </div>
         `;
       }
@@ -2057,10 +2154,10 @@
         return `
           <div class="card card-sm status-row">
             <div>
-              <div style="font-weight:600; font-size:13.5px;">${ev.title}</div>
-              <div class="text-muted" style="font-size:12px;">Dec ${ev.day}, 2026 • ${ev.format}</div>
+              <div style="font-weight:600; font-size:13.5px;">${escapeHtml(ev.title)}</div>
+              <div class="text-muted" style="font-size:12px;">Dec ${ev.day}, 2026 • ${escapeHtml(ev.format)}</div>
             </div>
-            <span class="badge ${cls}" style="text-transform:capitalize;">${ev.status}</span>
+            <span class="badge ${cls}" style="text-transform:capitalize;">${escapeHtml(ev.status)}</span>
           </div>
         `;
       }).join('');
@@ -2163,13 +2260,13 @@
             <div class="stack-sm">
               <div class="status-row">
                 <span class="badge ${running ? 'badge-success' : 'badge-neutral'}">
-                  <span class="dot ${running ? 'dot-green' : 'dot-gray'}"></span>${a.status}
+                  <span class="dot ${running ? 'dot-green' : 'dot-gray'}"></span>${escapeHtml(a.status)}
                 </span>
                 <span class="text-muted" style="font-size:11.5px;">${a.tasks} tasks</span>
               </div>
-              <h3 class="card-title">${a.name}</h3>
-              <p style="font-size:12px; color:var(--text-secondary);">${a.desc}</p>
-              <div class="text-muted" style="font-size:11.5px;">Last activity: ${a.last}</div>
+              <h3 class="card-title">${escapeHtml(a.name)}</h3>
+              <p style="font-size:12px; color:var(--text-secondary);">${escapeHtml(a.desc)}</p>
+              <div class="text-muted" style="font-size:11.5px;">Last activity: ${escapeHtml(a.last)}</div>
             </div>
             <div style="display:flex; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
               <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="toggleAgent(${a.id})">${running ? 'Pause' : 'Start'}</button>
@@ -2197,7 +2294,7 @@
         <div class="mono-log">
           <div>[01:02:10] Simulation runner initialized.</div>
           <div>[01:02:12] Completed batch #${a.tasks} cleanly.</div>
-          <div>[01:02:14] Current state: ${a.status} (local mode).</div>
+          <div>[01:02:14] Current state: ${escapeHtml(a.status)} (local mode).</div>
         </div>
       `;
       openInfoModal();
@@ -2206,14 +2303,20 @@
     /* ============================================================
        MODALS
        ============================================================ */
-    function openCreateModal() { document.getElementById('create-modal').classList.add('open'); }
+    function openCreateModal() {
+      const mediaInput = document.getElementById('modal-media-url');
+      if (mediaInput && generatedImageUrl && !mediaInput.value.trim()) {
+        mediaInput.value = generatedImageUrl;
+      }
+      document.getElementById('create-modal').classList.add('open');
+    }
     function closeCreateModal() { document.getElementById('create-modal').classList.remove('open'); }
 
     async function submitNewContent() {
       const title = document.getElementById('modal-title').value.trim();
       const format = document.getElementById('modal-format').value;
       const date = document.getElementById('modal-date').value;
-      const mediaUrl = document.getElementById('modal-media-url').value.trim();
+      const mediaUrl = document.getElementById('modal-media-url').value.trim() || generatedImageUrl || '';
       if (!title) { showToast('Please enter a content title'); return; }
 
       try {
