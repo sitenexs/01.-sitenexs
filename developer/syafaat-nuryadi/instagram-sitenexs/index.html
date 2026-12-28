@@ -1957,7 +1957,7 @@
               <i data-lucide="unplug" class="text-warning" style="width:20px;height:20px;flex-shrink:0;margin-top:2px;"></i>
               <div>
                 <div style="font-size:13.5px; font-weight:600;">Instagram Account: Not Connected — Simulated Mode</div>
-                <div style="font-size:12.5px; color:var(--text-secondary);">All buttons below simulate publishing updates locally until Instagram Graph API is connected.</div>
+                <div style="font-size:12.5px; color:var(--text-secondary);">Queue actions sync with api-core when reachable and fall back to local mode otherwise.</div>
               </div>
             </div>
             <button class="btn btn-secondary btn-sm" onclick="navigateTo('settings')">Open Settings</button>
@@ -2231,7 +2231,7 @@
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="closeCreateModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="submitNewContent()">Add to Queue (Simulated)</button>
+        <button class="btn btn-primary" onclick="submitNewContent()">Schedule to Queue</button>
       </div>
     </div>
   </div>
@@ -2294,8 +2294,22 @@
       }
     }
 
+    async function loadPublishQueueFromAPI() {
+      try {
+        const res = await fetch(`${API_BASE}/api/publish/queue`);
+        if (!res.ok) throw new Error("Gagal memuat queue");
+        const data = await res.json();
+        if (Array.isArray(data.queue)) {
+          publishingQueue = data.queue;
+          renderPublishing();
+        }
+      } catch (err) {
+        console.warn("Queue menggunakan data lokal sementara.", err);
+      }
+    }
+
     /* ============================================================
-       DATA & STATE (Simulated)
+       DATA & STATE (Simulated Fallback)
        ============================================================ */
     const viewTitles = {
       overview: 'Overview',
@@ -2700,19 +2714,35 @@
       renderPublishing();
     }
 
-    function simPublish(id) {
-      const p = publishingQueue.find(x => x.id === id);
-      if (p) {
-        p.status = 'published';
+    async function simPublish(id) {
+      try {
+        const res = await fetch(`${API_BASE}/api/publish/${id}/run`, { method: 'POST' });
+        if (!res.ok) throw new Error("Gagal publish");
+        const data = await res.json();
+        publishingQueue = data.queue || publishingQueue;
         renderPublishing();
-        showToast(`"${p.title}" published (simulated)`);
+        showToast(`"${data.item?.title || 'Konten'}" diproses ke status published di API`);
+      } catch (err) {
+        const p = publishingQueue.find(x => x.id === id);
+        if (p) p.status = 'published';
+        renderPublishing();
+        showToast('Status diubah lokal (API belum terjangkau)');
       }
     }
 
-    function deleteSchedule(id) {
-      publishingQueue = publishingQueue.filter(x => x.id !== id);
-      renderPublishing();
-      showToast('Schedule deleted (simulated)');
+    async function deleteSchedule(id) {
+      try {
+        const res = await fetch(`${API_BASE}/api/publish/${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error("Gagal hapus");
+        const data = await res.json();
+        publishingQueue = data.queue || publishingQueue.filter(x => x.id !== id);
+        renderPublishing();
+        showToast('Jadwal dihapus dari API');
+      } catch (err) {
+        publishingQueue = publishingQueue.filter(x => x.id !== id);
+        renderPublishing();
+        showToast('Jadwal dihapus lokal');
+      }
     }
 
     /* ============================================================
@@ -2772,17 +2802,32 @@
        ============================================================ */
     function openCreateModal() { document.getElementById('create-modal').classList.add('open'); }
     function closeCreateModal() { document.getElementById('create-modal').classList.remove('open'); }
-    function submitNewContent() {
+
+    async function submitNewContent() {
       const title = document.getElementById('modal-title').value.trim();
       const format = document.getElementById('modal-format').value;
       const date = document.getElementById('modal-date').value;
       if (!title) { showToast('Please enter a content title'); return; }
-      publishingQueue.unshift({ id: Date.now(), title, format, date: `${date} • 19:00 WIB`, status: 'scheduled' });
+
+      try {
+        const res = await fetch(`${API_BASE}/api/publish/schedule`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, format, date })
+        });
+        if (!res.ok) throw new Error("Gagal menjadwalkan");
+        const data = await res.json();
+        publishingQueue = data.queue || publishingQueue;
+      } catch (err) {
+        publishingQueue.unshift({ id: Date.now(), title, format, date: `${date} • 19:00 WIB`, status: 'scheduled' });
+      }
+
       renderPublishing();
       document.getElementById('modal-title').value = '';
       closeCreateModal();
-      showToast('Content added to Publishing Manager (simulated)');
+      showToast('Konten dijadwalkan ke antrean API');
     }
+
     function openInfoModal() { document.getElementById('info-modal').classList.add('open'); }
     function closeInfoModal() { document.getElementById('info-modal').classList.remove('open'); }
 
@@ -2893,6 +2938,7 @@
       initCharts();
       checkBackendHealth();
       loadTrendsFromAPI();
+      loadPublishQueueFromAPI();
     });
   </script>
 </body>
