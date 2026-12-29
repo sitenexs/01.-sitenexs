@@ -438,12 +438,13 @@
 
                     <div class="api-meta-box" id="corsDomainBox">
                         <div class="api-meta-row">
-                            <strong>Domain / Origin Diizinkan (CORS)</strong>
+                            <strong>Domain / Origin Terdaftar</strong>
                             <span class="tag-pill" id="corsCountBadge">0 Domain</span>
                         </div>
+                        <p class="hint" style="margin-top:0.25rem;">Daftarkan domain agar <code>/public/otp/send</code> &amp; <code>/public/otp/verify</code> mengenali akun Anda.</p>
                         <div class="grid-2" style="align-items: end; margin-top: 0.4rem;">
                             <div><label for="corsOriginInput" style="margin-top:0;">Domain / Origin</label><input id="corsOriginInput" type="text" placeholder="https://account.sitenexs.com" /></div>
-                            <div><button id="addCorsOriginBtn" type="button" class="btn btn-primary btn-full"><i class="fas fa-plus"></i> <span>Tambah Domain</span></button></div>
+                            <div><button id="addCorsOriginBtn" type="button" class="btn btn-primary btn-full"><i class="fas fa-plus"></i> <span>Daftarkan Domain</span></button></div>
                         </div>
                         <div id="corsOriginList" style="margin-top:0.4rem;"></div>
                     </div>
@@ -463,7 +464,7 @@
                         </div>
                     </div>
 
-                    <p class="hint">Pilih <strong>Default</strong> untuk memakai <code>AI_API_KEY</code> dari server, atau pilih <strong>Kostum</strong> untuk mengisi API, Endpoint, dan Model sendiri.</p>
+                    <p class="hint">Pilih <strong>Default</strong> untuk memakai konfigurasi AI bawaan server, atau pilih <strong>Kostum</strong> untuk mengisi API, Endpoint, dan Model sendiri.</p>
 
                     <div>
                         <label for="aiPresetMode" style="margin-top:0;">Pilihan Konfigurasi AI</label>
@@ -475,7 +476,7 @@
 
                     <div id="customAiFields" class="custom-ai-fields">
                         <label for="aiBaseUrlInput" style="margin-top:0;">Endpoint</label>
-                        <input id="aiBaseUrlInput" type="text" placeholder="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" />
+                        <input id="aiBaseUrlInput" type="text" placeholder="https://generativelanguage.googleapis.com/v1beta" />
 
                         <div class="grid-2">
                             <div>
@@ -632,9 +633,9 @@
         } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
         const BASE_URL = 'https://api.sitenexs.com';
-        const STORAGE_KEY_PREFIX = 'sitenexs_wa_console_custom_ai_v2';
+        const STORAGE_KEY_PREFIX = 'sitenexs_wa_console_custom_ai_v3';
 
-        const DEFAULT_AI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+        const DEFAULT_AI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
         const DEFAULT_AI_MODEL = 'gemini-flash-lite-latest';
 
         const firebaseConfig = {
@@ -753,7 +754,7 @@
         let aiEnabled = true;
         let aiBaseUrl = DEFAULT_AI_BASE_URL;
         let aiModel = DEFAULT_AI_MODEL;
-        let systemPrompt = 'Asisten WA Sitenexs. Jawab singkat, jelas, ramah, bahasa Indonesia.';
+        let systemPrompt = 'Asisten WA Sitenexs. Jawab singkat, jelas, nyambung dengan konteks chat, ramah, bahasa Indonesia.';
         aiPromptEl.value = systemPrompt;
 
         function setAiSwitchState(enabled) {
@@ -823,9 +824,8 @@
             corsCountBadge.textContent = `${allowedDomainList.length} Domain`;
             corsOriginListEl.innerHTML = '';
             allowedDomainList.forEach((entry) => {
-                const origin = typeof entry === 'string' ? entry : entry.origin;
-                const isOwner = typeof entry === 'string' ? true : entry.isOwner !== false;
-                const canDelete = typeof entry === 'string' ? true : entry.canDelete !== false;
+                const domainText = typeof entry === 'string' ? entry : (entry.domain || entry.origin || '');
+                if (!domainText) return;
 
                 const row = document.createElement('div');
                 row.className = 'rule-item';
@@ -837,42 +837,28 @@
                 leftWrap.style.flexWrap = 'wrap';
 
                 const codeEl = document.createElement('code');
-                codeEl.textContent = origin;
+                codeEl.textContent = domainText;
 
                 const ownerPill = document.createElement('span');
-                ownerPill.className = isOwner ? 'tag-pill' : 'tag-pill-muted';
-                ownerPill.textContent = isOwner ? 'Milik Anda' : 'User Lain';
+                ownerPill.className = 'tag-pill';
+                ownerPill.textContent = 'Terdaftar';
 
                 leftWrap.append(codeEl, ownerPill);
                 row.appendChild(leftWrap);
-
-                if (canDelete) {
-                    const delBtn = document.createElement('button');
-                    delBtn.type = 'button';
-                    delBtn.className = 'btn btn-danger-soft btn-small';
-                    delBtn.dataset.removeOrigin = origin;
-                    delBtn.textContent = 'Hapus';
-                    row.appendChild(delBtn);
-                }
-
                 corsOriginListEl.appendChild(row);
             });
         }
 
         async function loadCorsOrigins() {
             try {
-                const data = await callApi('/cors/origins', 'GET');
-                if (Array.isArray(data.items)) {
-                    allowedDomainList = data.items;
-                    renderCorsOriginList();
-                    saveToLocalStorage();
-                } else if (Array.isArray(data.dynamicOrigins)) {
-                    allowedDomainList = data.dynamicOrigins;
+                const data = await callApi('/domain/register', 'GET');
+                if (Array.isArray(data.domains)) {
+                    allowedDomainList = data.domains;
                     renderCorsOriginList();
                     saveToLocalStorage();
                 }
             } catch (err) {
-                logMsg('Info CORS', err.message);
+                logMsg('Info Domain', err.message);
             }
         }
 
@@ -881,34 +867,19 @@
             if (!normalized) return logMsg('Peringatan', 'Masukkan domain valid, contoh: https://account.sitenexs.com');
             setButtonBusy(addCorsOriginBtn, true, 'Menyimpan...');
             try {
-                const data = await callApi('/cors/origins', 'POST', { origin: normalized });
-                allowedDomainList = Array.isArray(data.items)
-                    ? data.items
-                    : (Array.isArray(data.dynamicOrigins) ? data.dynamicOrigins : allowedDomainList);
+                const data = await callApi('/domain/register', 'POST', { domain: normalized });
+                const registered = data.domain || normalized;
+                if (!allowedDomainList.includes(registered)) {
+                    allowedDomainList.push(registered);
+                }
                 corsOriginInputEl.value = '';
                 renderCorsOriginList();
                 saveToLocalStorage();
-                logMsg('Domain Diizinkan', data);
+                logMsg('Domain Terdaftar', data);
             } catch (err) {
-                logMsg('Error CORS', err.message);
+                logMsg('Error Domain', err.message);
             } finally {
                 setButtonBusy(addCorsOriginBtn, false);
-            }
-        });
-
-        corsOriginListEl?.addEventListener('click', async (e) => {
-            const targetOrigin = e.target?.dataset?.removeOrigin;
-            if (!targetOrigin) return;
-            try {
-                const data = await callApi(`/cors/origins?origin=${encodeURIComponent(targetOrigin)}`, 'DELETE');
-                allowedDomainList = Array.isArray(data.items)
-                    ? data.items
-                    : (Array.isArray(data.dynamicOrigins) ? data.dynamicOrigins : allowedDomainList.filter((item) => (typeof item === 'string' ? item : item.origin) !== targetOrigin));
-                renderCorsOriginList();
-                saveToLocalStorage();
-                logMsg('Domain Dihapus', data);
-            } catch (err) {
-                logMsg('Error Hapus Domain', err.message);
             }
         });
 
@@ -1247,15 +1218,6 @@
             }
         }
 
-        function setConnectedState(connected, text, userDetailText = '') {
-            const isConn = Boolean(connected);
-            statusLamp.classList.toggle('active', isConn);
-            connLabel.textContent = text || (isConn ? 'Tersambung' : 'Belum terhubung');
-            connectedStatusCard.style.display = isConn ? 'block' : 'none';
-            linkMethodsGrid.style.display = isConn ? 'none' : 'grid';
-            if (isConn) connectedDetailText.textContent = userDetailText ? `Tersambung • ${userDetailText}` : 'Sesi WhatsApp aktif.';
-        }
-
         function setLogoutLoadingState(loading) {
             isLoggingOut = loading;
             setButtonBusy(logoutBtn, loading, 'Memutuskan...');
@@ -1342,11 +1304,11 @@
                     await enterConnectedMode(parsed.userLabel, qrData, verboseLog);
                     return;
                 }
-                const qrValue = qrData.qr || qrData.qrDataUrl || '';
+                const qrValue = qrData.qr || '';
                 const prevQr = lastRenderedQr;
                 await renderQr(qrValue, qrData.message || 'Menyiapkan QR...', !qrValue);
                 if (verboseLog || (qrValue && qrValue !== prevQr)) logMsg(prevQr && qrValue !== prevQr ? 'QR Diperbarui' : 'QR Dimuat', qrData);
-                if (!qrValue && retryIfPending && pollTimer) { stopFastQrRetry(); fastQrTimer = setTimeout(() => fetchAndRenderQr({ verboseLog: false, retryIfPending: true }), 700); }
+                if (!qrValue && retryIfPending && pollTimer) { stopFastQrRetry(); fastQrTimer = setTimeout(() => fetchAndRenderQr({ verboseLog: false, retryIfPending: true }), 1200); }
                 else stopFastQrRetry();
             } catch (err) {
                 if (verboseLog) logMsg('Error QR', err.message);
@@ -1389,8 +1351,7 @@
             stopAutoSync();
             if (!auth.currentUser) return;
             syncStatusAndCodes({ forceQrFetch: true });
-            fetchAndRenderQr({ retryIfPending: true });
-            pollTimer = setInterval(() => syncStatusAndCodes({ forceQrFetch: false }), 1500);
+            pollTimer = setInterval(() => syncStatusAndCodes({ forceQrFetch: false }), 3000);
             document.getElementById('autoPollBtn').innerHTML = '<i class="fas fa-sync-alt"></i> <span>Auto-Sinkron: ON</span>';
         }
 
@@ -1485,10 +1446,21 @@
             rules.forEach((r, i) => {
                 const div = document.createElement('div');
                 div.className = 'rule-item';
-                div.innerHTML = `<div><strong>${r.keyword}</strong> -> ${r.reply}</div>`;
+
+                const textWrap = document.createElement('div');
+                const kwEl = document.createElement('strong');
+                kwEl.textContent = r.keyword;
+                const sepEl = document.createTextNode(' -> ');
+                const repEl = document.createTextNode(r.reply);
+                textWrap.append(kwEl, sepEl, repEl);
+
                 const delBtn = document.createElement('button');
-                delBtn.type = 'button'; delBtn.className = 'btn btn-outline btn-small'; delBtn.dataset.idx = String(i); delBtn.textContent = 'Hapus';
-                div.appendChild(delBtn);
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-outline btn-small';
+                delBtn.dataset.idx = String(i);
+                delBtn.textContent = 'Hapus';
+
+                div.append(textWrap, delBtn);
                 replyList.appendChild(div);
             });
         }
