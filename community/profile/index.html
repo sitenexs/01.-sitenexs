@@ -6,7 +6,32 @@
     <title>Profil Anggota & Bisnis — Komunitas Sitenexs</title>
 
     <meta name="description" content="Profil resmi anggota, bisnis, dan aktivitas UMKM yang tergabung dalam ekosistem digital Sitenexs.">
+    <link rel="canonical" id="profileCanonical" href="https://sitenexs.com/community/profile">
     <link rel="icon" type="image/png" href="https://sitenexs.com/assets/logo/logo.png">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Sitenexs">
+    <meta property="og:title" id="ogTitle" content="Profil Anggota & Bisnis — Komunitas Sitenexs">
+    <meta property="og:description" id="ogDescription" content="Profil resmi anggota, bisnis, dan aktivitas UMKM yang tergabung dalam ekosistem digital Sitenexs.">
+    <meta property="og:url" id="ogUrl" content="https://sitenexs.com/community/profile">
+    <meta property="og:image" id="ogImage" content="https://sitenexs.com/assets/logo/logo.png">
+
+    <!-- JSON-LD ProfilePage -->
+    <script type="application/ld+json" id="profileJsonLd">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "name": "Profil Anggota & Bisnis — Komunitas Sitenexs",
+      "url": "https://sitenexs.com/community/profile",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Mitra Sitenexs",
+        "url": "https://sitenexs.com/community/profile",
+        "image": "https://sitenexs.com/assets/logo/logo.png"
+      }
+    }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -196,7 +221,16 @@
         }
         .profile-name { font-size: 1.22rem; font-weight: 700; color: var(--text-main); line-height: 1.28; letter-spacing: -0.01em; }
         .verified-badge { width: 16px; height: 16px; object-fit: contain; }
-        .profile-email { font-size: 0.8rem; font-weight: 400; color: var(--text-soft); margin-bottom: 0.7rem; word-break: break-all; }
+        .profile-email { font-size: 0.8rem; font-weight: 400; color: var(--text-soft); margin-bottom: 0.45rem; word-break: break-all; }
+        .profile-bio {
+            font-size: 0.82rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin-bottom: 0.75rem;
+            white-space: pre-line;
+            word-break: break-word;
+        }
 
         .profile-badges-wrapper {
             display: flex; flex-wrap: wrap; align-items: center;
@@ -223,7 +257,7 @@
         .stat-value { font-weight: 700; font-size: 1.04rem; color: var(--text-main); }
         .stat-label { font-size: 0.66rem; font-weight: 600; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.1rem; }
 
-        /* PROFILE TABS (SEJAJAR SEPERTI account.sitenexs.com) */
+        /* PROFILE TABS */
         .profile-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -442,6 +476,7 @@
                 </div>
 
                 <p id="profileHeaderEmail" class="profile-email" style="display: none;"></p>
+                <p id="profileBioText" class="profile-bio" style="display: none;"></p>
 
                 <div class="profile-badges-wrapper">
                     <span id="profileHeaderBusiness" class="profile-business-tag" style="display: none;">
@@ -519,6 +554,7 @@
         const supabaseUrl = 'https://xqcbyamxiekdxytntlno.supabase.co';
         const avatarBucket = 'profile-photos';
         const logoBucket = 'business-logos';
+        const defaultOgImage = 'https://sitenexs.com/assets/logo/logo.png';
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -539,6 +575,7 @@
         const avatarInitials = document.getElementById('avatarInitials');
         const headerName = document.getElementById('profileHeaderName');
         const headerEmail = document.getElementById('profileHeaderEmail');
+        const profileBioText = document.getElementById('profileBioText');
         const profileHeaderBusiness = document.getElementById('profileHeaderBusiness');
         const profileBusinessLogoImg = document.getElementById('profileBusinessLogoImg');
         const profileBusinessNameText = document.getElementById('profileBusinessNameText');
@@ -550,6 +587,71 @@
         const myPostsContainer = document.getElementById('myPostsContainer');
         const messageBtnContainer = document.getElementById('messageBtnContainer');
         const sendMessageBtn = document.getElementById('sendMessageBtn');
+
+        function buildProfileSummary({ namaLengkap, bisnisNama, bioText, isVerified, isPro }) {
+            const cleanBio = String(bioText || '').trim();
+            if (cleanBio) return cleanBio;
+
+            const parts = [];
+            if (bisnisNama) parts.push(`Bisnis/UMKM: ${bisnisNama}`);
+            if (isVerified && isPro) parts.push('Anggota Terverifikasi & Pro');
+            else if (isVerified) parts.push('Anggota Terverifikasi');
+            else if (isPro) parts.push('Anggota Pro');
+
+            const base = parts.length ? `${namaLengkap} (${parts.join(', ')})` : namaLengkap;
+            return `${base} — Profil publik anggota dan aktivitas komunitas di Sitenexs.`;
+        }
+
+        function updateProfileSeoAndOg({ uid, namaLengkap, bisnisNama, description, imageUrl }) {
+            const cleanName = namaLengkap || 'Mitra Sitenexs';
+            const profileUrl = uid
+                ? `https://sitenexs.com/community/profile?uid=${encodeURIComponent(uid)}`
+                : 'https://sitenexs.com/community/profile';
+            const pageTitle = bisnisNama
+                ? `${cleanName} (${bisnisNama}) — Komunitas Sitenexs`
+                : `${cleanName} — Profil Komunitas Sitenexs`;
+            const finalImage = imageUrl || defaultOgImage;
+
+            document.title = pageTitle;
+
+            const metaDesc = document.querySelector('meta[name="description"]');
+            if (metaDesc) metaDesc.setAttribute('content', description);
+
+            const canonicalEl = document.getElementById('profileCanonical');
+            if (canonicalEl) canonicalEl.setAttribute('href', profileUrl);
+
+            const ogTitleEl = document.getElementById('ogTitle');
+            if (ogTitleEl) ogTitleEl.setAttribute('content', pageTitle);
+
+            const ogDescEl = document.getElementById('ogDescription');
+            if (ogDescEl) ogDescEl.setAttribute('content', description);
+
+            const ogUrlEl = document.getElementById('ogUrl');
+            if (ogUrlEl) ogUrlEl.setAttribute('content', profileUrl);
+
+            const ogImageEl = document.getElementById('ogImage');
+            if (ogImageEl) ogImageEl.setAttribute('content', finalImage);
+
+            const jsonLdEl = document.getElementById('profileJsonLd');
+            if (jsonLdEl) {
+                const payload = {
+                    '@context': 'https://schema.org',
+                    '@type': 'ProfilePage',
+                    name: pageTitle,
+                    description,
+                    url: profileUrl,
+                    mainEntity: {
+                        '@type': 'Person',
+                        name: cleanName,
+                        description,
+                        url: profileUrl,
+                        image: finalImage,
+                        ...(bisnisNama ? { worksFor: { '@type': 'Organization', name: bisnisNama } } : {})
+                    }
+                };
+                jsonLdEl.textContent = JSON.stringify(payload);
+            }
+        }
 
         window.switchProfileTab = function(tab) {
             const isArticles = tab === 'articles';
@@ -846,6 +948,7 @@
                 const userDocSnap = await getDoc(doc(db, 'users', profileUid));
                 let namaLengkap = '';
                 let emailUser = '';
+                let bioText = '';
                 let bisnisNama = '';
                 let paketLangganan = 'Basic';
                 let isVerified = false;
@@ -857,10 +960,12 @@
                     const data = userDocSnap.data();
                     namaLengkap = (data.namaLengkap || (data.namaDepan ? `${data.namaDepan}${data.namaBelakang ? ' ' + data.namaBelakang : ''}` : '') || '').trim();
                     emailUser = (data.email || '').trim();
+                    bioText = (data.bio || data.deskripsi || data.tentang || data.keterangan || '').trim();
                     googlePhotoUrl = (data.googlePhotoUrl || data.photoURL || '').trim();
                     if (data.bisnis && typeof data.bisnis === 'object') {
                         bisnisNama = (data.bisnis.nama || '').trim();
                         logoUrl = (data.bisnis.logoUrl || '').trim();
+                        if (!bioText && data.bisnis.deskripsi) bioText = String(data.bisnis.deskripsi).trim();
                     } else {
                         bisnisNama = (data.bisnisNama || '').trim();
                     }
@@ -879,7 +984,8 @@
                 else if (isVerified) profileHeaderCard.setAttribute('data-tier', 'verified');
                 else profileHeaderCard.removeAttribute('data-tier');
 
-                headerName.innerText = namaLengkap || 'Mitra Sitenexs';
+                const cleanDisplayName = namaLengkap || 'Mitra Sitenexs';
+                headerName.innerText = cleanDisplayName;
 
                 if (emailUser) {
                     headerEmail.innerText = emailUser;
@@ -887,6 +993,16 @@
                 } else {
                     headerEmail.style.display = 'none';
                 }
+
+                const summaryText = buildProfileSummary({
+                    namaLengkap: cleanDisplayName,
+                    bisnisNama,
+                    bioText,
+                    isVerified,
+                    isPro
+                });
+                profileBioText.textContent = summaryText;
+                profileBioText.style.display = 'block';
 
                 if (bisnisNama) {
                     profileBusinessNameText.innerText = bisnisNama;
@@ -902,8 +1018,9 @@
 
                 profileBadgesContainer.innerHTML = buildBadgesHtml(isVerified, isPro, 'verified-badge');
 
-                const initials = getInitials(namaLengkap);
+                const initials = getInitials(cleanDisplayName);
                 avatarInitials.textContent = initials;
+                avatarImg.alt = `Foto profil ${cleanDisplayName}`;
 
                 const profilePhotoUrl = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(profileUid)}/profile-photo?t=${Date.now()}`;
                 let triedGoogleFallback = false;
@@ -911,6 +1028,13 @@
                 avatarImg.onload = () => {
                     avatarImg.hidden = false;
                     avatarInitials.hidden = true;
+                    updateProfileSeoAndOg({
+                        uid: profileUid,
+                        namaLengkap: cleanDisplayName,
+                        bisnisNama,
+                        description: summaryText,
+                        imageUrl: avatarImg.currentSrc || profilePhotoUrl
+                    });
                 };
                 avatarImg.onerror = () => {
                     if (!triedGoogleFallback && googlePhotoUrl && avatarImg.src !== googlePhotoUrl) {
@@ -924,17 +1048,27 @@
                 };
                 avatarImg.src = profilePhotoUrl;
 
+                const resolvedSeoImage = googlePhotoUrl || profilePhotoUrl || defaultOgImage;
+                updateProfileSeoAndOg({
+                    uid: profileUid,
+                    namaLengkap: cleanDisplayName,
+                    bisnisNama,
+                    description: summaryText,
+                    imageUrl: resolvedSeoImage
+                });
+
                 profileUserData = {
                     uid: profileUid,
-                    nama: namaLengkap || 'Mitra Sitenexs',
+                    nama: cleanDisplayName,
+                    bio: summaryText,
                     isVerified,
                     isPro,
                     avatar: googlePhotoUrl || profilePhotoUrl,
                     googlePhotoUrl,
-                    fallbackAvatar: googlePhotoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(namaLengkap || 'U')}&background=2563eb&color=fff`
+                    fallbackAvatar: googlePhotoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(cleanDisplayName)}&background=2563eb&color=fff`
                 };
 
-                await loadPublicUserArticles(profileUid, namaLengkap);
+                await loadPublicUserArticles(profileUid, cleanDisplayName);
                 loadPublicUserPosts(profileUid);
             } catch (err) {
                 console.error('Gagal memuat profil publik:', err);
