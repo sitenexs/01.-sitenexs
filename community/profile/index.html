@@ -755,22 +755,52 @@
             return [`#${cleaned || 'Berita'}`];
         }
 
-        async function loadPublicUserArticles(uid, authorNameFallback = '') {
+        function extractArticlesArray(payload) {
+            if (Array.isArray(payload)) return payload;
+            if (!payload || typeof payload !== 'object') return [];
+            for (const key of ['posts', 'articles', 'data', 'items', 'results']) {
+                if (Array.isArray(payload[key])) return payload[key];
+            }
+            return [];
+        }
+
+        async function loadPublicUserArticles(uid, authorNameFallback = '', userEmailFallback = '') {
             if (!uid || !myArticlesContainer) return;
             try {
-                const res = await fetch(`${BLOG_API_BASE}/posts`, { headers: { Accept: 'application/json' } });
-                if (!res.ok) throw new Error('Gagal mengambil daftar artikel');
+                const res = await fetch(`${BLOG_API_BASE}/posts`, {
+                    headers: { Accept: 'application/json' }
+                });
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
                 const data = await res.json();
-                const allPosts = Array.isArray(data) ? data : (Array.isArray(data.posts) ? data.posts : []);
+                const allPosts = extractArticlesArray(data);
 
                 const normalizedName = String(profileUserData?.nama || authorNameFallback || '').trim().toLowerCase();
+                const normalizedEmail = String(profileUserData?.email || userEmailFallback || headerEmail?.innerText || '').trim().toLowerCase();
+
                 const userArticles = allPosts
                     .filter(p => {
-                        const pUid = p.authorUid || p.author_uid || '';
+                        if (!p || typeof p !== 'object') return false;
+                        const statusVal = String(p.status || '').trim().toLowerCase();
+                        if (statusVal && ['draft', 'archived', 'deleted', 'trash'].includes(statusVal)) {
+                            return false;
+                        }
+
+                        const pUid = String(p.authorUid || p.author_uid || p.uid || p.userId || p.user_id || '').trim();
                         if (pUid && pUid === uid) return true;
-                        return normalizedName && String(p.author || '').trim().toLowerCase() === normalizedName;
+
+                        const pAuthor = String(p.author || p.authorName || p.author_name || p.penulis || '').trim().toLowerCase();
+                        if (normalizedName && pAuthor === normalizedName) return true;
+
+                        const pEmail = String(p.authorEmail || p.author_email || p.email || '').trim().toLowerCase();
+                        return Boolean(normalizedEmail && pEmail && pEmail === normalizedEmail);
                     })
-                    .sort((a, b) => Number(b.id) - Number(a.id));
+                    .sort((a, b) => {
+                        const timeA = Date.parse(a.createdAt || a.created_at || a.publishedAt || a.date || 0) || Number(a.id) || 0;
+                        const timeB = Date.parse(b.createdAt || b.created_at || b.publishedAt || b.date || 0) || Number(b.id) || 0;
+                        return timeB - timeA;
+                    });
 
                 statArticleCount.innerText = String(userArticles.length);
                 articleLikesTotal = userArticles.reduce((sum, item) => sum + (Number(item.likes) || 0), 0);
@@ -815,7 +845,7 @@
                 statArticleCount.innerText = '0';
                 articleLikesTotal = 0;
                 updateTotalLikesUI();
-                myArticlesContainer.innerHTML = '<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size: 0.8rem;">Artikel tidak dapat dimuat saat ini.</div>';
+                myArticlesContainer.innerHTML = `<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size: 0.8rem;">Artikel tidak dapat dimuat saat ini (${escapeHtml(err.message || 'kesalahan jaringan')}).</div>`;
             }
         }
 
@@ -1104,6 +1134,7 @@
                 profileUserData = {
                     uid: profileUid,
                     nama: cleanDisplayName,
+                    email: emailUser,
                     bio: summaryText,
                     isVerified,
                     isPro,
@@ -1112,7 +1143,7 @@
                     fallbackAvatar: googlePhotoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(cleanDisplayName)}&background=2563eb&color=fff`
                 };
 
-                await loadPublicUserArticles(profileUid, cleanDisplayName);
+                await loadPublicUserArticles(profileUid, cleanDisplayName, emailUser);
                 loadPublicUserPosts(profileUid);
             } catch (err) {
                 console.error('Gagal memuat profil publik:', err);
