@@ -588,6 +588,37 @@
         const messageBtnContainer = document.getElementById('messageBtnContainer');
         const sendMessageBtn = document.getElementById('sendMessageBtn');
 
+        function extractGmailPhotoUrl(data = {}) {
+            const candidates = [
+                data.googlePhotoUrl,
+                data.gmailPhotoUrl,
+                data.photoURL,
+                data.photoUrl,
+                data.avatarGoogle,
+                data.fotoGoogle,
+                data.googleAvatar,
+                data.providerPhotoUrl,
+                data.picture
+            ];
+            for (const val of candidates) {
+                const str = String(val || '').trim();
+                if (str && /^https?:\/\//i.test(str)) {
+                    return str;
+                }
+            }
+            return '';
+        }
+
+        function hasManualSupabaseOverride(data = {}) {
+            return Boolean(
+                data.hasCustomPhoto === true ||
+                data.customPhotoUpdatedAt ||
+                data.avatarSource === 'supabase' ||
+                data.photoSource === 'supabase' ||
+                data.customPhotoUrl
+            );
+        }
+
         function buildProfileSummary({ namaLengkap, bisnisNama, bioText, isVerified, isPro }) {
             const cleanBio = String(bioText || '').trim();
             if (cleanBio) return cleanBio;
@@ -829,12 +860,14 @@
                 usersSnap.forEach(dSnap => {
                     const d = dSnap.data();
                     const name = d.namaLengkap || (d.namaDepan ? `${d.namaDepan}${d.namaBelakang ? ' ' + d.namaBelakang : ''}` : '') || 'Pengguna';
-                    const googleAvatar = (d.googlePhotoUrl || d.photoURL || '').trim();
+                    const gmailAvatar = extractGmailPhotoUrl(d);
+                    const supabaseAv = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(dSnap.id)}/profile-photo`;
+                    const useManualSupabase = hasManualSupabaseOverride(d);
                     allRegisteredUsers.push({
                         uid: dSnap.id,
                         nama: name,
-                        avatar: `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(dSnap.id)}/profile-photo`,
-                        googleAvatar
+                        avatar: useManualSupabase ? supabaseAv : (gmailAvatar || supabaseAv),
+                        googleAvatar: gmailAvatar
                     });
                 });
             } catch (err) {
@@ -955,13 +988,15 @@
                 let isPro = false;
                 let logoUrl = '';
                 let googlePhotoUrl = '';
+                let manualSupabasePhoto = false;
 
                 if (userDocSnap.exists()) {
                     const data = userDocSnap.data();
                     namaLengkap = (data.namaLengkap || (data.namaDepan ? `${data.namaDepan}${data.namaBelakang ? ' ' + data.namaBelakang : ''}` : '') || '').trim();
                     emailUser = (data.email || '').trim();
                     bioText = (data.bio || data.deskripsi || data.tentang || data.keterangan || '').trim();
-                    googlePhotoUrl = (data.googlePhotoUrl || data.photoURL || '').trim();
+                    googlePhotoUrl = extractGmailPhotoUrl(data);
+                    manualSupabasePhoto = hasManualSupabaseOverride(data);
                     if (data.bisnis && typeof data.bisnis === 'object') {
                         bisnisNama = (data.bisnis.nama || '').trim();
                         logoUrl = (data.bisnis.logoUrl || '').trim();
@@ -1022,8 +1057,10 @@
                 avatarInitials.textContent = initials;
                 avatarImg.alt = `Foto profil ${cleanDisplayName}`;
 
-                const profilePhotoUrl = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(profileUid)}/profile-photo?t=${Date.now()}`;
-                let triedGoogleFallback = false;
+                const supabasePhotoUrl = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(profileUid)}/profile-photo?t=${Date.now()}`;
+                const initialAvatarSrc = manualSupabasePhoto
+                    ? supabasePhotoUrl
+                    : (googlePhotoUrl || supabasePhotoUrl);
 
                 avatarImg.onload = () => {
                     avatarImg.hidden = false;
@@ -1033,22 +1070,29 @@
                         namaLengkap: cleanDisplayName,
                         bisnisNama,
                         description: summaryText,
-                        imageUrl: avatarImg.currentSrc || profilePhotoUrl
+                        imageUrl: avatarImg.currentSrc || initialAvatarSrc
                     });
                 };
+
                 avatarImg.onerror = () => {
-                    if (!triedGoogleFallback && googlePhotoUrl && avatarImg.src !== googlePhotoUrl) {
-                        triedGoogleFallback = true;
+                    if (avatarImg.src !== googlePhotoUrl && googlePhotoUrl) {
                         avatarImg.src = googlePhotoUrl;
+                        return;
+                    }
+                    if (!manualSupabasePhoto && avatarImg.src === googlePhotoUrl) {
+                        avatarImg.hidden = true;
+                        avatarInitials.textContent = initials;
+                        avatarInitials.hidden = false;
                         return;
                     }
                     avatarImg.hidden = true;
                     avatarInitials.textContent = initials;
                     avatarInitials.hidden = false;
                 };
-                avatarImg.src = profilePhotoUrl;
 
-                const resolvedSeoImage = googlePhotoUrl || profilePhotoUrl || defaultOgImage;
+                avatarImg.src = initialAvatarSrc;
+
+                const resolvedSeoImage = googlePhotoUrl || (manualSupabasePhoto ? supabasePhotoUrl : defaultOgImage);
                 updateProfileSeoAndOg({
                     uid: profileUid,
                     namaLengkap: cleanDisplayName,
@@ -1063,7 +1107,7 @@
                     bio: summaryText,
                     isVerified,
                     isPro,
-                    avatar: googlePhotoUrl || profilePhotoUrl,
+                    avatar: googlePhotoUrl || supabasePhotoUrl,
                     googlePhotoUrl,
                     fallbackAvatar: googlePhotoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(cleanDisplayName)}&background=2563eb&color=fff`
                 };
@@ -1120,10 +1164,10 @@
             const likeDisplay = hideStats ? 'Suka' : `${likeCount > 0 ? likeCount : ''} Suka`;
             const commentDisplay = hideStats ? 'Komentar' : `${comments.length > 0 ? comments.length : ''} Komentar`;
 
-            const authorPhoto = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(authorUid)}/profile-photo`;
-            const authorFallback = (authorUid === profileUid && profileUserData?.googlePhotoUrl)
+            const authorPhoto = (authorUid === profileUid && profileUserData?.googlePhotoUrl)
                 ? profileUserData.googlePhotoUrl
-                : `https://ui-avatars.com/api/?name=${encodeURIComponent(penulis)}&background=2563eb&color=fff`;
+                : `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(authorUid)}/profile-photo`;
+            const authorFallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(penulis)}&background=2563eb&color=fff`;
 
             let commentsHtml = '';
             if (!commentsDisabled) {
