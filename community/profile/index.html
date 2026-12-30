@@ -476,7 +476,7 @@
                 </div>
 
                 <p id="profileHeaderEmail" class="profile-email" style="display: none;"></p>
-                <p id="profileBioText" class="profile-bio" style="display: none;"></p>
+                <p id="profileBioText" class="profile-bio" hidden style="display: none;"></p>
 
                 <div class="profile-badges-wrapper">
                     <span id="profileHeaderBusiness" class="profile-business-tag" style="display: none;">
@@ -998,6 +998,9 @@
                 myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size:0.8rem;">UID Profil tidak ditemukan pada tautan.</div>';
                 myArticlesContainer.innerHTML = '<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size:0.8rem;">-</div>';
                 headerName.innerText = 'Profil Tidak Ditemukan';
+                profileBioText.textContent = '';
+                profileBioText.hidden = true;
+                profileBioText.style.display = 'none';
                 return;
             }
 
@@ -1059,15 +1062,23 @@
                     headerEmail.style.display = 'none';
                 }
 
-                const summaryText = buildProfileSummary({
+                if (bioText) {
+                    profileBioText.textContent = bioText;
+                    profileBioText.hidden = false;
+                    profileBioText.style.display = 'block';
+                } else {
+                    profileBioText.textContent = '';
+                    profileBioText.hidden = true;
+                    profileBioText.style.display = 'none';
+                }
+
+                const seoSummaryText = buildProfileSummary({
                     namaLengkap: cleanDisplayName,
                     bisnisNama,
                     bioText,
                     isVerified,
                     isPro
                 });
-                profileBioText.textContent = summaryText;
-                profileBioText.style.display = 'block';
 
                 if (bisnisNama) {
                     profileBusinessNameText.innerText = bisnisNama;
@@ -1099,7 +1110,7 @@
                         uid: profileUid,
                         namaLengkap: cleanDisplayName,
                         bisnisNama,
-                        description: summaryText,
+                        description: seoSummaryText,
                         imageUrl: avatarImg.currentSrc || initialAvatarSrc
                     });
                 };
@@ -1127,7 +1138,7 @@
                     uid: profileUid,
                     namaLengkap: cleanDisplayName,
                     bisnisNama,
-                    description: summaryText,
+                    description: seoSummaryText,
                     imageUrl: resolvedSeoImage
                 });
 
@@ -1135,7 +1146,7 @@
                     uid: profileUid,
                     nama: cleanDisplayName,
                     email: emailUser,
-                    bio: summaryText,
+                    bio: bioText,
                     isVerified,
                     isPro,
                     avatar: googlePhotoUrl || supabasePhotoUrl,
@@ -1147,6 +1158,9 @@
                 loadPublicUserPosts(profileUid);
             } catch (err) {
                 console.error('Gagal memuat profil publik:', err);
+                profileBioText.textContent = '';
+                profileBioText.hidden = true;
+                profileBioText.style.display = 'none';
                 myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size:0.8rem;">Gagal memuat informasi profil.</div>';
             }
         }
