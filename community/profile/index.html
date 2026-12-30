@@ -467,7 +467,6 @@
             </div>
         </div>
 
-        <!-- TAB SEJAJAR SEPERTI account.sitenexs.com -->
         <div class="profile-tabs" role="tablist">
             <button type="button" id="tabArticlesBtn" class="profile-tab-btn active" role="tab" aria-selected="true" onclick="switchProfileTab('articles')">
                 <i class="fas fa-newspaper"></i> Artikel Dipublikasikan
@@ -728,10 +727,12 @@
                 usersSnap.forEach(dSnap => {
                     const d = dSnap.data();
                     const name = d.namaLengkap || (d.namaDepan ? `${d.namaDepan}${d.namaBelakang ? ' ' + d.namaBelakang : ''}` : '') || 'Pengguna';
+                    const googleAvatar = (d.googlePhotoUrl || d.photoURL || '').trim();
                     allRegisteredUsers.push({
                         uid: dSnap.id,
                         nama: name,
-                        avatar: `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(dSnap.id)}/profile-photo`
+                        avatar: `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(dSnap.id)}/profile-photo`,
+                        googleAvatar
                     });
                 });
             } catch (err) {
@@ -762,7 +763,7 @@
                 const filtered = allRegisteredUsers.filter(u => u.nama.toLowerCase().includes(queryStr));
                 if (filtered.length > 0) {
                     dropdown.innerHTML = filtered.map(u => {
-                        const fallbackAv = `https://ui-avatars.com/api/?name=${encodeURIComponent(u.nama)}&background=2563eb&color=fff`;
+                        const fallbackAv = u.googleAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.nama)}&background=2563eb&color=fff`;
                         return `
                             <div class="mention-item" onclick="selectMention('${postId}', '${u.nama.replace(/'/g, "\\'")}')">
                                 <img src="${u.avatar}" onerror="this.onerror=null; this.src='${fallbackAv}'">
@@ -850,11 +851,13 @@
                 let isVerified = false;
                 let isPro = false;
                 let logoUrl = '';
+                let googlePhotoUrl = '';
 
                 if (userDocSnap.exists()) {
                     const data = userDocSnap.data();
                     namaLengkap = (data.namaLengkap || (data.namaDepan ? `${data.namaDepan}${data.namaBelakang ? ' ' + data.namaBelakang : ''}` : '') || '').trim();
                     emailUser = (data.email || '').trim();
+                    googlePhotoUrl = (data.googlePhotoUrl || data.photoURL || '').trim();
                     if (data.bisnis && typeof data.bisnis === 'object') {
                         bisnisNama = (data.bisnis.nama || '').trim();
                         logoUrl = (data.bisnis.logoUrl || '').trim();
@@ -903,8 +906,18 @@
                 avatarInitials.textContent = initials;
 
                 const profilePhotoUrl = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(profileUid)}/profile-photo?t=${Date.now()}`;
-                avatarImg.onload = () => { avatarImg.hidden = false; avatarInitials.hidden = true; };
+                let triedGoogleFallback = false;
+
+                avatarImg.onload = () => {
+                    avatarImg.hidden = false;
+                    avatarInitials.hidden = true;
+                };
                 avatarImg.onerror = () => {
+                    if (!triedGoogleFallback && googlePhotoUrl && avatarImg.src !== googlePhotoUrl) {
+                        triedGoogleFallback = true;
+                        avatarImg.src = googlePhotoUrl;
+                        return;
+                    }
                     avatarImg.hidden = true;
                     avatarInitials.textContent = initials;
                     avatarInitials.hidden = false;
@@ -916,8 +929,9 @@
                     nama: namaLengkap || 'Mitra Sitenexs',
                     isVerified,
                     isPro,
-                    avatar: profilePhotoUrl,
-                    fallbackAvatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(namaLengkap || 'U')}&background=2563eb&color=fff`
+                    avatar: googlePhotoUrl || profilePhotoUrl,
+                    googlePhotoUrl,
+                    fallbackAvatar: googlePhotoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(namaLengkap || 'U')}&background=2563eb&color=fff`
                 };
 
                 await loadPublicUserArticles(profileUid, namaLengkap);
@@ -973,7 +987,9 @@
             const commentDisplay = hideStats ? 'Komentar' : `${comments.length > 0 ? comments.length : ''} Komentar`;
 
             const authorPhoto = `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(authorUid)}/profile-photo`;
-            const authorFallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(penulis)}&background=2563eb&color=fff`;
+            const authorFallback = (authorUid === profileUid && profileUserData?.googlePhotoUrl)
+                ? profileUserData.googlePhotoUrl
+                : `https://ui-avatars.com/api/?name=${encodeURIComponent(penulis)}&background=2563eb&color=fff`;
 
             let commentsHtml = '';
             if (!commentsDisabled) {
