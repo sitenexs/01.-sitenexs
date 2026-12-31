@@ -222,15 +222,17 @@
         .profile-name { font-size: 1.22rem; font-weight: 700; color: var(--text-main); line-height: 1.28; letter-spacing: -0.01em; }
         .verified-badge { width: 16px; height: 16px; object-fit: contain; }
         .profile-email { font-size: 0.8rem; font-weight: 400; color: var(--text-soft); margin-bottom: 0.35rem; word-break: break-all; }
-        .profile-phone {
+        .profile-phone,
+        .profile-meta-public {
             font-size: 0.78rem;
             font-weight: 500;
             color: var(--text-muted);
-            margin-bottom: 0.45rem;
-            display: inline-flex;
+            margin-bottom: 0.4rem;
+            display: flex;
             align-items: center;
             gap: 0.38rem;
             flex-wrap: wrap;
+            word-break: break-word;
         }
         .profile-phone a { color: var(--text-main); font-weight: 600; }
         .profile-phone a:hover { color: var(--primary); text-decoration: underline; }
@@ -515,6 +517,14 @@
                         <i class="fas fa-check-circle"></i> Terverifikasi
                     </span>
                 </div>
+                <div id="profileHeaderAddress" class="profile-meta-public" hidden style="display: none;">
+                    <i class="fas fa-location-dot" style="font-size: 0.72rem; color: var(--primary);"></i>
+                    <span id="profileAddressText"></span>
+                </div>
+                <div id="profileHeaderEducation" class="profile-meta-public" hidden style="display: none;">
+                    <i class="fas fa-graduation-cap" style="font-size: 0.72rem; color: var(--primary);"></i>
+                    <span id="profileEducationText"></span>
+                </div>
                 <p id="profileBioText" class="profile-bio" hidden style="display: none;"></p>
 
                 <div class="profile-badges-wrapper">
@@ -633,6 +643,10 @@
         const headerEmail = document.getElementById('profileHeaderEmail');
         const profileHeaderPhone = document.getElementById('profileHeaderPhone');
         const profilePhoneLink = document.getElementById('profilePhoneLink');
+        const profileHeaderAddress = document.getElementById('profileHeaderAddress');
+        const profileAddressText = document.getElementById('profileAddressText');
+        const profileHeaderEducation = document.getElementById('profileHeaderEducation');
+        const profileEducationText = document.getElementById('profileEducationText');
         const profileBioText = document.getElementById('profileBioText');
         const profileHeaderBusiness = document.getElementById('profileHeaderBusiness');
         const profileBusinessLogoImg = document.getElementById('profileBusinessLogoImg');
@@ -762,12 +776,14 @@
             return `${supabaseUrl}/storage/v1/object/public/${avatarBucket}/${encodeURIComponent(uid)}/profile-photo`;
         }
 
-        function buildProfileSummary({ namaLengkap, bisnisNama, bioText, isVerified, isPro }) {
+        function buildProfileSummary({ namaLengkap, bisnisNama, bioText, addressText, educationText, isVerified, isPro }) {
             const cleanBio = String(bioText || '').trim();
             if (cleanBio) return cleanBio;
 
             const parts = [];
             if (bisnisNama) parts.push(`Bisnis/UMKM: ${bisnisNama}`);
+            if (addressText) parts.push(`Alamat: ${addressText}`);
+            if (educationText) parts.push(`Pendidikan: ${educationText}`);
             if (isVerified && isPro) parts.push('Anggota Terverifikasi & Pro');
             else if (isVerified) parts.push('Anggota Terverifikasi');
             else if (isPro) parts.push('Anggota Pro');
@@ -1289,6 +1305,10 @@
                 let phoneNumber = '';
                 let isPhoneVerified = false;
                 let showPhonePublic = false;
+                let addressText = '';
+                let showAddressPublic = false;
+                let educationText = '';
+                let showEducationPublic = false;
                 let bioText = '';
                 let bisnisNama = '';
                 let paketLangganan = 'Basic';
@@ -1319,6 +1339,22 @@
                         data.tampilkanTeleponPublik ||
                         data.isPhonePublic ||
                         data.teleponPublik
+                    );
+
+                    addressText = String(data.alamat || data.address || '').trim();
+                    showAddressPublic = Boolean(
+                        data.showAddressPublic ||
+                        data.tampilkanAlamatPublik ||
+                        data.isAddressPublic ||
+                        data.alamatPublik
+                    );
+
+                    educationText = String(data.pendidikan || data.education || '').trim();
+                    showEducationPublic = Boolean(
+                        data.showEducationPublic ||
+                        data.tampilkanPendidikanPublik ||
+                        data.isEducationPublic ||
+                        data.pendidikanPublik
                     );
 
                     bioText = (data.bio || data.deskripsi || data.tentang || data.keterangan || '').trim();
@@ -1366,6 +1402,28 @@
                     profileHeaderPhone.style.display = 'none';
                 }
 
+                const publicAddressText = (addressText && showAddressPublic) ? addressText : '';
+                if (publicAddressText) {
+                    profileAddressText.textContent = publicAddressText;
+                    profileHeaderAddress.hidden = false;
+                    profileHeaderAddress.style.display = 'flex';
+                } else {
+                    profileAddressText.textContent = '';
+                    profileHeaderAddress.hidden = true;
+                    profileHeaderAddress.style.display = 'none';
+                }
+
+                const publicEducationText = (educationText && showEducationPublic) ? educationText : '';
+                if (publicEducationText) {
+                    profileEducationText.textContent = publicEducationText;
+                    profileHeaderEducation.hidden = false;
+                    profileHeaderEducation.style.display = 'flex';
+                } else {
+                    profileEducationText.textContent = '';
+                    profileHeaderEducation.hidden = true;
+                    profileHeaderEducation.style.display = 'none';
+                }
+
                 rawProfileBio = bioText;
                 renderBioWithMentions();
 
@@ -1373,6 +1431,8 @@
                     namaLengkap: cleanDisplayName,
                     bisnisNama,
                     bioText,
+                    addressText: publicAddressText,
+                    educationText: publicEducationText,
                     isVerified,
                     isPro
                 });
@@ -1412,6 +1472,8 @@
                     nama: cleanDisplayName,
                     email: emailUser,
                     bio: bioText,
+                    alamat: publicAddressText,
+                    pendidikan: publicEducationText,
                     isVerified,
                     isPro,
                     avatar: avatarUrls.primarySupabaseUrl,
