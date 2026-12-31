@@ -293,12 +293,15 @@
         const forumBucket = 'forum-photos';
         const AD_PAYMENT_BASE_URL = 'https://sitenexs.com/community/ads/';
         const COMMUNITY_HOME_URL = 'https://sitenexs.com/community/';
+        const SESSION_CHECK_ENDPOINT = 'https://account.sitenexs.com/__session';
+        const SIGN_IN_URL = 'https://account.sitenexs.com/sign-in/';
         const forumCollection = collection(db, "forum_posts");
 
         let currentUserData = null;
         let allRegisteredUsers = [];
         let cleanupIncomingRedirect = null;
         let cleanupOngoingBanner = null;
+        let authResolved = false;
 
         const form = document.getElementById('createPostForm');
         const submitBtn = document.getElementById('submitPostBtn');
@@ -358,6 +361,24 @@
             document.getElementById('imagePreview').src = '';
         };
 
+        async function readCloudflareSession() {
+            try {
+                const res = await fetch(SESSION_CHECK_ENDPOINT, {
+                    method: 'GET',
+                    credentials: 'include',
+                    cache: 'no-store'
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && data.authenticated && data.user && data.user.uid) {
+                    return data.user;
+                }
+                return null;
+            } catch (_) {
+                return null;
+            }
+        }
+
         async function fetchAllUsersForMention() {
             try {
                 const usersSnap = await getDocs(collection(db, "users"));
@@ -415,14 +436,19 @@
         }
 
         async function initComposerUser(uid, fallbackName = "Mitra Sitenexs") {
-            await setNavbarUserProfile(uid);
-            const profile = await fetchNormalizedUserProfile(db, uid, { forceRefresh: true });
+            const cleanUid = String(uid);
+            localStorage.setItem('sitenexs_logged_in', 'true');
+            localStorage.setItem('sitenexs_uid', cleanUid);
+            authResolved = true;
+
+            await setNavbarUserProfile(cleanUid);
+            const profile = await fetchNormalizedUserProfile(db, cleanUid, { forceRefresh: true });
             const namaLengkap = profile.displayName || fallbackName;
-            const photoUrl = `${getUserAvatarUrl(uid)}?t=${Date.now()}`;
+            const photoUrl = `${getUserAvatarUrl(cleanUid)}?t=${Date.now()}`;
             const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(namaLengkap)}&background=2563eb&color=fff`;
 
             currentUserData = {
-                uid,
+                uid: cleanUid,
                 nama: namaLengkap,
                 isVerified: Boolean(profile.isVerified),
                 avatar: photoUrl,
@@ -436,7 +462,7 @@
             if (cleanupIncomingRedirect) cleanupIncomingRedirect();
             cleanupIncomingRedirect = attachForcedIncomingCallRedirect({
                 rtdb,
-                currentUid: uid,
+                currentUid: cleanUid,
                 callPageUrl: DEFAULT_CALL_PAGE_URL,
                 fallbackPeerName: namaLengkap
             });
@@ -444,7 +470,7 @@
             if (cleanupOngoingBanner) cleanupOngoingBanner();
             cleanupOngoingBanner = attachOngoingCallBanner({
                 rtdb,
-                currentUid: uid,
+                currentUid: cleanUid,
                 bannerElement: document.getElementById('activeCallBanner'),
                 textElement: document.getElementById('activeCallBannerText'),
                 iconElement: document.getElementById('activeCallBannerIcon'),
@@ -453,28 +479,54 @@
             });
         }
 
+        async function resolveSessionAndInit(firebaseUser = null) {
+            const cfUser = await readCloudflareSession();
+            if (cfUser && cfUser.uid) {
+                await initComposerUser(String(cfUser.uid), cfUser.name || cfUser.displayName || "Mitra Sitenexs");
+                return;
+            }
+            if (firebaseUser && firebaseUser.uid) {
+                await initComposerUser(firebaseUser.uid, firebaseUser.displayName);
+                return;
+            }
+            const savedUid = localStorage.getItem('sitenexs_uid');
+            const isLogged = localStorage.getItem('sitenexs_logged_in') === 'true';
+            if (isLogged && savedUid) {
+                await initComposerUser(savedUid);
+                return;
+            }
+            if (!authResolved) {
+                window.location.href = SIGN_IN_URL;
+            }
+        }
+
+        resolveSessionAndInit(auth.currentUser);
+
         onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                await initComposerUser(user.uid, user.displayName);
-            } else {
-                const savedUid = localStorage.getItem('sitenexs_uid');
-                const isLogged = localStorage.getItem('sitenexs_logged_in') === 'true';
-                if (isLogged && savedUid) {
-                    await initComposerUser(savedUid);
-                } else {
-                    window.location.href = "https://account.sitenexs.com/sign-in/";
-                }
+            await resolveSessionAndInit(user);
+        });
+
+        window.addEventListener('message', async (event) => {
+            const allowedOrigins = ['https://account.sitenexs.com', 'https://sitenexs.com', window.location.origin];
+            if (!allowedOrigins.includes(event.origin)) return;
+            if (event.data && event.data.type === 'sitenexs-auth-state') {
+                await resolveSessionAndInit(auth.currentUser);
             }
         });
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const cfUser = !currentUserData ? await readCloudflareSession() : null;
+            if (cfUser && cfUser.uid && !currentUserData) {
+                await initComposerUser(String(cfUser.uid), cfUser.name || cfUser.displayName || "Mitra Sitenexs");
+            }
+
             const savedUid = localStorage.getItem('sitenexs_uid');
             const activeUser = currentUserData || auth.currentUser;
             const uidVal = activeUser ? activeUser.uid : savedUid;
 
             if (!uidVal) {
-                window.location.href = "https://account.sitenexs.com/sign-in/";
+                window.location.href = SIGN_IN_URL;
                 return;
             }
 
