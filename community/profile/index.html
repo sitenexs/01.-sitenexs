@@ -536,11 +536,18 @@
 
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
-        import { getAuth, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
+        import { getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
         import { getFirestore, doc, getDoc, updateDoc, arrayUnion, arrayRemove, collection, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
 
         const BLOG_API_BASE = 'https://blog-sitenexs.sitenexs.workers.dev/api';
         const BLOG_ORIGIN = 'https://blog.sitenexs.com';
+        const SESSION_CHECK_ENDPOINT = 'https://account.sitenexs.com/__session';
+        const SIGN_IN_URL = 'https://account.sitenexs.com/sign-in/';
+        const ALLOWED_MESSAGE_ORIGINS = [
+            'https://account.sitenexs.com',
+            'https://sitenexs.com',
+            window.location.origin
+        ];
 
         const firebaseConfig = {
             apiKey: 'AIzaSyDuN4zlRaSnmcUSuXE_E84IE7d3Mz8E-N4',
@@ -568,6 +575,8 @@
         const urlParams = new URLSearchParams(window.location.search);
         const profileUid = urlParams.get('uid');
 
+        let viewerUid = localStorage.getItem('sitenexs_uid') || '';
+        let viewerUserData = null;
         let profileUserData = null;
         let allRegisteredUsers = [];
         const userBadgesMap = new Map();
@@ -593,6 +602,78 @@
         const myPostsContainer = document.getElementById('myPostsContainer');
         const messageBtnContainer = document.getElementById('messageBtnContainer');
         const sendMessageBtn = document.getElementById('sendMessageBtn');
+
+        async function readCloudflareSession() {
+            try {
+                const res = await fetch(SESSION_CHECK_ENDPOINT, {
+                    method: 'GET',
+                    credentials: 'include',
+                    cache: 'no-store'
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && data.authenticated && data.user && data.user.uid) {
+                    return data.user;
+                }
+                return null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function updateMessageButtonVisibility() {
+            const activeUid = viewerUid || localStorage.getItem('sitenexs_uid') || '';
+            if (profileUid && activeUid && activeUid !== profileUid) {
+                messageBtnContainer.style.display = 'flex';
+                sendMessageBtn.href = `https://sitenexs.com/community/messages/chat/?to=${encodeURIComponent(profileUid)}`;
+            } else {
+                messageBtnContainer.style.display = 'none';
+            }
+        }
+
+        async function syncViewerSession(firebaseUser = null) {
+            const cfUser = await readCloudflareSession();
+            const resolvedUser = (cfUser && cfUser.uid)
+                ? cfUser
+                : ((firebaseUser && firebaseUser.uid) ? firebaseUser : null);
+
+            if (resolvedUser && resolvedUser.uid) {
+                viewerUid = String(resolvedUser.uid);
+                try {
+                    localStorage.setItem('sitenexs_logged_in', 'true');
+                    localStorage.setItem('sitenexs_uid', viewerUid);
+                    if (cfUser && cfUser.uid) {
+                        localStorage.setItem('sitenexs_cf_session', JSON.stringify(cfUser));
+                    }
+                } catch (_) {}
+
+                const displayName = (
+                    resolvedUser.displayName ||
+                    resolvedUser.namaLengkap ||
+                    resolvedUser.name ||
+                    (resolvedUser.email ? resolvedUser.email.split('@')[0] : '') ||
+                    'Mitra Sitenexs'
+                ).trim();
+                const gmailPhoto = extractGmailPhotoUrl(resolvedUser);
+                viewerUserData = {
+                    uid: viewerUid,
+                    nama: displayName,
+                    email: (resolvedUser.email || '').trim(),
+                    isVerified: Boolean(resolvedUser.isVerified),
+                    avatar: buildSupabaseAvatarUrl(viewerUid),
+                    fallbackAvatar: gmailPhoto || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=2563eb&color=fff`
+                };
+            } else if (!firebaseUser) {
+                viewerUid = '';
+                viewerUserData = null;
+                try {
+                    localStorage.removeItem('sitenexs_cf_session');
+                } catch (_) {}
+            }
+
+            updateMessageButtonVisibility();
+            return viewerUid;
+        }
 
         function readSessionCache(key) {
             try {
@@ -1118,11 +1199,7 @@
                 return;
             }
 
-            const myUid = localStorage.getItem('sitenexs_uid');
-            if (myUid && myUid !== profileUid) {
-                messageBtnContainer.style.display = 'flex';
-                sendMessageBtn.href = `https://sitenexs.com/community/messages/chat/?to=${encodeURIComponent(profileUid)}`;
-            }
+            await syncViewerSession(auth.currentUser);
 
             try {
                 const userDocSnap = await getDoc(doc(db, 'users', profileUid));
@@ -1234,7 +1311,6 @@
                     fallbackAvatar: avatarUrls.fallbackInitialsAvatar
                 };
 
-                // Muat artikel, postingan, dan direktori user secara paralel agar tidak saling menunggu
                 await Promise.allSettled([
                     loadPublicUserArticles(profileUid, cleanDisplayName, emailUser),
                     loadPublicUserPosts(profileUid),
@@ -1288,7 +1364,7 @@
             const hideStats = data.hideStats === true;
             const likeCount = Array.isArray(data.likes) ? data.likes.length : 0;
             const comments = Array.isArray(data.comments) ? data.comments : [];
-            const savedUid = localStorage.getItem('sitenexs_uid');
+            const savedUid = viewerUid || localStorage.getItem('sitenexs_uid');
             const isLiked = Array.isArray(data.likes) && data.likes.includes(savedUid);
 
             const likeDisplay = hideStats ? 'Suka' : `${likeCount > 0 ? likeCount : ''} Suka`;
@@ -1336,7 +1412,8 @@
                 }
             }
 
-            const activeAvatarUrl = profileUserData ? profileUserData.avatar : authorFallback;
+            const activeAvatarUrl = viewerUserData ? viewerUserData.avatar : (profileUserData ? profileUserData.avatar : authorFallback);
+            const activeFallbackUrl = viewerUserData ? viewerUserData.fallbackAvatar : authorFallback;
 
             return `
                 <article class="post-card" data-post-id="${postId}" data-hide-stats="${hideStats ? '1' : '0'}" id="post-${postId}">
@@ -1379,7 +1456,7 @@
                     <div class="comments-section" id="comments-${postId}">
                         <div class="comment-list">${commentsHtml}</div>
                         <form class="comment-form" onsubmit="submitComment(event, '${postId}')">
-                            <img src="${activeAvatarUrl}" class="comment-form-avatar" onerror="this.onerror=null; this.src='${authorFallback}';">
+                            <img src="${activeAvatarUrl}" class="comment-form-avatar" onerror="this.onerror=null; this.src='${activeFallbackUrl}';">
                             <div class="comment-input-wrapper">
                                 <input type="text" id="comment-input-${postId}" class="comment-input" placeholder="Tulis komentar atau ketik @..." oninput="handleCommentInput(event, '${postId}')" required>
                                 <div class="mention-dropdown" id="mention-dropdown-${postId}"></div>
@@ -1392,9 +1469,9 @@
         }
 
         window.toggleLike = async function(postId, btnEl) {
-            const savedUid = localStorage.getItem('sitenexs_uid');
+            const savedUid = await syncViewerSession(auth.currentUser);
             if (!savedUid) {
-                window.location.href = 'https://account.sitenexs.com/sign-in/';
+                window.location.href = SIGN_IN_URL;
                 return;
             }
             if (isLikingInFlight) return;
@@ -1449,9 +1526,9 @@
 
         window.submitComment = async function(event, postId) {
             event.preventDefault();
-            const savedUid = localStorage.getItem('sitenexs_uid');
+            const savedUid = await syncViewerSession(auth.currentUser);
             if (!savedUid) {
-                window.location.href = 'https://account.sitenexs.com/sign-in/';
+                window.location.href = SIGN_IN_URL;
                 return;
             }
             const inputEl = document.getElementById(`comment-input-${postId}`);
@@ -1461,8 +1538,8 @@
             await updateDoc(doc(db, 'forum_posts', postId), {
                 comments: arrayUnion({
                     authorUid: savedUid,
-                    penulis: profileUserData?.nama || 'Mitra Sitenexs',
-                    isVerified: Boolean(profileUserData?.isVerified),
+                    penulis: viewerUserData?.nama || 'Mitra Sitenexs',
+                    isVerified: Boolean(viewerUserData?.isVerified),
                     isi: text,
                     createdAt: new Date().toISOString()
                 })
@@ -1502,6 +1579,17 @@
         document.addEventListener('click', (e) => {
             if (document.body.classList.contains('forum-focus-mode') && !e.target.closest('.post-card.focused-card')) {
                 exitFocusMode();
+            }
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            await syncViewerSession(user);
+        });
+
+        window.addEventListener('message', async (event) => {
+            if (!ALLOWED_MESSAGE_ORIGINS.includes(event.origin)) return;
+            if (event.data && event.data.type === 'sitenexs-auth-state') {
+                await syncViewerSession(auth.currentUser);
             }
         });
 
