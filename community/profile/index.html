@@ -605,7 +605,7 @@
         const ARTICLES_CACHE_KEY = 'sitenexs_blog_posts_cache_v1';
         const USERS_CACHE_KEY = 'sitenexs_users_map_cache_v1';
         const POSTS_CACHE_PREFIX = 'sitenexs_profile_posts_cache_v1_';
-        const CACHE_TTL_MS = 2 * 60 * 1000; // 2 menit
+        const CACHE_TTL_MS = 2 * 60 * 1000;
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -1033,7 +1033,6 @@
         async function loadPublicUserArticles(uid, authorNameFallback = '', userEmailFallback = '') {
             if (!uid || !myArticlesContainer) return;
 
-            // Tampilkan cache instan jika tersedia (stale-while-revalidate)
             const staleArticles = readSessionCache(ARTICLES_CACHE_KEY, true);
             if (Array.isArray(staleArticles)) {
                 filterAndRenderArticles(staleArticles, uid, authorNameFallback, userEmailFallback);
@@ -1123,7 +1122,11 @@
                 const list = [];
                 usersSnap.forEach(dSnap => {
                     const d = dSnap.data();
-                    const name = d.namaLengkap || (d.namaDepan ? `${d.namaDepan}${d.namaBelakang ? ' ' + d.namaBelakang : ''}` : '') || 'Pengguna';
+                    const hasNameParts = ('namaDepan' in d) || ('namaBelakang' in d);
+                    const composedName = hasNameParts
+                        ? `${d.namaDepan || ''} ${d.namaBelakang || ''}`.trim()
+                        : (d.namaLengkap || '');
+                    const name = composedName || 'Pengguna';
                     const gmailAvatar = extractGmailPhotoUrl(d);
                     const supabaseAv = buildSupabaseAvatarUrl(dSnap.id);
                     list.push({
@@ -1274,7 +1277,6 @@
                 return;
             }
 
-            // Mulai ambil semua data secara paralel sejak awal agar loading lebih cepat
             const sessionPromise = syncViewerSession(auth.currentUser);
             const usersPromise = fetchAllUsersForMention();
             const postsPromise = loadPublicUserPosts(profileUid);
@@ -1297,12 +1299,27 @@
 
                 if (userDocSnap.exists()) {
                     const data = userDocSnap.data();
-                    namaLengkap = (data.namaLengkap || (data.namaDepan ? `${data.namaDepan}${data.namaBelakang ? ' ' + data.namaBelakang : ''}` : '') || '').trim();
+                    const hasNameFields = ('namaDepan' in data) || ('namaBelakang' in data);
+                    namaLengkap = hasNameFields
+                        ? `${data.namaDepan || ''} ${data.namaBelakang || ''}`.trim()
+                        : String(data.namaLengkap || '').trim();
                     emailUser = (data.email || '').trim();
 
-                    phoneNumber = String(data.noTelepon || data.telepon || data.phoneNumber || data.phone || data.whatsapp || '').trim();
-                    isPhoneVerified = Boolean(data.phoneVerified || data.isPhoneVerified || data.teleponTerverifikasi || data.noTeleponTerverifikasi);
-                    showPhonePublic = Boolean(data.showPhonePublic || data.tampilkanTeleponPublik || data.isPhonePublic || data.teleponPublik);
+                    const rawPhone = data.noTelepon || data.telepon || data.phoneNumber || data.phone || data.whatsapp || (data.noWa ? `+${data.noWa}` : '');
+                    phoneNumber = String(rawPhone || '').trim();
+                    isPhoneVerified = Boolean(
+                        data.waVerified ||
+                        data.phoneVerified ||
+                        data.isPhoneVerified ||
+                        data.teleponTerverifikasi ||
+                        data.noTeleponTerverifikasi
+                    );
+                    showPhonePublic = Boolean(
+                        data.showPhonePublic ||
+                        data.tampilkanTeleponPublik ||
+                        data.isPhonePublic ||
+                        data.teleponPublik
+                    );
 
                     bioText = (data.bio || data.deskripsi || data.tentang || data.keterangan || '').trim();
                     googlePhotoUrl = extractGmailPhotoUrl(data);
@@ -1402,7 +1419,6 @@
                     fallbackAvatar: avatarUrls.fallbackInitialsAvatar
                 };
 
-                // Re-filter artikel jika nama/email profil baru tersedia setelah doc user selesai dimuat
                 if (Array.isArray(cachedAllPosts)) {
                     filterAndRenderArticles(cachedAllPosts, profileUid, cleanDisplayName, emailUser);
                 }
