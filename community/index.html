@@ -328,7 +328,7 @@
             }
         }
 
-        /* COMPOSER / KOTAK BUAT POSTINGAN ASLI SOSIAL MEDIA (TINGGI TETAP STABIL SAAT LOADING) */
+        /* COMPOSER / KOTAK BUAT POSTINGAN ASLI SOSIAL MEDIA */
         .create-post-box {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
@@ -508,10 +508,109 @@
             font-size: 0.98rem; font-weight: 800; margin-bottom: 0.35rem;
             line-height: 1.35; color: var(--text-main); word-break: break-word;
         }
+        .post-content-wrapper {
+            margin-bottom: 0.75rem;
+        }
         .post-content {
-            font-size: 0.84rem; color: #1e293b; margin-bottom: 0.75rem;
+            font-size: 0.84rem; color: #1e293b;
             line-height: 1.52; white-space: pre-wrap; word-break: break-word;
         }
+        .post-inline-link {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            word-break: break-all;
+        }
+        .post-inline-link:hover {
+            color: var(--primary-dark);
+        }
+        .read-more-btn {
+            display: inline;
+            background: transparent;
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0 0.15rem;
+            margin-left: 0.2rem;
+            text-decoration: none;
+        }
+        .read-more-btn:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        /* KARTU PRATINJAU LINK (OG CARD) */
+        .link-og-card {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: #f8fafc;
+            margin-bottom: 0.75rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .link-og-card:hover {
+            border-color: var(--border-accent);
+            background: #f1f5f9;
+            box-shadow: var(--shadow-sm);
+        }
+        .link-og-cover {
+            width: 100%;
+            max-height: 175px;
+            object-fit: cover;
+            background: var(--bg-alt);
+            border-bottom: 1px solid var(--border-subtle);
+            display: block;
+        }
+        .link-og-body {
+            padding: 0.65rem 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 0;
+        }
+        .link-og-domain {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+        .link-og-favicon {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .link-og-title {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.32;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+        .link-og-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+
         /* UKURAN FOTO SESUAI FOTO ASLI (TIDAK TERPOTONG), LEBAR KARTU TETAP STABIL SAAT LOADING */
         .post-image {
             width: 100%;
@@ -843,6 +942,292 @@
         const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
         const NOTIF_PROMPT_SHOWN_KEY = 'sitenexs_notif_prompt_shown';
 
+        const TEXT_TRUNCATE_CHAR_LIMIT = 260;
+        const TEXT_TRUNCATE_LINE_LIMIT = 5;
+        const expandedPostIds = new Set();
+        const ogMetadataCache = new Map();
+        const ogMetadataInFlight = new Map();
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeHttpUrl(rawUrl) {
+            const trimmed = String(rawUrl || '').trim();
+            if (!trimmed) return '';
+            const candidate = /^https?:\/\//i.test(trimmed)
+                ? trimmed
+                : (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/[^\s]*)?$/.test(trimmed) ? `https://${trimmed}` : '');
+            if (!candidate) return '';
+            try {
+                const parsed = new URL(candidate);
+                if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                    return parsed.toString();
+                }
+            } catch (_) {}
+            return '';
+        }
+
+        function extractUrlsFromText(text, fallbackUrl = '') {
+            const results = [];
+            const seen = new Set();
+            const rawText = String(text || '');
+            const urlRegex = /(https?:\/\/[^\s<>"']+|(?:www\.)?[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+(?:\/[^\s<>"']*)?)/gi;
+            let match;
+            while ((match = urlRegex.exec(rawText)) !== null) {
+                const cleanedMatch = match[0].replace(/[),.!?;:]+$/g, '');
+                const safeUrl = sanitizeHttpUrl(cleanedMatch);
+                if (safeUrl && !seen.has(safeUrl)) {
+                    seen.add(safeUrl);
+                    results.push({ raw: match[0], cleanRaw: cleanedMatch, url: safeUrl });
+                }
+            }
+
+            if (results.length === 0 && fallbackUrl) {
+                const safeFallback = sanitizeHttpUrl(fallbackUrl);
+                if (safeFallback && !seen.has(safeFallback)) {
+                    seen.add(safeFallback);
+                    results.push({ raw: fallbackUrl, cleanRaw: fallbackUrl, url: safeFallback });
+                }
+            }
+
+            return results;
+        }
+
+        function getDomainFromUrl(safeUrl) {
+            try {
+                return new URL(safeUrl).hostname.replace(/^www\./i, '');
+            } catch (_) {
+                return safeUrl;
+            }
+        }
+
+        function buildDefaultOgMeta(safeUrl, postData = {}) {
+            const domain = getDomainFromUrl(safeUrl);
+            const customOg = postData.linkPreview || postData.og || {};
+            const title = String(customOg.title || postData.linkTitle || postData.judul || domain).trim();
+            const description = String(
+                customOg.description ||
+                postData.linkDescription ||
+                `Kunjungi tautan ${domain} untuk melihat detail lengkapnya.`
+            ).trim();
+            const image = sanitizeHttpUrl(customOg.image || postData.linkImage || '');
+            const favicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+            return {
+                url: safeUrl,
+                domain,
+                title,
+                description,
+                image,
+                favicon
+            };
+        }
+
+        async function fetchOpenGraphMetadata(safeUrl, postData = {}) {
+            const fallbackMeta = buildDefaultOgMeta(safeUrl, postData);
+            if (postData.linkPreview || postData.og || postData.linkTitle || postData.linkDescription || postData.linkImage) {
+                ogMetadataCache.set(safeUrl, fallbackMeta);
+                return fallbackMeta;
+            }
+
+            if (ogMetadataCache.has(safeUrl)) {
+                return ogMetadataCache.get(safeUrl);
+            }
+            if (ogMetadataInFlight.has(safeUrl)) {
+                return ogMetadataInFlight.get(safeUrl);
+            }
+
+            const promise = (async () => {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 3500);
+                    const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(safeUrl)}`, {
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    if (res.ok) {
+                        const json = await res.json();
+                        const d = json?.data || {};
+                        const resolved = {
+                            url: safeUrl,
+                            domain: fallbackMeta.domain,
+                            title: String(d.title || fallbackMeta.title).trim(),
+                            description: String(d.description || fallbackMeta.description).trim(),
+                            image: sanitizeHttpUrl(d.image?.url || '') || fallbackMeta.image,
+                            favicon: sanitizeHttpUrl(d.logo?.url || '') || fallbackMeta.favicon
+                        };
+                        ogMetadataCache.set(safeUrl, resolved);
+                        return resolved;
+                    }
+                } catch (_) {}
+
+                ogMetadataCache.set(safeUrl, fallbackMeta);
+                return fallbackMeta;
+            })().finally(() => {
+                ogMetadataInFlight.delete(safeUrl);
+            });
+
+            ogMetadataInFlight.set(safeUrl, promise);
+            return promise;
+        }
+
+        function renderLinkOgCardHtml(postId, meta) {
+            const safeUrl = sanitizeHttpUrl(meta.url);
+            if (!safeUrl) return '';
+            const domain = escapeHtml(meta.domain || getDomainFromUrl(safeUrl));
+            const title = escapeHtml(meta.title || domain);
+            const desc = escapeHtml(meta.description || '');
+            const favicon = sanitizeHttpUrl(meta.favicon);
+            const cover = sanitizeHttpUrl(meta.image);
+
+            const coverHtml = cover
+                ? `<img src="${escapeHtml(cover)}" alt="${title}" class="link-og-cover" loading="lazy" onerror="this.style.display='none';">`
+                : '';
+            const faviconHtml = favicon
+                ? `<img src="${escapeHtml(favicon)}" alt="${domain}" class="link-og-favicon" loading="lazy" onerror="this.style.display='none';">`
+                : `<i class="fas fa-globe" style="font-size:0.7rem;"></i>`;
+            const descHtml = desc ? `<div class="link-og-desc">${desc}</div>` : '';
+
+            return `
+                <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="link-og-card" data-og-post-id="${escapeHtml(postId)}" onclick="event.stopPropagation()">
+                    ${coverHtml}
+                    <div class="link-og-body">
+                        <div class="link-og-domain">
+                            ${faviconHtml}
+                            <span>${domain}</span>
+                        </div>
+                        <div class="link-og-title">${title}</div>
+                        ${descHtml}
+                    </div>
+                </a>
+            `;
+        }
+
+        function hydrateOgCardsForPost(postId, data) {
+            const rawText = `${data.isi || ''} ${data.judul || ''}`;
+            const rawLinkField = data.linkUrl || data.url || '';
+            const urls = extractUrlsFromText(rawText, rawLinkField);
+            if (!urls.length) return;
+
+            const primaryUrl = urls[0].url;
+            fetchOpenGraphMetadata(primaryUrl, data).then(meta => {
+                const cardEl = document.getElementById(`post-${postId}`);
+                const ogEl = cardEl?.querySelector(`.link-og-card[data-og-post-id="${postId}"]`);
+                if (!ogEl || !meta) return;
+                const temp = document.createElement('div');
+                temp.innerHTML = renderLinkOgCardHtml(postId, meta);
+                const freshOg = temp.firstElementChild;
+                if (freshOg) {
+                    ogEl.replaceWith(freshOg);
+                }
+            });
+        }
+
+        function isLongPostContent(rawText) {
+            const text = String(rawText || '');
+            if (text.length > TEXT_TRUNCATE_CHAR_LIMIT) return true;
+            const lineCount = text.split(/\r?\n/).length;
+            return lineCount > TEXT_TRUNCATE_LINE_LIMIT;
+        }
+
+        function getShortenedRawText(rawText) {
+            const text = String(rawText || '');
+            const lines = text.split(/\r?\n/);
+            let candidate = text;
+            if (lines.length > TEXT_TRUNCATE_LINE_LIMIT) {
+                candidate = lines.slice(0, TEXT_TRUNCATE_LINE_LIMIT).join('\n');
+            }
+            if (candidate.length > TEXT_TRUNCATE_CHAR_LIMIT) {
+                candidate = candidate.slice(0, TEXT_TRUNCATE_CHAR_LIMIT).replace(/\s+\S*$/, '').trim();
+            }
+            return candidate;
+        }
+
+        function formatTextWithClickableLinks(text) {
+            const raw = String(text || '');
+            const urlRegex = /(https?:\/\/[^\s<>"']+|(?:www\.)?[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+(?:\/[^\s<>"']*)?)/gi;
+            let result = '';
+            let lastIndex = 0;
+            let match;
+
+            while ((match = urlRegex.exec(raw)) !== null) {
+                const start = match.index;
+                const fullMatch = match[0];
+                const trailingMatch = fullMatch.match(/[),.!?;:]+$/);
+                const trailing = trailingMatch ? trailingMatch[0] : '';
+                const coreUrl = trailing ? fullMatch.slice(0, -trailing.length) : fullMatch;
+                const safeHref = sanitizeHttpUrl(coreUrl);
+
+                result += escapeHtml(raw.slice(lastIndex, start));
+                if (safeHref) {
+                    result += `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="post-inline-link" onclick="event.stopPropagation()">${escapeHtml(coreUrl)}</a>${escapeHtml(trailing)}`;
+                } else {
+                    result += escapeHtml(fullMatch);
+                }
+                lastIndex = start + fullMatch.length;
+            }
+
+            result += escapeHtml(raw.slice(lastIndex));
+            return result;
+        }
+
+        function buildPostContentHtml(postId, rawContent) {
+            const contentStr = String(rawContent || '');
+            const isLong = isLongPostContent(contentStr);
+            const isExpanded = expandedPostIds.has(postId);
+
+            if (!isLong) {
+                return `
+                    <div class="post-content-wrapper">
+                        <p class="post-content">${formatTextWithClickableLinks(contentStr)}</p>
+                    </div>
+                `;
+            }
+
+            if (isExpanded) {
+                return `
+                    <div class="post-content-wrapper">
+                        <p class="post-content">${formatTextWithClickableLinks(contentStr)}<button type="button" class="read-more-btn" onclick="toggleReadMore('${escapeHtml(postId)}', event)">ringkas</button></p>
+                    </div>
+                `;
+            }
+
+            const shortened = getShortenedRawText(contentStr);
+            return `
+                <div class="post-content-wrapper">
+                    <p class="post-content">${formatTextWithClickableLinks(shortened)}...<button type="button" class="read-more-btn" onclick="toggleReadMore('${escapeHtml(postId)}', event)">baca selengkapnya...</button></p>
+                </div>
+            `;
+        }
+
+        window.toggleReadMore = function(postId, event) {
+            if (event) event.stopPropagation();
+            if (expandedPostIds.has(postId)) {
+                expandedPostIds.delete(postId);
+            } else {
+                expandedPostIds.add(postId);
+            }
+            const data = postsMap.get(postId);
+            const activeUid = currentUserData ? currentUserData.uid : localStorage.getItem('sitenexs_uid');
+            if (data) {
+                updateExistingCardInPlace(postId, data, activeUid, true);
+            }
+        };
+
+        function buildPostLinkPreviewHtml(postId, data) {
+            const rawText = `${data.isi || ''} ${data.judul || ''}`;
+            const rawLinkField = data.linkUrl || data.url || '';
+            const urls = extractUrlsFromText(rawText, rawLinkField);
+            if (!urls.length) return '';
+            const meta = buildDefaultOgMeta(urls[0].url, data);
+            return renderLinkOgCardHtml(postId, meta);
+        }
+
         function buildPostPermalinkUrl(postId) {
             return `${POST_SEO_BASE_URL}${encodeURIComponent(postId)}/`;
         }
@@ -928,16 +1313,8 @@
         }
 
         function normalizeExternalUrl(rawTarget, fallbackPostId) {
-            const trimmed = String(rawTarget || '').trim();
-            if (!trimmed) {
-                return buildPostPermalinkUrl(fallbackPostId || '');
-            }
-            if (/^https?:\/\//i.test(trimmed)) {
-                return trimmed;
-            }
-            if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(trimmed)) {
-                return `https://${trimmed}`;
-            }
+            const safeDirect = sanitizeHttpUrl(rawTarget);
+            if (safeDirect) return safeDirect;
             return buildPostPermalinkUrl(fallbackPostId || '');
         }
 
@@ -1068,18 +1445,18 @@
             const authorUid = data.authorUid || '';
             const rawTarget = String(data.adObjectiveTarget || data.adTargetUrl || '').trim();
             const category = resolveAdCategory(data);
-            const labelText = data.adObjectiveLabel || (
+            const labelText = escapeHtml(data.adObjectiveLabel || (
                 category === 'likes'
                     ? 'Lebih Banyak Suka'
                     : category === 'contact'
                         ? 'Lebih Banyak Hubungi'
                         : 'Lebih Banyak Kunjungan'
-            );
+            ));
 
             let ctaHtml = '';
             if (category === 'likes') {
                 ctaHtml = `
-                    <button type="button" class="ad-action-pill cta-like" onclick="event.stopPropagation(); toggleLike('${postId}', event);">
+                    <button type="button" class="ad-action-pill cta-like" onclick="event.stopPropagation(); toggleLike('${escapeHtml(postId)}', event);">
                         <i class="fas fa-thumbs-up"></i>
                         <span>Suka</span>
                     </button>
@@ -1101,7 +1478,7 @@
                     const contactLabel = isPhoneOrCall ? 'Hubungi' : 'Pesan';
                     const contactIcon = isPhoneOrCall ? 'fa-phone-alt' : 'fa-comment-dots';
                     ctaHtml = `
-                        <a href="${contactHref}" class="ad-action-pill cta-contact" onclick="event.stopPropagation()">
+                        <a href="${escapeHtml(contactHref)}" class="ad-action-pill cta-contact" onclick="event.stopPropagation()">
                             <i class="fas ${contactIcon}"></i>
                             <span>${contactLabel}</span>
                         </a>
@@ -1111,7 +1488,7 @@
                 const visitHref = rawTarget ? normalizeExternalUrl(rawTarget, postId) : buildPostPermalinkUrl(postId);
                 const visitExternal = Boolean(rawTarget);
                 ctaHtml = `
-                    <a href="${visitHref}" ${visitExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} class="ad-action-pill cta-visit" onclick="event.stopPropagation()">
+                    <a href="${escapeHtml(visitHref)}" ${visitExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} class="ad-action-pill cta-visit" onclick="event.stopPropagation()">
                         <i class="fas fa-external-link-alt"></i>
                         <span>Kunjungi</span>
                     </a>
@@ -1240,7 +1617,7 @@
             if (!container) return;
             const toast = document.createElement('div');
             toast.className = `toast ${type}`;
-            toast.innerHTML = `<i class="fas fa-check-circle" style="font-size: 1rem;"></i> <span>${message}</span>`;
+            toast.innerHTML = `<i class="fas fa-check-circle" style="font-size: 1rem;"></i> <span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
             setTimeout(() => toast.remove(), 3000);
         };
@@ -1390,7 +1767,7 @@
                     const headline = (data.judul && data.judul.trim()) || `Diskusi oleh ${data.penulis || 'Mitra Sitenexs'}`;
                     const title = `${headline} — Forum Komunitas Sitenexs`;
                     const description = data.isi ? data.isi.replace(/\s+/g, ' ').trim().substring(0, 160) : "Bergabunglah dalam diskusi komunitas Sitenexs.";
-                    const image = data.imageUrl || "https://sitenexs.com/assets/logo/logo.png";
+                    const image = sanitizeHttpUrl(data.imageUrl) || "https://sitenexs.com/assets/logo/logo.png";
                     const permalinkUrl = buildPostPermalinkUrl(postId);
 
                     document.getElementById('metaTitle').innerText = title;
@@ -1605,9 +1982,9 @@
                     filtered.forEach(u => {
                         const fallbackAv = `https://ui-avatars.com/api/?name=${encodeURIComponent(u.nama)}&background=2563eb&color=fff`;
                         html += `
-                            <div class="mention-item" onclick="selectMention('${postId}', '${u.nama.replace(/'/g, "\\'")}')">
-                                <img src="${u.avatar}" onerror="this.src='${fallbackAv}'">
-                                <span>${u.nama}</span>
+                            <div class="mention-item" onclick="selectMention('${escapeHtml(postId)}', '${escapeHtml(u.nama).replace(/'/g, "\\'")}')">
+                                <img src="${escapeHtml(u.avatar)}" onerror="this.src='${escapeHtml(fallbackAv)}'">
+                                <span>${escapeHtml(u.nama)}</span>
                             </div>
                         `;
                     });
@@ -1638,9 +2015,9 @@
         function formatCommentText(text) {
             if (!text) return '';
             const sortedUsers = [...allRegisteredUsers].sort((a, b) => b.nama.length - a.nama.length);
-            let formatted = text;
+            let formatted = escapeHtml(text);
             sortedUsers.forEach(u => {
-                const escapedName = u.nama.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const escapedName = escapeHtml(u.nama).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 const regex = new RegExp(`@(${escapedName})\\b`, 'gi');
                 formatted = formatted.replace(regex, (match, p1) => {
                     return `<a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(u.uid)}" class="mention-link">@${p1}</a>`;
@@ -1907,29 +2284,29 @@
                 const formattedText = formatCommentText(c.isi);
                 const isMyComment = (cAuthorUid === currentActiveUid);
                 const deleteBtnHtml = isMyComment
-                    ? `<button type="button" class="delete-comment-btn" onclick="deleteComment('${postId}', '${c.createdAt}', '${cAuthorUid}')">Hapus</button>`
+                    ? `<button type="button" class="delete-comment-btn" onclick="deleteComment('${escapeHtml(postId)}', '${escapeHtml(c.createdAt || '')}', '${escapeHtml(cAuthorUid)}')">Hapus</button>`
                     : '';
 
                 return `
                     <div class="comment-item">
                         <a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(cAuthorUid)}" style="flex-shrink: 0;">
-                            <img src="${cAvatar}" alt="${cName}" class="comment-avatar" data-comment-uid="${cAuthorUid}" onerror="this.onerror=null; this.src='${cFallback}';">
+                            <img src="${escapeHtml(cAvatar)}" alt="${escapeHtml(cName)}" class="comment-avatar" data-comment-uid="${escapeHtml(cAuthorUid)}" onerror="this.onerror=null; this.src='${escapeHtml(cFallback)}';">
                         </a>
                         <div class="comment-content-wrapper">
                             <div class="comment-bubble">
                                 <div class="comment-header-row">
                                     <div class="comment-author-left">
                                         <a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(cAuthorUid)}" class="comment-author-link">
-                                            <span class="comment-author" data-comment-uid="${cAuthorUid}">${cName}</span>
+                                            <span class="comment-author" data-comment-uid="${escapeHtml(cAuthorUid)}">${escapeHtml(cName)}</span>
                                         </a>
-                                        <span class="user-badges-slot comment-author-badges" data-comment-uid="${cAuthorUid}">${cBadges}</span>
+                                        <span class="user-badges-slot comment-author-badges" data-comment-uid="${escapeHtml(cAuthorUid)}">${cBadges}</span>
                                     </div>
                                 </div>
                                 <div class="comment-text">${formattedText}</div>
                             </div>
                             <div class="comment-footer-row">
-                                <div class="comment-time">${cDate}</div>
-                                <button type="button" class="reply-trigger-btn" onclick="replyComment('${postId}', '${cName.replace(/'/g, "\\'")}')">Balas</button>
+                                <div class="comment-time">${escapeHtml(cDate)}</div>
+                                <button type="button" class="reply-trigger-btn" onclick="replyComment('${escapeHtml(postId)}', '${escapeHtml(cName).replace(/'/g, "\\'")}')">Balas</button>
                                 ${deleteBtnHtml}
                             </div>
                         </div>
@@ -1964,8 +2341,11 @@
             if (isSponsored) badgesHtml += `<span class="post-badge badge-sponsored"><i class="fas fa-bullhorn"></i> Bersponsor</span>`;
             if (isPrioritized) badgesHtml += `<span class="post-badge badge-priority"><i class="fas fa-thumbtack"></i> Unggulan</span>`;
 
-            const postTitleHtml = data.judul ? `<h2 class="post-title">${data.judul}</h2>` : '';
-            const postImageHtml = data.imageUrl ? `<img src="${data.imageUrl}" alt="Foto Diskusi" class="post-image">` : '';
+            const postTitleHtml = data.judul ? `<h2 class="post-title">${escapeHtml(data.judul)}</h2>` : '';
+            const postContentHtml = buildPostContentHtml(postId, data.isi || '');
+            const linkOgHtml = buildPostLinkPreviewHtml(postId, data);
+            const safePostImage = sanitizeHttpUrl(data.imageUrl);
+            const postImageHtml = safePostImage ? `<img src="${escapeHtml(safePostImage)}" alt="Foto Diskusi" class="post-image">` : '';
 
             const likes = data.likes || [];
             const isLiked = Boolean(currentActiveUid && likes.includes(currentActiveUid));
@@ -1988,7 +2368,7 @@
                             <span class="promote-post-icon"><i class="fas fa-bullhorn"></i></span>
                             <span class="promote-post-text">Jangkau lebih banyak mitra komunitas</span>
                         </div>
-                        <a href="${buildAdPaymentUrl(postId)}" class="promote-post-btn" onclick="event.stopPropagation()">
+                        <a href="${escapeHtml(buildAdPaymentUrl(postId))}" class="promote-post-btn" onclick="event.stopPropagation()">
                             <i class="fas fa-rocket"></i>
                             <span>Promosikan Postingan Anda</span>
                         </a>
@@ -2000,16 +2380,16 @@
                 <div class="post-card-inner">
                     <div class="post-header">
                         <div class="post-author">
-                            <img src="${authorPhoto}" alt="${authorName}" class="post-author-img" data-author-uid="${authorUid}" onerror="this.onerror=null; this.src='${authorFallback}';">
+                            <img src="${escapeHtml(authorPhoto)}" alt="${escapeHtml(authorName)}" class="post-author-img" data-author-uid="${escapeHtml(authorUid)}" onerror="this.onerror=null; this.src='${escapeHtml(authorFallback)}';">
                             <div class="author-info">
                                 <div class="author-name-row">
                                     <a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(authorUid)}" class="author-name-link">
-                                        <span class="author-name" data-author-uid="${authorUid}">${authorName}</span>
+                                        <span class="author-name" data-author-uid="${escapeHtml(authorUid)}">${escapeHtml(authorName)}</span>
                                     </a>
-                                    <span class="user-badges-slot post-author-badges" data-author-uid="${authorUid}">${authorBadgesHtml}</span>
+                                    <span class="user-badges-slot post-author-badges" data-author-uid="${escapeHtml(authorUid)}">${authorBadgesHtml}</span>
                                 </div>
                                 <div class="author-time">
-                                    <span>${waktuString}</span>
+                                    <span>${escapeHtml(waktuString)}</span>
                                     <span>•</span>
                                     <i class="fas fa-globe-asia" style="font-size: 0.65rem;"></i>
                                 </div>
@@ -2018,19 +2398,20 @@
                         <div class="post-badges-group">${badgesHtml}</div>
                     </div>
                     ${postTitleHtml}
-                    <p class="post-content">${data.isi}</p>
+                    ${postContentHtml}
+                    ${linkOgHtml}
                     ${postImageHtml}
                 </div>
 
                 <div class="post-actions">
-                    <button type="button" class="action-btn like-action-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${postId}', event)">
-                        <i class="${isLiked ? 'fas' : 'far'} fa-thumbs-up"></i> <span class="action-count like-count-value">${likeCountText}</span>
+                    <button type="button" class="action-btn like-action-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${escapeHtml(postId)}', event)">
+                        <i class="${isLiked ? 'fas' : 'far'} fa-thumbs-up"></i> <span class="action-count like-count-value">${escapeHtml(likeCountText)}</span>
                     </button>
                     ${!commentsDisabled ? `
-                    <button type="button" class="action-btn comment-toggle-btn" onclick="toggleComments('${postId}')">
-                        <i class="far fa-comment-alt"></i> <span class="action-count comment-count-value">${commentCountText}</span>
+                    <button type="button" class="action-btn comment-toggle-btn" onclick="toggleComments('${escapeHtml(postId)}')">
+                        <i class="far fa-comment-alt"></i> <span class="action-count comment-count-value">${escapeHtml(commentCountText)}</span>
                     </button>` : ''}
-                    <button type="button" class="action-btn" onclick="copyPermalink('${postId}', event)" title="Salin Tautan Postingan">
+                    <button type="button" class="action-btn" onclick="copyPermalink('${escapeHtml(postId)}', event)" title="Salin Tautan Postingan">
                         <i class="fas fa-share-alt"></i> <span>Bagikan</span>
                     </button>
                 </div>
@@ -2038,23 +2419,24 @@
                 ${bottomAdOrPromoteHtml}
 
                 ${!commentsDisabled ? `
-                <div class="comments-section" id="comments-${postId}">
+                <div class="comments-section" id="comments-${escapeHtml(postId)}">
                     <div class="comment-list">${buildCommentsInnerHtml(comments, commentsDisabled, postId, currentActiveUid)}</div>
-                    <form class="comment-form" onsubmit="submitComment(event, '${postId}')">
-                        <img src="${activeAvatarUrl}" class="comment-form-avatar" onerror="this.onerror=null; this.src='${activeFallback}';">
+                    <form class="comment-form" onsubmit="submitComment(event, '${escapeHtml(postId)}')">
+                        <img src="${escapeHtml(activeAvatarUrl)}" class="comment-form-avatar" onerror="this.onerror=null; this.src='${escapeHtml(activeFallback)}';">
                         <div class="comment-input-wrapper">
-                            <input type="text" id="comment-input-${postId}" class="comment-input" placeholder="Tulis komentar atau ketik @..." oninput="handleCommentInput(event, '${postId}')" required>
-                            <div class="mention-dropdown" id="mention-dropdown-${postId}"></div>
+                            <input type="text" id="comment-input-${escapeHtml(postId)}" class="comment-input" placeholder="Tulis komentar atau ketik @..." oninput="handleCommentInput(event, '${escapeHtml(postId)}')" required>
+                            <div class="mention-dropdown" id="mention-dropdown-${escapeHtml(postId)}"></div>
                             <button type="submit" class="comment-submit-btn"><i class="fas fa-paper-plane" style="font-size: 0.7rem;"></i></button>
                         </div>
                     </form>
                 </div>` : ''}
             `;
 
+            hydrateOgCardsForPost(postId, data);
             return article;
         }
 
-        function updateExistingCardInPlace(postId, data, currentActiveUid) {
+        function updateExistingCardInPlace(postId, data, currentActiveUid, refreshBodyContent = false) {
             const existingCard = document.getElementById(`post-${postId}`);
             if (!existingCard) return;
 
@@ -2062,6 +2444,17 @@
             const isSponsored = isPostAdActive(data);
             const isFocused = existingCard.classList.contains('focused-card');
             existingCard.className = `post-card ${isPrioritized ? 'prioritized-card' : ''} ${isSponsored ? 'sponsored-card' : ''} ${isFocused ? 'focused-card' : ''}`;
+
+            if (refreshBodyContent) {
+                const wrapperEl = existingCard.querySelector('.post-content-wrapper');
+                if (wrapperEl) {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = buildPostContentHtml(postId, data.isi || '');
+                    const freshWrapper = tempDiv.firstElementChild;
+                    if (freshWrapper) wrapperEl.replaceWith(freshWrapper);
+                }
+                hydrateOgCardsForPost(postId, data);
+            }
 
             syncLikeAndStatsDom(postId, data, currentActiveUid);
 
@@ -2341,10 +2734,11 @@
                 } else if (change.type === 'modified') {
                     const prev = postsMap.get(postId);
                     postsMap.set(postId, data);
+                    const contentChanged = !prev || prev.isi !== data.isi || prev.judul !== data.judul || prev.linkUrl !== data.linkUrl || prev.url !== data.url;
                     if (!prev || prev.isPrioritized !== data.isPrioritized || isPostAdActive(prev) !== isPostAdActive(data)) {
                         structureChanged = true;
                     }
-                    updateExistingCardInPlace(postId, data, currentActiveUid);
+                    updateExistingCardInPlace(postId, data, currentActiveUid, contentChanged);
                 }
             });
 
@@ -2380,8 +2774,11 @@
             cards.forEach(card => {
                 const titleEl = card.querySelector('.post-title');
                 const title = titleEl ? titleEl.innerText.toLowerCase() : '';
-                const content = card.querySelector('.post-content').innerText.toLowerCase();
-                card.style.display = (title.includes(input) || content.includes(input)) ? '' : 'none';
+                const postId = card.getAttribute('data-post-id');
+                const fullData = postsMap.get(postId);
+                const fullContent = fullData?.isi ? String(fullData.isi).toLowerCase() : '';
+                const visibleContent = card.querySelector('.post-content').innerText.toLowerCase();
+                card.style.display = (title.includes(input) || visibleContent.includes(input) || fullContent.includes(input)) ? '' : 'none';
             });
         };
     </script>
