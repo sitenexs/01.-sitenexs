@@ -6,16 +6,25 @@
     <title>Profil Anggota & Bisnis — Komunitas Sitenexs</title>
 
     <meta name="description" content="Profil resmi anggota, bisnis, dan aktivitas UMKM yang tergabung dalam ekosistem digital Sitenexs.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" id="profileCanonical" href="https://sitenexs.com/community/profile">
     <link rel="icon" type="image/png" href="https://sitenexs.com/assets/logo/logo.png">
 
     <!-- Open Graph -->
     <meta property="og:type" content="profile">
+    <meta property="og:locale" content="id_ID">
     <meta property="og:site_name" content="Sitenexs">
     <meta property="og:title" id="ogTitle" content="Profil Anggota & Bisnis — Komunitas Sitenexs">
     <meta property="og:description" id="ogDescription" content="Profil resmi anggota, bisnis, dan aktivitas UMKM yang tergabung dalam ekosistem digital Sitenexs.">
     <meta property="og:url" id="ogUrl" content="https://sitenexs.com/community/profile">
     <meta property="og:image" id="ogImage" content="https://sitenexs.com/assets/logo/logo.png">
+    <meta property="og:image:alt" id="ogImageAlt" content="Profil Anggota & Bisnis — Komunitas Sitenexs">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" id="twitterTitle" content="Profil Anggota & Bisnis — Komunitas Sitenexs">
+    <meta name="twitter:description" id="twitterDescription" content="Profil resmi anggota, bisnis, dan aktivitas UMKM yang tergabung dalam ekosistem digital Sitenexs.">
+    <meta name="twitter:image" id="twitterImage" content="https://sitenexs.com/assets/logo/logo.png">
 
     <!-- JSON-LD ProfilePage -->
     <script type="application/ld+json" id="profileJsonLd">
@@ -126,7 +135,6 @@
             display: inline-flex; align-items: center; justify-content: center; font-size: 0.88rem;
         }
 
-        /* NAVBAR */
         #navbar {
             position: sticky; top: 0; z-index: 1000;
             background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
@@ -144,7 +152,6 @@
         }
         .nav-actions { display: flex; gap: 0.45rem; align-items: center; }
 
-        /* PROFILE HEADER CARD */
         .profile-wrapper { padding: 1.15rem 0 4rem 0; width: 100%; }
 
         .profile-header-card {
@@ -240,10 +247,16 @@
             text-decoration: underline;
         }
 
+        .profile-section-divider {
+            border: none;
+            border-top: 1px solid var(--border-subtle);
+            margin: 0.65rem 0 0.7rem;
+        }
+
         .profile-below-bio-stack {
             display: flex;
             flex-direction: column;
-            gap: 0.35rem;
+            gap: 0.38rem;
             margin-bottom: 0.75rem;
         }
 
@@ -309,7 +322,7 @@
         .stat-value { font-weight: 700; font-size: 1.04rem; color: var(--text-main); }
         .stat-label { font-size: 0.66rem; font-weight: 600; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.1rem; }
 
-        /* PROFILE TABS */
+        /* TAB TANPA BORDER TEBAL & ANTI-GESER */
         .profile-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -323,28 +336,29 @@
         }
 
         .profile-tab-btn {
-            padding: 0.52rem 0.7rem;
+            padding: 0.54rem 0.72rem;
+            border: none;
             border-radius: var(--radius-md);
             background: transparent;
             color: var(--text-muted);
             font-size: 0.78rem;
             font-weight: 600;
+            line-height: 1.25;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 0.42rem;
-            transition: var(--transition);
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
-        .profile-tab-btn:hover { color: var(--text-main); background: #f9fafb; }
+        .profile-tab-btn:hover { color: var(--text-main); background: #f3f4f6; }
         .profile-tab-btn.active {
             background: var(--primary-light);
             color: var(--primary-dark);
-            border: 1px solid var(--border-accent);
+            border: none;
         }
 
-        /* PROFILE CARD & POSTS */
         .profile-card {
             background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl);
             padding: 1.15rem; box-shadow: var(--shadow-sm); margin-bottom: 1.15rem;
@@ -444,7 +458,6 @@
         .action-btn.liked { color: #dc2626; }
         .action-btn:disabled { opacity: 0.6; cursor: wait; }
 
-        /* COMMENTS */
         .comments-section { background: #f9fafb; border-top: 1px solid var(--border-subtle); padding: 0.85rem 1rem; display: none; }
         .comments-section.active { display: block; }
         .comment-list { display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 0.85rem; max-height: 250px; overflow-y: auto; }
@@ -530,6 +543,8 @@
 
                 <p id="profileHeaderEmail" class="profile-email" style="display: none;"></p>
                 <p id="profileBioText" class="profile-bio" hidden style="display: none;"></p>
+
+                <hr id="profileBelowBioDivider" class="profile-section-divider" hidden>
 
                 <div class="profile-below-bio-stack">
                     <div id="profileHeaderPhone" class="profile-phone" hidden style="display: none;">
@@ -637,7 +652,7 @@
         const ARTICLES_CACHE_KEY = 'sitenexs_blog_posts_cache_v1';
         const USERS_CACHE_KEY = 'sitenexs_users_map_cache_v1';
         const POSTS_CACHE_PREFIX = 'sitenexs_profile_posts_cache_v1_';
-        const CACHE_TTL_MS = 2 * 60 * 1000;
+        const CACHE_TTL_MS = 15 * 60 * 1000;
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -657,12 +672,14 @@
         let postLikesTotal = 0;
         let articleLikesTotal = 0;
         let isLikingInFlight = false;
+        let articleFetchInFlight = false;
 
         const profileHeaderCard = document.getElementById('profileHeaderCard');
         const avatarImg = document.getElementById('profileAvatarImg');
         const avatarInitials = document.getElementById('avatarInitials');
         const headerName = document.getElementById('profileHeaderName');
         const headerEmail = document.getElementById('profileHeaderEmail');
+        const profileBelowBioDivider = document.getElementById('profileBelowBioDivider');
         const profileHeaderPhone = document.getElementById('profileHeaderPhone');
         const profilePhoneLink = document.getElementById('profilePhoneLink');
         const profileHeaderAddress = document.getElementById('profileHeaderAddress');
@@ -681,6 +698,14 @@
         const myPostsContainer = document.getElementById('myPostsContainer');
         const messageBtnContainer = document.getElementById('messageBtnContainer');
         const sendMessageBtn = document.getElementById('sendMessageBtn');
+
+        function syncBelowBioDivider() {
+            const hasVisibleMeta =
+                !profileHeaderPhone.hidden ||
+                !profileHeaderAddress.hidden ||
+                !profileHeaderEducation.hidden;
+            profileBelowBioDivider.hidden = !hasVisibleMeta;
+        }
 
         function formatPhoneDisplay(rawPhone) {
             const str = String(rawPhone || '').trim();
@@ -799,7 +824,7 @@
                 const raw = sessionStorage.getItem(key);
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
-                if (!parsed) return null;
+                if (!parsed || !('value' in parsed)) return null;
                 if (!allowStale && Date.now() - parsed.ts > CACHE_TTL_MS) return null;
                 return parsed.value;
             } catch (_) {
@@ -840,11 +865,13 @@
 
         function buildProfileSummary({ namaLengkap, bisnisNama, bioText, addressText, educationItems, isVerified, isPro }) {
             const cleanBio = String(bioText || '').trim();
-            if (cleanBio) return cleanBio;
+            if (cleanBio) {
+                return cleanBio.length > 160 ? `${cleanBio.slice(0, 157).trim()}...` : cleanBio;
+            }
 
             const parts = [];
             if (bisnisNama) parts.push(`Bisnis/UMKM: ${bisnisNama}`);
-            if (addressText) parts.push(`Alamat: ${addressText}`);
+            if (addressText) parts.push(`Lokasi: ${addressText}`);
             if (Array.isArray(educationItems) && educationItems.length > 0) {
                 parts.push(`Pendidikan: ${educationItems.join(', ')}`);
             }
@@ -856,52 +883,80 @@
             return `${base} — Profil publik anggota dan aktivitas komunitas di Sitenexs.`;
         }
 
-        function updateProfileSeoAndOg({ uid, namaLengkap, bisnisNama, description, imageUrl }) {
+        function setMetaContent(selector, value) {
+            const el = document.querySelector(selector);
+            if (el) el.setAttribute('content', value);
+        }
+
+        function updateProfileSeoAndOg({ uid, namaLengkap, bisnisNama, description, imageUrl, addressText, educationItems, isVerified, isPro }) {
             const cleanName = namaLengkap || 'Mitra Sitenexs';
             const profileUrl = uid
                 ? `https://sitenexs.com/community/profile?uid=${encodeURIComponent(uid)}`
                 : 'https://sitenexs.com/community/profile';
             const pageTitle = bisnisNama
-                ? `${cleanName} (${bisnisNama}) — Komunitas Sitenexs`
+                ? `${cleanName} — ${bisnisNama} | Komunitas Sitenexs`
                 : `${cleanName} — Profil Komunitas Sitenexs`;
             const finalImage = imageUrl || defaultOgImage;
 
             document.title = pageTitle;
 
-            const metaDesc = document.querySelector('meta[name="description"]');
-            if (metaDesc) metaDesc.setAttribute('content', description);
+            setMetaContent('meta[name="description"]', description);
+            setMetaContent('#ogTitle', pageTitle);
+            setMetaContent('#ogDescription', description);
+            setMetaContent('#ogUrl', profileUrl);
+            setMetaContent('#ogImage', finalImage);
+            setMetaContent('#ogImageAlt', `Foto profil ${cleanName}`);
+
+            setMetaContent('#twitterTitle', pageTitle);
+            setMetaContent('#twitterDescription', description);
+            setMetaContent('#twitterImage', finalImage);
 
             const canonicalEl = document.getElementById('profileCanonical');
             if (canonicalEl) canonicalEl.setAttribute('href', profileUrl);
 
-            const ogTitleEl = document.getElementById('ogTitle');
-            if (ogTitleEl) ogTitleEl.setAttribute('content', pageTitle);
-
-            const ogDescEl = document.getElementById('ogDescription');
-            if (ogDescEl) ogDescEl.setAttribute('content', description);
-
-            const ogUrlEl = document.getElementById('ogUrl');
-            if (ogUrlEl) ogUrlEl.setAttribute('content', profileUrl);
-
-            const ogImageEl = document.getElementById('ogImage');
-            if (ogImageEl) ogImageEl.setAttribute('content', finalImage);
-
             const jsonLdEl = document.getElementById('profileJsonLd');
             if (jsonLdEl) {
+                const postTotal = Number(statPostCount?.innerText) || 0;
+                const articleTotal = Number(statArticleCount?.innerText) || 0;
+                const likeTotal = Number(statLikeCount?.innerText) || 0;
+
+                const personEntity = {
+                    '@type': 'Person',
+                    '@id': `${profileUrl}#person`,
+                    name: cleanName,
+                    description,
+                    url: profileUrl,
+                    image: finalImage,
+                    ...(addressText ? { address: { '@type': 'PostalAddress', addressLocality: addressText } } : {}),
+                    ...(Array.isArray(educationItems) && educationItems.length > 0
+                        ? { alumniOf: educationItems.map(edu => ({ '@type': 'EducationalOrganization', name: edu })) }
+                        : {}),
+                    ...(bisnisNama ? { worksFor: { '@type': 'Organization', name: bisnisNama } } : {}),
+                    interactionStatistic: [
+                        {
+                            '@type': 'InteractionCounter',
+                            interactionType: 'https://schema.org/WriteAction',
+                            name: 'Postingan & Artikel',
+                            userInteractionCount: postTotal + articleTotal
+                        },
+                        {
+                            '@type': 'InteractionCounter',
+                            interactionType: 'https://schema.org/LikeAction',
+                            name: 'Total Suka',
+                            userInteractionCount: likeTotal
+                        }
+                    ]
+                };
+
                 const payload = {
                     '@context': 'https://schema.org',
                     '@type': 'ProfilePage',
+                    '@id': `${profileUrl}#profilepage`,
                     name: pageTitle,
                     description,
                     url: profileUrl,
-                    mainEntity: {
-                        '@type': 'Person',
-                        name: cleanName,
-                        description,
-                        url: profileUrl,
-                        image: finalImage,
-                        ...(bisnisNama ? { worksFor: { '@type': 'Organization', name: bisnisNama } } : {})
-                    }
+                    inLanguage: 'id-ID',
+                    mainEntity: personEntity
                 };
                 jsonLdEl.textContent = JSON.stringify(payload);
             }
@@ -942,6 +997,27 @@
 
         function updateTotalLikesUI() {
             statLikeCount.innerText = String(Math.max(0, postLikesTotal + articleLikesTotal));
+            if (profileUserData) {
+                updateProfileSeoAndOg({
+                    uid: profileUserData.uid,
+                    namaLengkap: profileUserData.nama,
+                    bisnisNama: profileUserData.bisnisNama || '',
+                    description: buildProfileSummary({
+                        namaLengkap: profileUserData.nama,
+                        bisnisNama: profileUserData.bisnisNama || '',
+                        bioText: profileUserData.bio || '',
+                        addressText: profileUserData.alamat || '',
+                        educationItems: profileUserData.pendidikan || [],
+                        isVerified: profileUserData.isVerified,
+                        isPro: profileUserData.isPro
+                    }),
+                    imageUrl: profileUserData.avatar || profileUserData.googlePhotoUrl || defaultOgImage,
+                    addressText: profileUserData.alamat || '',
+                    educationItems: profileUserData.pendidikan || [],
+                    isVerified: profileUserData.isVerified,
+                    isPro: profileUserData.isPro
+                });
+            }
         }
 
         function formatMentionText(text) {
@@ -1021,11 +1097,14 @@
                 }
             }
 
+            if (articleFetchInFlight && Array.isArray(cachedAllPosts)) return cachedAllPosts;
+            articleFetchInFlight = true;
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 8000);
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
             try {
                 const res = await fetch(`${BLOG_API_BASE}/posts`, {
                     headers: { Accept: 'application/json' },
+                    cache: 'no-store',
                     signal: controller.signal
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1036,6 +1115,7 @@
                 return list;
             } finally {
                 clearTimeout(timeoutId);
+                articleFetchInFlight = false;
             }
         }
 
@@ -1191,10 +1271,9 @@
         }
 
         async function fetchAllUsersForMention() {
-            const cachedUsers = readSessionCache(USERS_CACHE_KEY);
+            const cachedUsers = readSessionCache(USERS_CACHE_KEY, true);
             if (Array.isArray(cachedUsers)) {
                 applyUsersDirectory(cachedUsers);
-                return;
             }
 
             try {
@@ -1305,7 +1384,7 @@
             }
         }
 
-        function setAvatarWithSupabasePriority({ uid, displayName, googlePhotoUrl, bisnisNama, description }) {
+        function setAvatarWithSupabasePriority({ uid, displayName, googlePhotoUrl, bisnisNama, description, addressText, educationItems, isVerified, isPro }) {
             const initials = getInitials(displayName);
             avatarInitials.textContent = initials;
             avatarImg.alt = `Foto profil ${displayName}`;
@@ -1323,7 +1402,11 @@
                     namaLengkap: displayName,
                     bisnisNama,
                     description,
-                    imageUrl: avatarImg.currentSrc || primarySupabaseUrl
+                    imageUrl: avatarImg.currentSrc || primarySupabaseUrl,
+                    addressText,
+                    educationItems,
+                    isVerified,
+                    isPro
                 });
             };
 
@@ -1354,6 +1437,7 @@
                 headerName.innerText = 'Profil Tidak Ditemukan';
                 rawProfileBio = '';
                 renderBioWithMentions();
+                syncBelowBioDivider();
                 return;
             }
 
@@ -1493,6 +1577,8 @@
                     profileHeaderEducation.style.display = 'none';
                 }
 
+                syncBelowBioDivider();
+
                 const seoSummaryText = buildProfileSummary({
                     namaLengkap: cleanDisplayName,
                     bisnisNama,
@@ -1522,7 +1608,11 @@
                     displayName: cleanDisplayName,
                     googlePhotoUrl,
                     bisnisNama,
-                    description: seoSummaryText
+                    description: seoSummaryText,
+                    addressText: publicAddressText,
+                    educationItems: publicEducationItems,
+                    isVerified,
+                    isPro
                 });
 
                 updateProfileSeoAndOg({
@@ -1530,7 +1620,11 @@
                     namaLengkap: cleanDisplayName,
                     bisnisNama,
                     description: seoSummaryText,
-                    imageUrl: avatarUrls.primarySupabaseUrl || avatarUrls.fallbackGoogleUrl || defaultOgImage
+                    imageUrl: avatarUrls.primarySupabaseUrl || avatarUrls.fallbackGoogleUrl || defaultOgImage,
+                    addressText: publicAddressText,
+                    educationItems: publicEducationItems,
+                    isVerified,
+                    isPro
                 });
 
                 profileUserData = {
@@ -1538,6 +1632,7 @@
                     nama: cleanDisplayName,
                     email: emailUser,
                     bio: bioText,
+                    bisnisNama,
                     alamat: publicAddressText,
                     pendidikan: publicEducationItems,
                     isVerified,
@@ -1556,6 +1651,7 @@
                 console.error('Gagal memuat profil publik:', err);
                 rawProfileBio = '';
                 renderBioWithMentions();
+                syncBelowBioDivider();
                 myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size:0.8rem;">Gagal memuat informasi profil.</div>';
             }
         }
