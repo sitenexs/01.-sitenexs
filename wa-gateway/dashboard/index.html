@@ -633,6 +633,13 @@
         } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
         const BASE_URL = 'https://api.sitenexs.com';
+        const SESSION_CHECK_ENDPOINT = 'https://account.sitenexs.com/__session';
+        const LANDING_URL = 'https://sitenexs.com/wa-gateway';
+        const ALLOWED_MESSAGE_ORIGINS = [
+            'https://account.sitenexs.com',
+            'https://sitenexs.com',
+            window.location.origin
+        ];
         const STORAGE_KEY_PREFIX = 'sitenexs_wa_console_custom_ai_v3';
 
         const DEFAULT_AI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
@@ -738,6 +745,8 @@
         const schedMessageEl = document.getElementById('schedMessage');
 
         let currentUserId = '';
+        let activeSessionUser = null;
+        let isConsoleBooted = false;
         let pollTimer = null;
         let fastQrTimer = null;
         let isFetchingQr = false;
@@ -901,18 +910,51 @@
             applyAvatarToPair(topbarAvatarImg, topbarAvatarFallback, user.photoURL, emailOnly);
         }
 
+        async function readCloudflareSession() {
+            try {
+                const res = await fetch(SESSION_CHECK_ENDPOINT, {
+                    method: 'GET',
+                    credentials: 'include',
+                    cache: 'no-store'
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && data.authenticated && data.user && data.user.uid) {
+                    return data.user;
+                }
+                return null;
+            } catch (_) {
+                return null;
+            }
+        }
+
         async function handleSignOutAccount() {
             stopAutoSync();
+            try {
+                localStorage.removeItem('sitenexs_cf_session');
+                localStorage.removeItem('sitenexs_logged_in');
+                localStorage.removeItem('sitenexs_uid');
+            } catch (_) {}
             try { await signOut(auth); } catch {}
-            window.location.replace('https://sitenexs.com/wa-gateway');
+            window.location.replace(LANDING_URL);
         }
 
         signOutUserBtn.addEventListener('click', handleSignOutAccount);
 
         async function getIdToken() {
             const user = auth.currentUser;
-            if (!user) throw new Error('Sesi login belum aktif.');
-            return user.getIdToken();
+            if (user) {
+                return user.getIdToken();
+            }
+            if (activeSessionUser && activeSessionUser.idToken) {
+                return activeSessionUser.idToken;
+            }
+            const cfSession = await readCloudflareSession();
+            if (cfSession && cfSession.idToken) {
+                activeSessionUser = { ...activeSessionUser, ...cfSession };
+                return cfSession.idToken;
+            }
+            throw new Error('Sesi login belum aktif.');
         }
 
         function getStorageKey() { return `${STORAGE_KEY_PREFIX}_${currentUserId || 'guest'}`; }
@@ -1136,6 +1178,9 @@
                 if (auth.currentUser) {
                     const fullToken = await auth.currentUser.getIdToken();
                     tokenPreview = fullToken.length > 24 ? `${fullToken.slice(0, 12)}...${fullToken.slice(-8)}` : fullToken;
+                } else if (activeSessionUser?.idToken) {
+                    const fullToken = String(activeSessionUser.idToken);
+                    tokenPreview = fullToken.length > 24 ? `${fullToken.slice(0, 12)}...${fullToken.slice(-8)}` : fullToken;
                 }
             } catch {}
             const payload = customCode
@@ -1295,7 +1340,7 @@
         }
 
         async function fetchAndRenderQr({ verboseLog = false, retryIfPending = true } = {}) {
-            if (!auth.currentUser || isFetchingQr || lastConnectedState === true) return;
+            if ((!auth.currentUser && !activeSessionUser) || isFetchingQr || lastConnectedState === true) return;
             isFetchingQr = true;
             try {
                 const qrData = await callApi('/qr', 'GET', null, 8000);
@@ -1316,7 +1361,7 @@
         }
 
         async function syncStatusAndCodes({ forceQrFetch = false, verboseLog = false } = {}) {
-            if (!auth.currentUser || isSyncingStatus || isLoggingOut) return;
+            if ((!auth.currentUser && !activeSessionUser) || isSyncingStatus || isLoggingOut) return;
             isSyncingStatus = true;
             try {
                 const statusData = await callApi('/status', 'GET', null, 7000);
@@ -1349,7 +1394,7 @@
 
         function startAutoSync() {
             stopAutoSync();
-            if (!auth.currentUser) return;
+            if (!auth.currentUser && !activeSessionUser) return;
             syncStatusAndCodes({ forceQrFetch: true });
             pollTimer = setInterval(() => syncStatusAndCodes({ forceQrFetch: false }), 3000);
             document.getElementById('autoPollBtn').innerHTML = '<i class="fas fa-sync-alt"></i> <span>Auto-Sinkron: ON</span>';
@@ -1362,13 +1407,13 @@
         }
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && auth.currentUser && pollTimer) {
+            if (document.visibilityState === 'visible' && (auth.currentUser || activeSessionUser) && pollTimer) {
                 syncStatusAndCodes({ forceQrFetch: true });
             }
         });
 
         window.addEventListener('focus', () => {
-            if (auth.currentUser && pollTimer) {
+            if ((auth.currentUser || activeSessionUser) && pollTimer) {
                 syncStatusAndCodes({ forceQrFetch: false });
             }
         });
@@ -1551,23 +1596,63 @@
             finally { setButtonBusy(createSchedBtn, false); schedLoadingBanner.classList.remove('active'); }
         });
 
-        onAuthStateChanged(auth, async (user) => {
-            stopAutoSync();
-            if (!user) {
-                window.location.replace('https://sitenexs.com/wa-gateway');
+        async function bootConsoleWithSession(sessionUser, sourceLabel) {
+            const uid = String(sessionUser.uid);
+            activeSessionUser = { ...activeSessionUser, ...sessionUser };
+            try {
+                localStorage.setItem('sitenexs_logged_in', 'true');
+                localStorage.setItem('sitenexs_uid', uid);
+                localStorage.setItem('sitenexs_cf_session', JSON.stringify(activeSessionUser));
+            } catch (_) {}
+
+            if (isConsoleBooted && currentUserId === uid) {
+                renderUserProfile(activeSessionUser);
+                await updateOtpCurlPreview();
                 return;
             }
 
-            currentUserId = user.uid;
-            renderUserProfile(user);
+            isConsoleBooted = true;
+            currentUserId = uid;
+            renderUserProfile(activeSessionUser);
             consoleShell.classList.add('authenticated');
 
             loadFromLocalStorage();
             await updateOtpCurlPreview();
-            logMsg('Login Berhasil', { uid: user.uid, email: user.email || null });
+            logMsg('Login Berhasil', { uid, email: activeSessionUser.email || null, source: sourceLabel });
             await loadAutoReplyConfig();
             await loadCorsOrigins();
             startAutoSync();
+        }
+
+        async function resolveSession(firebaseUser = null) {
+            const cfUser = await readCloudflareSession();
+            if (cfUser && cfUser.uid) {
+                await bootConsoleWithSession(cfUser, 'cloudflare');
+                return;
+            }
+            if (firebaseUser && firebaseUser.uid) {
+                await bootConsoleWithSession(firebaseUser, 'firebase');
+                return;
+            }
+            stopAutoSync();
+            isConsoleBooted = false;
+            currentUserId = '';
+            activeSessionUser = null;
+            consoleShell.classList.remove('authenticated');
+            window.location.replace(LANDING_URL);
+        }
+
+        resolveSession(auth.currentUser);
+
+        onAuthStateChanged(auth, async (user) => {
+            await resolveSession(user);
+        });
+
+        window.addEventListener('message', async (event) => {
+            if (!ALLOWED_MESSAGE_ORIGINS.includes(event.origin)) return;
+            if (event.data && event.data.type === 'sitenexs-auth-state') {
+                await resolveSession(auth.currentUser);
+            }
         });
     </script>
 </body>
