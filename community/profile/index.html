@@ -221,7 +221,31 @@
         }
         .profile-name { font-size: 1.22rem; font-weight: 700; color: var(--text-main); line-height: 1.28; letter-spacing: -0.01em; }
         .verified-badge { width: 16px; height: 16px; object-fit: contain; }
-        .profile-email { font-size: 0.8rem; font-weight: 400; color: var(--text-soft); margin-bottom: 0.45rem; word-break: break-all; }
+        .profile-email { font-size: 0.8rem; font-weight: 400; color: var(--text-soft); margin-bottom: 0.35rem; word-break: break-all; }
+        .profile-phone {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 0.45rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            flex-wrap: wrap;
+        }
+        .profile-phone a { color: var(--text-main); font-weight: 600; }
+        .profile-phone a:hover { color: var(--primary); text-decoration: underline; }
+        .phone-verified-pill {
+            font-size: 0.64rem;
+            font-weight: 700;
+            color: #065f46;
+            background: #d1fae5;
+            border: 1px solid #a7f3d0;
+            padding: 0.08rem 0.42rem;
+            border-radius: var(--radius-full);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.22rem;
+        }
         .profile-bio {
             font-size: 0.82rem;
             font-weight: 400;
@@ -230,6 +254,13 @@
             margin-bottom: 0.75rem;
             white-space: pre-line;
             word-break: break-word;
+        }
+        .profile-bio .mention-link {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .profile-bio .mention-link:hover {
+            text-decoration: underline;
         }
 
         .profile-badges-wrapper {
@@ -390,6 +421,7 @@
         }
         .action-btn:hover { background: #f3f4f6; color: var(--text-main); }
         .action-btn.liked { color: #dc2626; }
+        .action-btn:disabled { opacity: 0.6; cursor: wait; }
 
         /* COMMENTS */
         .comments-section { background: #f9fafb; border-top: 1px solid var(--border-subtle); padding: 0.85rem 1rem; display: none; }
@@ -476,6 +508,13 @@
                 </div>
 
                 <p id="profileHeaderEmail" class="profile-email" style="display: none;"></p>
+                <div id="profileHeaderPhone" class="profile-phone" hidden style="display: none;">
+                    <i class="fas fa-phone-alt" style="font-size: 0.7rem; color: var(--primary);"></i>
+                    <a id="profilePhoneLink" href="#"></a>
+                    <span class="phone-verified-pill" title="Nomor telepon telah diverifikasi">
+                        <i class="fas fa-check-circle"></i> Terverifikasi
+                    </span>
+                </div>
                 <p id="profileBioText" class="profile-bio" hidden style="display: none;"></p>
 
                 <div class="profile-badges-wrapper">
@@ -565,6 +604,7 @@
 
         const ARTICLES_CACHE_KEY = 'sitenexs_blog_posts_cache_v1';
         const USERS_CACHE_KEY = 'sitenexs_users_map_cache_v1';
+        const POSTS_CACHE_PREFIX = 'sitenexs_profile_posts_cache_v1_';
         const CACHE_TTL_MS = 2 * 60 * 1000; // 2 menit
 
         const app = initializeApp(firebaseConfig);
@@ -578,6 +618,7 @@
         let viewerUid = localStorage.getItem('sitenexs_uid') || '';
         let viewerUserData = null;
         let profileUserData = null;
+        let rawProfileBio = '';
         let allRegisteredUsers = [];
         const userBadgesMap = new Map();
         let cachedAllPosts = null;
@@ -590,6 +631,8 @@
         const avatarInitials = document.getElementById('avatarInitials');
         const headerName = document.getElementById('profileHeaderName');
         const headerEmail = document.getElementById('profileHeaderEmail');
+        const profileHeaderPhone = document.getElementById('profileHeaderPhone');
+        const profilePhoneLink = document.getElementById('profilePhoneLink');
         const profileBioText = document.getElementById('profileBioText');
         const profileHeaderBusiness = document.getElementById('profileHeaderBusiness');
         const profileBusinessLogoImg = document.getElementById('profileBusinessLogoImg');
@@ -675,12 +718,13 @@
             return viewerUid;
         }
 
-        function readSessionCache(key) {
+        function readSessionCache(key, allowStale = false) {
             try {
                 const raw = sessionStorage.getItem(key);
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
-                if (!parsed || Date.now() - parsed.ts > CACHE_TTL_MS) return null;
+                if (!parsed) return null;
+                if (!allowStale && Date.now() - parsed.ts > CACHE_TTL_MS) return null;
                 return parsed.value;
             } catch (_) {
                 return null;
@@ -820,6 +864,30 @@
             statLikeCount.innerText = String(Math.max(0, postLikesTotal + articleLikesTotal));
         }
 
+        function formatMentionText(text) {
+            let safe = escapeHtml(text || '');
+            const sortedUsers = [...allRegisteredUsers].sort((a, b) => b.nama.length - a.nama.length);
+            sortedUsers.forEach(u => {
+                const escapedName = escapeHtml(u.nama).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`@(${escapedName})\\b`, 'gi');
+                safe = safe.replace(regex, (_, p1) => `<a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(u.uid)}" class="mention-link">@${p1}</a>`);
+            });
+            return safe;
+        }
+
+        function renderBioWithMentions() {
+            if (!profileBioText) return;
+            if (rawProfileBio) {
+                profileBioText.innerHTML = formatMentionText(rawProfileBio);
+                profileBioText.hidden = false;
+                profileBioText.style.display = 'block';
+            } else {
+                profileBioText.textContent = '';
+                profileBioText.hidden = true;
+                profileBioText.style.display = 'none';
+            }
+        }
+
         function slugifyTitle(text) {
             return String(text || '')
                 .toLowerCase()
@@ -863,12 +931,14 @@
             return [];
         }
 
-        async function fetchAllArticlesCached() {
-            if (Array.isArray(cachedAllPosts)) return cachedAllPosts;
-            const sessionCached = readSessionCache(ARTICLES_CACHE_KEY);
-            if (Array.isArray(sessionCached)) {
-                cachedAllPosts = sessionCached;
-                return cachedAllPosts;
+        async function fetchAllArticlesCached(forceRefresh = false) {
+            if (!forceRefresh && Array.isArray(cachedAllPosts)) return cachedAllPosts;
+            if (!forceRefresh) {
+                const sessionCached = readSessionCache(ARTICLES_CACHE_KEY);
+                if (Array.isArray(sessionCached)) {
+                    cachedAllPosts = sessionCached;
+                    return cachedAllPosts;
+                }
             }
 
             const controller = new AbortController();
@@ -930,38 +1000,50 @@
             }).join('');
         }
 
+        function filterAndRenderArticles(allPosts, uid, authorNameFallback = '', userEmailFallback = '') {
+            const normalizedName = String(profileUserData?.nama || authorNameFallback || '').trim().toLowerCase();
+            const normalizedEmail = String(profileUserData?.email || userEmailFallback || headerEmail?.innerText || '').trim().toLowerCase();
+
+            const userArticles = allPosts
+                .filter(p => {
+                    if (!p || typeof p !== 'object') return false;
+                    const statusVal = String(p.status || '').trim().toLowerCase();
+                    if (statusVal && ['draft', 'archived', 'deleted', 'trash'].includes(statusVal)) {
+                        return false;
+                    }
+
+                    const pUid = String(p.authorUid || p.author_uid || p.uid || p.userId || p.user_id || '').trim();
+                    if (pUid && pUid === uid) return true;
+
+                    const pAuthor = String(p.author || p.authorName || p.author_name || p.penulis || '').trim().toLowerCase();
+                    if (normalizedName && pAuthor === normalizedName) return true;
+
+                    const pEmail = String(p.authorEmail || p.author_email || p.email || '').trim().toLowerCase();
+                    return Boolean(normalizedEmail && pEmail && pEmail === normalizedEmail);
+                })
+                .sort((a, b) => {
+                    const timeA = Date.parse(a.createdAt || a.created_at || a.publishedAt || a.date || 0) || Number(a.id) || 0;
+                    const timeB = Date.parse(b.createdAt || b.created_at || b.publishedAt || b.date || 0) || Number(b.id) || 0;
+                    return timeB - timeA;
+                });
+
+            renderArticlesList(userArticles);
+        }
+
         async function loadPublicUserArticles(uid, authorNameFallback = '', userEmailFallback = '') {
             if (!uid || !myArticlesContainer) return;
+
+            // Tampilkan cache instan jika tersedia (stale-while-revalidate)
+            const staleArticles = readSessionCache(ARTICLES_CACHE_KEY, true);
+            if (Array.isArray(staleArticles)) {
+                filterAndRenderArticles(staleArticles, uid, authorNameFallback, userEmailFallback);
+            }
+
             try {
                 const allPosts = await fetchAllArticlesCached();
-                const normalizedName = String(profileUserData?.nama || authorNameFallback || '').trim().toLowerCase();
-                const normalizedEmail = String(profileUserData?.email || userEmailFallback || headerEmail?.innerText || '').trim().toLowerCase();
-
-                const userArticles = allPosts
-                    .filter(p => {
-                        if (!p || typeof p !== 'object') return false;
-                        const statusVal = String(p.status || '').trim().toLowerCase();
-                        if (statusVal && ['draft', 'archived', 'deleted', 'trash'].includes(statusVal)) {
-                            return false;
-                        }
-
-                        const pUid = String(p.authorUid || p.author_uid || p.uid || p.userId || p.user_id || '').trim();
-                        if (pUid && pUid === uid) return true;
-
-                        const pAuthor = String(p.author || p.authorName || p.author_name || p.penulis || '').trim().toLowerCase();
-                        if (normalizedName && pAuthor === normalizedName) return true;
-
-                        const pEmail = String(p.authorEmail || p.author_email || p.email || '').trim().toLowerCase();
-                        return Boolean(normalizedEmail && pEmail && pEmail === normalizedEmail);
-                    })
-                    .sort((a, b) => {
-                        const timeA = Date.parse(a.createdAt || a.created_at || a.publishedAt || a.date || 0) || Number(a.id) || 0;
-                        const timeB = Date.parse(b.createdAt || b.created_at || b.publishedAt || b.date || 0) || Number(b.id) || 0;
-                        return timeB - timeA;
-                    });
-
-                renderArticlesList(userArticles);
+                filterAndRenderArticles(allPosts, uid, authorNameFallback, userEmailFallback);
             } catch (err) {
+                if (Array.isArray(staleArticles)) return;
                 console.error('Gagal memuat artikel publik:', err);
                 statArticleCount.innerText = '0';
                 articleLikesTotal = 0;
@@ -1015,6 +1097,7 @@
                 });
             });
             applyCachedBadgesToDom();
+            renderBioWithMentions();
         }
 
         function applyCachedBadgesToDom() {
@@ -1110,14 +1193,7 @@
         };
 
         function formatCommentText(text) {
-            let safe = escapeHtml(text || '');
-            const sortedUsers = [...allRegisteredUsers].sort((a, b) => b.nama.length - a.nama.length);
-            sortedUsers.forEach(u => {
-                const escapedName = escapeHtml(u.nama).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                const regex = new RegExp(`@(${escapedName})\\b`, 'gi');
-                safe = safe.replace(regex, (_, p1) => `<a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(u.uid)}" class="mention-link">@${p1}</a>`);
-            });
-            return safe;
+            return formatMentionText(text);
         }
 
         function timeAgo(date) {
@@ -1193,18 +1269,24 @@
                 myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size:0.8rem;">UID Profil tidak ditemukan pada tautan.</div>';
                 myArticlesContainer.innerHTML = '<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size:0.8rem;">-</div>';
                 headerName.innerText = 'Profil Tidak Ditemukan';
-                profileBioText.textContent = '';
-                profileBioText.hidden = true;
-                profileBioText.style.display = 'none';
+                rawProfileBio = '';
+                renderBioWithMentions();
                 return;
             }
 
-            await syncViewerSession(auth.currentUser);
+            // Mulai ambil semua data secara paralel sejak awal agar loading lebih cepat
+            const sessionPromise = syncViewerSession(auth.currentUser);
+            const usersPromise = fetchAllUsersForMention();
+            const postsPromise = loadPublicUserPosts(profileUid);
+            const articlesPromise = loadPublicUserArticles(profileUid);
 
             try {
                 const userDocSnap = await getDoc(doc(db, 'users', profileUid));
                 let namaLengkap = '';
                 let emailUser = '';
+                let phoneNumber = '';
+                let isPhoneVerified = false;
+                let showPhonePublic = false;
                 let bioText = '';
                 let bisnisNama = '';
                 let paketLangganan = 'Basic';
@@ -1217,6 +1299,11 @@
                     const data = userDocSnap.data();
                     namaLengkap = (data.namaLengkap || (data.namaDepan ? `${data.namaDepan}${data.namaBelakang ? ' ' + data.namaBelakang : ''}` : '') || '').trim();
                     emailUser = (data.email || '').trim();
+
+                    phoneNumber = String(data.noTelepon || data.telepon || data.phoneNumber || data.phone || data.whatsapp || '').trim();
+                    isPhoneVerified = Boolean(data.phoneVerified || data.isPhoneVerified || data.teleponTerverifikasi || data.noTeleponTerverifikasi);
+                    showPhonePublic = Boolean(data.showPhonePublic || data.tampilkanTeleponPublik || data.isPhonePublic || data.teleponPublik);
+
                     bioText = (data.bio || data.deskripsi || data.tentang || data.keterangan || '').trim();
                     googlePhotoUrl = extractGmailPhotoUrl(data);
                     if (data.bisnis && typeof data.bisnis === 'object') {
@@ -1251,15 +1338,19 @@
                     headerEmail.style.display = 'none';
                 }
 
-                if (bioText) {
-                    profileBioText.textContent = bioText;
-                    profileBioText.hidden = false;
-                    profileBioText.style.display = 'block';
+                if (phoneNumber && isPhoneVerified && showPhonePublic) {
+                    const telClean = phoneNumber.replace(/[^\d+]/g, '');
+                    profilePhoneLink.textContent = phoneNumber;
+                    profilePhoneLink.href = `tel:${telClean}`;
+                    profileHeaderPhone.hidden = false;
+                    profileHeaderPhone.style.display = 'inline-flex';
                 } else {
-                    profileBioText.textContent = '';
-                    profileBioText.hidden = true;
-                    profileBioText.style.display = 'none';
+                    profileHeaderPhone.hidden = true;
+                    profileHeaderPhone.style.display = 'none';
                 }
+
+                rawProfileBio = bioText;
+                renderBioWithMentions();
 
                 const seoSummaryText = buildProfileSummary({
                     namaLengkap: cleanDisplayName,
@@ -1311,55 +1402,80 @@
                     fallbackAvatar: avatarUrls.fallbackInitialsAvatar
                 };
 
-                await Promise.allSettled([
-                    loadPublicUserArticles(profileUid, cleanDisplayName, emailUser),
-                    loadPublicUserPosts(profileUid),
-                    fetchAllUsersForMention()
-                ]);
+                // Re-filter artikel jika nama/email profil baru tersedia setelah doc user selesai dimuat
+                if (Array.isArray(cachedAllPosts)) {
+                    filterAndRenderArticles(cachedAllPosts, profileUid, cleanDisplayName, emailUser);
+                }
+
+                await Promise.allSettled([sessionPromise, usersPromise, postsPromise, articlesPromise]);
             } catch (err) {
                 console.error('Gagal memuat profil publik:', err);
-                profileBioText.textContent = '';
-                profileBioText.hidden = true;
-                profileBioText.style.display = 'none';
+                rawProfileBio = '';
+                renderBioWithMentions();
                 myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size:0.8rem;">Gagal memuat informasi profil.</div>';
             }
         }
 
+        function renderPostsDocs(docsList) {
+            let totalLikes = 0;
+            docsList.forEach(item => {
+                if (Array.isArray(item.data.likes)) totalLikes += item.data.likes.length;
+            });
+
+            statPostCount.innerText = String(docsList.length);
+            postLikesTotal = totalLikes;
+            updateTotalLikesUI();
+
+            if (docsList.length === 0) {
+                myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: var(--text-muted); font-size: 0.8rem;">Belum ada postingan publik.</div>';
+                return;
+            }
+
+            docsList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            myPostsContainer.innerHTML = docsList.map(item => renderPostCardHtml(item.id, item.data, item.createdAtMs)).join('');
+            runAsyncVerifBadges();
+        }
+
         async function loadPublicUserPosts(uid) {
+            const cacheKey = POSTS_CACHE_PREFIX + uid;
+            const cachedPosts = readSessionCache(cacheKey, true);
+            if (Array.isArray(cachedPosts)) {
+                renderPostsDocs(cachedPosts);
+            }
+
             try {
                 const qPosts = query(collection(db, 'forum_posts'), where('authorUid', '==', uid));
                 const snapshot = await getDocs(qPosts);
-                let totalLikes = 0;
                 const docsList = [];
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
                     if (!data.isPrivate) {
-                        docsList.push({ id: docSnap.id, data });
-                        if (Array.isArray(data.likes)) totalLikes += data.likes.length;
+                        const createdAtMs = data.createdAt?.toDate ? data.createdAt.toDate().getTime() : (Date.parse(data.createdAt) || 0);
+                        docsList.push({
+                            id: docSnap.id,
+                            createdAtMs,
+                            data: {
+                                ...data,
+                                createdAt: createdAtMs ? new Date(createdAtMs).toISOString() : null
+                            }
+                        });
                     }
                 });
 
-                statPostCount.innerText = String(docsList.length);
-                postLikesTotal = totalLikes;
-                updateTotalLikesUI();
-
-                if (docsList.length === 0) {
-                    myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: var(--text-muted); font-size: 0.8rem;">Belum ada postingan publik.</div>';
-                    return;
-                }
-
-                docsList.sort((a, b) => (b.data.createdAt?.toDate().getTime() || 0) - (a.data.createdAt?.toDate().getTime() || 0));
-                myPostsContainer.innerHTML = docsList.map(item => renderPostCardHtml(item.id, item.data)).join('');
-                runAsyncVerifBadges();
+                writeSessionCache(cacheKey, docsList);
+                renderPostsDocs(docsList);
             } catch (_) {
+                if (Array.isArray(cachedPosts)) return;
                 myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size: 0.8rem;">Gagal memuat postingan.</div>';
             }
         }
 
-        function renderPostCardHtml(postId, data) {
+        function renderPostCardHtml(postId, data, createdAtMs = 0) {
             const penulis = data.penulis || (profileUserData ? profileUserData.nama : 'Mitra Sitenexs');
             const authorUid = data.authorUid || profileUid;
-            const dateObj = data.createdAt ? data.createdAt.toDate() : new Date();
+            const dateObj = createdAtMs
+                ? new Date(createdAtMs)
+                : (data.createdAt?.toDate ? data.createdAt.toDate() : (data.createdAt ? new Date(data.createdAt) : new Date()));
             const commentsDisabled = data.commentsDisabled === true;
             const hideStats = data.hideStats === true;
             const likeCount = Array.isArray(data.likes) ? data.likes.length : 0;
@@ -1420,7 +1536,7 @@
                     <div class="post-card-inner">
                         <div class="post-header">
                             <div class="post-author">
-                                <img src="${authorPhoto}" alt="${escapeHtml(penulis)}" class="post-author-img" onerror="this.onerror=null; this.src='${authorFallback}';">
+                                <img src="${authorPhoto}" alt="${escapeHtml(penulis)}" class="post-author-img" loading="lazy" onerror="this.onerror=null; this.src='${authorFallback}';">
                                 <div class="author-info">
                                     <div class="author-name-row">
                                         <a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(authorUid)}" class="author-name-link">
@@ -1436,7 +1552,7 @@
                         </div>
                         ${data.judul ? `<h2 class="post-title">${escapeHtml(data.judul)}</h2>` : ''}
                         <p class="post-content">${escapeHtml(data.isi || '')}</p>
-                        ${data.imageUrl ? `<img src="${escapeHtml(data.imageUrl)}" alt="Foto Diskusi" class="post-image">` : ''}
+                        ${data.imageUrl ? `<img src="${escapeHtml(data.imageUrl)}" alt="Foto Diskusi" class="post-image" loading="lazy">` : ''}
                     </div>
                     <div class="post-actions">
                         <button type="button" class="action-btn like-btn ${isLiked ? 'liked' : ''}" data-like-count="${likeCount}" onclick="toggleLike('${postId}', this)">
@@ -1456,7 +1572,7 @@
                     <div class="comments-section" id="comments-${postId}">
                         <div class="comment-list">${commentsHtml}</div>
                         <form class="comment-form" onsubmit="submitComment(event, '${postId}')">
-                            <img src="${activeAvatarUrl}" class="comment-form-avatar" onerror="this.onerror=null; this.src='${activeFallbackUrl}';">
+                            <img src="${activeAvatarUrl}" class="comment-form-avatar" loading="lazy" onerror="this.onerror=null; this.src='${activeFallbackUrl}';">
                             <div class="comment-input-wrapper">
                                 <input type="text" id="comment-input-${postId}" class="comment-input" placeholder="Tulis komentar atau ketik @..." oninput="handleCommentInput(event, '${postId}')" required>
                                 <div class="mention-dropdown" id="mention-dropdown-${postId}"></div>
@@ -1480,42 +1596,34 @@
             const card = btnEl ? btnEl.closest('.post-card') : document.getElementById(`post-${postId}`);
             const btn = btnEl || (card ? card.querySelector('.like-btn') : null);
             const hideStats = card?.getAttribute('data-hide-stats') === '1';
-
             const prevLiked = btn ? btn.classList.contains('liked') : false;
             const prevCount = btn ? (parseInt(btn.getAttribute('data-like-count') || '0', 10) || 0) : 0;
             const nextLiked = !prevLiked;
             const nextCount = nextLiked ? prevCount + 1 : Math.max(0, prevCount - 1);
 
-            if (btn) {
-                btn.classList.toggle('liked', nextLiked);
-                btn.setAttribute('data-like-count', String(nextCount));
-                const icon = btn.querySelector('i');
-                const span = btn.querySelector('span');
-                if (icon) icon.className = `${nextLiked ? 'fas' : 'far'} fa-thumbs-up`;
-                if (span) span.innerText = hideStats ? 'Suka' : `${nextCount > 0 ? nextCount : ''} Suka`;
-            }
-
-            postLikesTotal = Math.max(0, postLikesTotal + (nextLiked ? 1 : -1));
-            updateTotalLikesUI();
+            if (btn) btn.disabled = true;
 
             try {
                 const postRef = doc(db, 'forum_posts', postId);
                 await updateDoc(postRef, {
                     likes: nextLiked ? arrayUnion(savedUid) : arrayRemove(savedUid)
                 });
-            } catch (err) {
+
                 if (btn) {
-                    btn.classList.toggle('liked', prevLiked);
-                    btn.setAttribute('data-like-count', String(prevCount));
+                    btn.classList.toggle('liked', nextLiked);
+                    btn.setAttribute('data-like-count', String(nextCount));
                     const icon = btn.querySelector('i');
                     const span = btn.querySelector('span');
-                    if (icon) icon.className = `${prevLiked ? 'fas' : 'far'} fa-thumbs-up`;
-                    if (span) span.innerText = hideStats ? 'Suka' : `${prevCount > 0 ? prevCount : ''} Suka`;
+                    if (icon) icon.className = `${nextLiked ? 'fas' : 'far'} fa-thumbs-up`;
+                    if (span) span.innerText = hideStats ? 'Suka' : `${nextCount > 0 ? nextCount : ''} Suka`;
                 }
-                postLikesTotal = Math.max(0, postLikesTotal + (nextLiked ? -1 : 1));
+
+                postLikesTotal = Math.max(0, postLikesTotal + (nextLiked ? 1 : -1));
                 updateTotalLikesUI();
+            } catch (err) {
                 showToast('Gagal memperbarui status suka.', 'error');
             } finally {
+                if (btn) btn.disabled = false;
                 isLikingInFlight = false;
             }
         };
