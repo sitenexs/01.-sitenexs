@@ -363,6 +363,9 @@
             attachOngoingCallBanner
         } from 'https://sitenexs.com/assets/js/sitenexs-call-presence.js';
 
+        const SESSION_CHECK_ENDPOINT = 'https://account.sitenexs.com/__session';
+        const SIGN_IN_URL = 'https://account.sitenexs.com/sign-in/';
+
         mountSitenexsNavbar({
             targetSelector: '#navbar',
             onSelectNotif: ({ postId, focusComments }) => {
@@ -376,6 +379,7 @@
 
         let currentUid = null;
         let isInitialized = false;
+        let authResolved = false;
         let allConversationsData = [];
         let unsubscribesMap = {};
         let presenceUnsubsMap = {};
@@ -393,6 +397,24 @@
         let selectedChatId = null;
         let selectedChatName = "";
         let pressTimer = null;
+
+        async function readCloudflareSession() {
+            try {
+                const res = await fetch(SESSION_CHECK_ENDPOINT, {
+                    method: 'GET',
+                    credentials: 'include',
+                    cache: 'no-store'
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && data.authenticated && data.user && data.user.uid) {
+                    return data.user;
+                }
+                return null;
+            } catch (_) {
+                return null;
+            }
+        }
 
         function getInboxCacheKey(uid) {
             return `sitenexs_inbox_cache_${uid}`;
@@ -613,28 +635,33 @@
         }
 
         async function initInbox(uid) {
-            if (isInitialized && currentUid === uid) return;
+            const cleanUid = String(uid);
+            localStorage.setItem('sitenexs_logged_in', 'true');
+            localStorage.setItem('sitenexs_uid', cleanUid);
+            authResolved = true;
+
+            if (isInitialized && currentUid === cleanUid) return;
             isInitialized = true;
-            currentUid = uid;
+            currentUid = cleanUid;
 
             if (allConversationsData.length === 0) {
-                restoreInboxFromCache(uid);
+                restoreInboxFromCache(cleanUid);
             }
 
-            setNavbarUserProfile(uid).catch(() => {});
-            setupMyPresence(uid);
+            setNavbarUserProfile(cleanUid).catch(() => {});
+            setupMyPresence(cleanUid);
 
             if (cleanupIncomingRedirect) cleanupIncomingRedirect();
             cleanupIncomingRedirect = attachForcedIncomingCallRedirect({
                 rtdb,
-                currentUid: uid,
+                currentUid: cleanUid,
                 callPageUrl: DEFAULT_CALL_PAGE_URL
             });
 
             if (cleanupOngoingBanner) cleanupOngoingBanner();
             cleanupOngoingBanner = attachOngoingCallBanner({
                 rtdb,
-                currentUid: uid,
+                currentUid: cleanUid,
                 bannerElement: document.getElementById('activeCallBanner'),
                 textElement: document.getElementById('activeCallBannerText'),
                 iconElement: document.getElementById('activeCallBannerIcon'),
@@ -642,7 +669,7 @@
             });
 
             try {
-                const myProfile = await fetchUserProfile(db, uid);
+                const myProfile = await fetchUserProfile(db, cleanUid);
                 if (myProfile?.packageName) {
                     document.body.setAttribute('data-package', String(myProfile.packageName).toLowerCase());
                 }
@@ -650,19 +677,41 @@
                 console.warn('Gagal memuat profil paket user:', err);
             }
 
-            loadConversations(uid);
+            loadConversations(cleanUid);
         }
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                initInbox(user.uid);
-            } else {
-                const savedUid = localStorage.getItem('sitenexs_uid');
-                if (savedUid) {
-                    initInbox(savedUid);
-                } else {
-                    window.location.replace("https://account.sitenexs.com/sign-in/");
-                }
+        async function resolveSessionAndInit(firebaseUser = null) {
+            const cfUser = await readCloudflareSession();
+            if (cfUser && cfUser.uid) {
+                await initInbox(String(cfUser.uid));
+                return;
+            }
+            if (firebaseUser && firebaseUser.uid) {
+                await initInbox(firebaseUser.uid);
+                return;
+            }
+            const savedUid = localStorage.getItem('sitenexs_uid');
+            const isLogged = localStorage.getItem('sitenexs_logged_in') === 'true';
+            if (isLogged && savedUid) {
+                await initInbox(savedUid);
+                return;
+            }
+            if (!authResolved) {
+                window.location.replace(SIGN_IN_URL);
+            }
+        }
+
+        resolveSessionAndInit(auth.currentUser);
+
+        onAuthStateChanged(auth, async (user) => {
+            await resolveSessionAndInit(user);
+        });
+
+        window.addEventListener('message', async (event) => {
+            const allowedOrigins = ['https://account.sitenexs.com', 'https://sitenexs.com', window.location.origin];
+            if (!allowedOrigins.includes(event.origin)) return;
+            if (event.data && event.data.type === 'sitenexs-auth-state') {
+                await resolveSessionAndInit(auth.currentUser);
             }
         });
 
