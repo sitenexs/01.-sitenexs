@@ -839,6 +839,7 @@
         const AD_PAYMENT_BASE_URL = 'https://sitenexs.com/community/ads/';
         const CHAT_BASE_URL = 'https://sitenexs.com/community/messages/chat/';
         const POST_SEO_BASE_URL = 'https://sitenexs.com/community/p/';
+        const SESSION_CHECK_ENDPOINT = 'https://account.sitenexs.com/__session';
         const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
         const NOTIF_PROMPT_SHOWN_KEY = 'sitenexs_notif_prompt_shown';
 
@@ -855,6 +856,24 @@
             if (pathMatch) return decodeURIComponent(pathMatch[1]);
 
             return null;
+        }
+
+        async function readCloudflareSession() {
+            try {
+                const res = await fetch(SESSION_CHECK_ENDPOINT, {
+                    method: 'GET',
+                    credentials: 'include',
+                    cache: 'no-store'
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && data.authenticated && data.user && data.user.uid) {
+                    return data.user;
+                }
+                return null;
+            } catch (_) {
+                return null;
+            }
         }
 
         const forumCollection = collection(db, "forum_posts");
@@ -1814,14 +1833,27 @@
             }
         }
 
+        async function syncSessionFromCloudflare() {
+            const cfUser = await readCloudflareSession();
+            if (cfUser && cfUser.uid) {
+                await fetchUserProfile(String(cfUser.uid), cfUser.name || cfUser.displayName || "Mitra Sitenexs");
+                return true;
+            }
+            return false;
+        }
+
         const urlUid = urlParams.get('uid');
         if (urlUid) {
             localStorage.setItem('sitenexs_uid', urlUid);
             localStorage.setItem('sitenexs_logged_in', 'true');
             fetchUserProfile(urlUid);
         } else {
+            syncSessionFromCloudflare();
             onAuthStateChanged(auth, async (user) => {
-                if (user) {
+                const cfUser = await readCloudflareSession();
+                if (cfUser && cfUser.uid) {
+                    await fetchUserProfile(String(cfUser.uid), cfUser.name || cfUser.displayName || "Mitra Sitenexs");
+                } else if (user) {
                     await fetchUserProfile(user.uid, user.displayName);
                 } else {
                     const savedUid = localStorage.getItem('sitenexs_uid');
@@ -1832,6 +1864,14 @@
                 }
             });
         }
+
+        window.addEventListener('message', async (event) => {
+            const allowedOrigins = ['https://account.sitenexs.com', 'https://sitenexs.com', window.location.origin];
+            if (!allowedOrigins.includes(event.origin)) return;
+            if (event.data && event.data.type === 'sitenexs-auth-state') {
+                await syncSessionFromCloudflare();
+            }
+        });
 
         function timeAgo(date) {
             if (!date) return 'Baru saja';
