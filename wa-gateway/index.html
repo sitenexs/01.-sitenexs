@@ -734,6 +734,14 @@
             signInWithPopup,
         } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
+        const SESSION_CHECK_ENDPOINT = 'https://account.sitenexs.com/__session';
+        const DASHBOARD_URL = 'https://sitenexs.com/wa-gateway/dashboard';
+        const ALLOWED_MESSAGE_ORIGINS = [
+            'https://account.sitenexs.com',
+            'https://sitenexs.com',
+            window.location.origin
+        ];
+
         const firebaseConfig = {
             apiKey: "AIzaSyDuN4zlRaSnmcUSuXE_E84IE7d3Mz8E-N4",
             authDomain: "sitenexs-62919.firebaseapp.com",
@@ -754,6 +762,7 @@
 
         const startForFreeBtns = document.querySelectorAll('.start-for-free-btn');
         const authErrorBox = document.getElementById('authErrorBox');
+        let isRedirecting = false;
 
         function setAuthError(msg = '') {
             authErrorBox.textContent = msg;
@@ -770,11 +779,57 @@
             });
         }
 
+        function redirectToDashboard(uid, userPayload = null) {
+            if (isRedirecting) return;
+            isRedirecting = true;
+            try {
+                localStorage.setItem('sitenexs_logged_in', 'true');
+                localStorage.setItem('sitenexs_uid', String(uid));
+                if (userPayload) {
+                    localStorage.setItem('sitenexs_cf_session', JSON.stringify(userPayload));
+                }
+            } catch (_) {}
+            window.location.replace(DASHBOARD_URL);
+        }
+
+        async function readCloudflareSession() {
+            try {
+                const res = await fetch(SESSION_CHECK_ENDPOINT, {
+                    method: 'GET',
+                    credentials: 'include',
+                    cache: 'no-store'
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && data.authenticated && data.user && data.user.uid) {
+                    return data.user;
+                }
+                return null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function checkSessionAndRedirect(firebaseUser = null) {
+            const cfUser = await readCloudflareSession();
+            if (cfUser && cfUser.uid) {
+                redirectToDashboard(cfUser.uid, cfUser);
+                return true;
+            }
+            if (firebaseUser && firebaseUser.uid) {
+                redirectToDashboard(firebaseUser.uid);
+                return true;
+            }
+            return false;
+        }
+
         startForFreeBtns.forEach((btn) => {
             btn.addEventListener('click', async () => {
                 setAuthError('');
                 setButtonsBusy(true);
                 try {
+                    const alreadySignedIn = await checkSessionAndRedirect(auth.currentUser);
+                    if (alreadySignedIn) return;
                     await signInWithPopup(auth, googleProvider);
                 } catch (err) {
                     if (err?.code !== 'auth/popup-closed-by-user') {
@@ -786,9 +841,16 @@
             });
         });
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                window.location.replace('https://sitenexs.com/wa-gateway/dashboard');
+        checkSessionAndRedirect(auth.currentUser);
+
+        onAuthStateChanged(auth, async (user) => {
+            await checkSessionAndRedirect(user);
+        });
+
+        window.addEventListener('message', async (event) => {
+            if (!ALLOWED_MESSAGE_ORIGINS.includes(event.origin)) return;
+            if (event.data && event.data.type === 'sitenexs-auth-state') {
+                await checkSessionAndRedirect(auth.currentUser);
             }
         });
     </script>
