@@ -52,43 +52,48 @@
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
             --primary-light: #eff6ff;
-            --accent: #0ea5e9;
-            --bg-body: #f4f6f9;
+            --accent: #10b981;
+            --bg-body: #f0f2f5;
             --bg-card: #ffffff;
-            --bg-alt: #e5e7eb;
-            --text-main: #111827;
-            --text-muted: #4b5563;
+            --bg-alt: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
             --text-soft: #6b7280;
-            --border-subtle: #e5e7eb;
-            --border-medium: #d1d5db;
-            --border-accent: #bfdbfe;
-            --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
-            --shadow-md: 0 4px 12px -2px rgba(17, 24, 39, 0.06);
-            --shadow-lg: 0 16px 28px -8px rgba(17, 24, 39, 0.12);
-            --radius-sm: 0.4rem;
-            --radius-md: 0.65rem;
-            --radius-lg: 0.9rem;
-            --radius-xl: 1.15rem;
+            --border-subtle: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --border-accent: #93c5fd;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 18px 36px -8px rgba(15, 23, 42, 0.14);
+            --radius-sm: 0.45rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.5rem;
             --radius-full: 9999px;
-            --transition: all 0.2s ease;
+            --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         body[data-package="pro"] {
             --primary: #0284c7;
             --primary-dark: #0369a1;
             --primary-light: #f0f9ff;
-            --accent: #0ea5e9;
-            --border-accent: #bae6fd;
+            --accent: #f59e0b;
+            --border-accent: #38bdf8;
         }
 
         body[data-package="vip"],
         body[data-package="ultimate"],
         body[data-package="premium"] {
-            --primary: #6d28d9;
-            --primary-dark: #5b21b6;
+            --primary: #7c3aed;
+            --primary-dark: #6d28d9;
             --primary-light: #f5f3ff;
-            --accent: #8b5cf6;
-            --border-accent: #ddd6fe;
+            --accent: #fbbf24;
+            --border-accent: #c084fc;
+        }
+
+        body[data-package="premium"] #navbar {
+            border-bottom: 2px solid transparent;
+            border-image: linear-gradient(90deg, #7c3aed, #fbbf24, #7c3aed) 1;
         }
 
         *, *::before, *::after {
@@ -109,6 +114,7 @@
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
             overflow-anchor: none;
+            transition: background-color 0.35s ease, color 0.35s ease;
         }
 
         a { text-decoration: none; color: inherit; }
@@ -122,33 +128,33 @@
 
         .btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 0.42rem;
-            padding: 0.52rem 1rem; font-size: 0.8rem; font-weight: 600;
+            padding: 0.52rem 1rem; font-size: 0.8rem; font-weight: 700;
             border-radius: var(--radius-md); cursor: pointer; transition: var(--transition);
             white-space: nowrap; border: 1px solid transparent; text-align: center;
         }
         .btn-primary { background: var(--primary); color: #fff; }
         .btn-primary:hover { background: var(--primary-dark); }
         .btn-secondary { background: #fff; border: 1px solid var(--border-medium); color: var(--text-main); }
-        .btn-secondary:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+        .btn-secondary:hover { border-color: var(--border-accent); color: var(--primary); background: var(--primary-light); }
         .btn-icon-only {
             width: 35px; height: 35px; padding: 0; border-radius: var(--radius-md);
             display: inline-flex; align-items: center; justify-content: center; font-size: 0.88rem;
         }
 
         #navbar {
-            position: sticky; top: 0; z-index: 1000;
-            background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
+            position: sticky; top: 0; z-index: 250;
+            background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-subtle);
         }
         .nav-container {
             display: flex; align-items: center; justify-content: space-between;
-            height: 58px; width: 100%; max-width: 720px; margin: 0 auto; padding: 0 1rem;
+            height: 56px; width: 100%; max-width: 720px; margin: 0 auto; padding: 0 1rem;
         }
-        .logo { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1rem; color: var(--text-main); }
+        .logo { display: flex; align-items: center; gap: 0.55rem; font-weight: 800; font-size: 1rem; color: var(--text-main); }
         .logo img { height: 28px; width: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-subtle); }
         .logo-text {
             color: var(--text-main);
-            text-transform: uppercase; font-weight: 700; letter-spacing: 0.02em; font-size: 0.96rem;
+            text-transform: uppercase; font-weight: 800; letter-spacing: 0.02em; font-size: 0.96rem;
         }
         .nav-actions { display: flex; gap: 0.45rem; align-items: center; }
 
@@ -204,7 +210,7 @@
         .profile-avatar-wrapper {
             width: 90px; height: 90px; border-radius: 50%; overflow: hidden;
             border: 3.5px solid #ffffff; box-shadow: var(--shadow-md);
-            background: #e5e7eb; display: grid; place-items: center;
+            background: var(--bg-alt); display: grid; place-items: center;
         }
 
         .profile-avatar { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -226,9 +232,9 @@
             display: flex; align-items: center; gap: 0.35rem;
             margin-bottom: 0.12rem; flex-wrap: wrap;
         }
-        .profile-name { font-size: 1.22rem; font-weight: 700; color: var(--text-main); line-height: 1.28; letter-spacing: -0.01em; }
+        .profile-name { font-size: 1.22rem; font-weight: 800; color: var(--text-main); line-height: 1.28; letter-spacing: -0.01em; }
         .verified-badge { width: 16px; height: 16px; object-fit: contain; }
-        .profile-email { font-size: 0.8rem; font-weight: 400; color: var(--text-soft); margin-bottom: 0.55rem; word-break: break-all; }
+        .profile-email { font-size: 0.8rem; font-weight: 500; color: var(--text-soft); margin-bottom: 0.55rem; word-break: break-all; }
 
         .profile-bio {
             font-size: 0.82rem;
@@ -241,7 +247,7 @@
         }
         .profile-bio .mention-link {
             color: var(--primary);
-            font-weight: 600;
+            font-weight: 700;
         }
         .profile-bio .mention-link:hover {
             text-decoration: underline;
@@ -277,13 +283,13 @@
             margin-top: 0.16rem;
             flex-shrink: 0;
         }
-        .profile-phone a { color: var(--text-main); font-weight: 600; }
+        .profile-phone a { color: var(--text-main); font-weight: 700; }
         .profile-phone a:hover { color: var(--primary); text-decoration: underline; }
         .phone-verified-pill {
             font-size: 0.64rem;
             font-weight: 700;
-            color: #065f46;
-            background: #d1fae5;
+            color: #047857;
+            background: #ecfdf5;
             border: 1px solid #a7f3d0;
             padding: 0.08rem 0.42rem;
             border-radius: var(--radius-full);
@@ -303,7 +309,7 @@
         }
 
         .profile-business-tag {
-            font-size: 0.74rem; font-weight: 600; color: var(--primary-dark);
+            font-size: 0.74rem; font-weight: 700; color: var(--primary-dark);
             background: var(--primary-light); padding: 0.24rem 0.7rem;
             border-radius: var(--radius-full); display: inline-flex; align-items: center;
             gap: 0.4rem; border: 1px solid var(--border-accent);
@@ -315,14 +321,13 @@
 
         .profile-stats {
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;
-            background: #f9fafb; border: 1px solid var(--border-subtle);
+            background: #f8fafc; border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg); padding: 0.7rem 0.5rem; text-align: center;
         }
         .stat-item { text-align: center; }
-        .stat-value { font-weight: 700; font-size: 1.04rem; color: var(--text-main); }
-        .stat-label { font-size: 0.66rem; font-weight: 600; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.1rem; }
+        .stat-value { font-weight: 800; font-size: 1.04rem; color: var(--text-main); }
+        .stat-label { font-size: 0.66rem; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.1rem; }
 
-        /* TAB TANPA BORDER TEBAL & ANTI-GESER */
         .profile-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -342,7 +347,7 @@
             background: transparent;
             color: var(--text-muted);
             font-size: 0.78rem;
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1.25;
             cursor: pointer;
             display: inline-flex;
@@ -352,7 +357,7 @@
             transition: background-color 0.15s ease, color 0.15s ease;
         }
 
-        .profile-tab-btn:hover { color: var(--text-main); background: #f3f4f6; }
+        .profile-tab-btn:hover { color: var(--text-main); background: var(--bg-alt); }
         .profile-tab-btn.active {
             background: var(--primary-light);
             color: var(--primary-dark);
@@ -364,7 +369,7 @@
             padding: 1.15rem; box-shadow: var(--shadow-sm); margin-bottom: 1.15rem;
         }
         .card-title {
-            font-size: 0.9rem; font-weight: 700; margin-bottom: 0.9rem;
+            font-size: 0.9rem; font-weight: 800; margin-bottom: 0.9rem;
             display: flex; align-items: center; justify-content: space-between;
             gap: 0.5rem; color: var(--text-main);
         }
@@ -374,14 +379,14 @@
             background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
             padding: 0.95rem 1rem; box-shadow: var(--shadow-sm); transition: var(--transition);
         }
-        .article-item-card:hover { border-color: var(--border-medium); }
+        .article-item-card:hover { border-color: var(--border-accent); }
         .article-tags-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.45rem; }
         .article-item-cat {
-            font-size: 0.68rem; font-weight: 600; color: var(--primary-dark);
+            font-size: 0.68rem; font-weight: 700; color: var(--primary-dark);
             background: var(--primary-light); border: 1px solid var(--border-accent);
             padding: 0.12rem 0.52rem; border-radius: var(--radius-full); display: inline-block;
         }
-        .article-item-title { font-size: 0.96rem; font-weight: 700; color: var(--text-main); line-height: 1.38; margin-bottom: 0.4rem; }
+        .article-item-title { font-size: 0.96rem; font-weight: 800; color: var(--text-main); line-height: 1.38; margin-bottom: 0.4rem; }
         .article-title-link { color: var(--text-main); transition: color 0.18s ease; }
         .article-title-link:hover { color: var(--primary); text-decoration: underline; }
         .article-item-excerpt {
@@ -394,14 +399,14 @@
             gap: 0.5rem; padding-top: 0.55rem; border-top: 1px solid var(--border-subtle);
             font-size: 0.73rem; color: var(--text-soft);
         }
-        .article-item-stats { display: inline-flex; align-items: center; gap: 0.65rem; font-weight: 500; }
+        .article-item-stats { display: inline-flex; align-items: center; gap: 0.65rem; font-weight: 600; }
 
         .post-card {
             background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
             padding: 0; box-shadow: var(--shadow-sm); transition: border-color 0.2s ease, box-shadow 0.2s ease;
             width: 100%; overflow: hidden; user-select: none; text-align: left; position: relative;
         }
-        .post-card:hover { border-color: var(--border-medium); }
+        .post-card:hover { border-color: var(--border-accent); }
         .post-card-inner { padding: 0.9rem 1rem; }
 
         body.forum-focus-mode header,
@@ -418,63 +423,63 @@
         .post-card.focused-card {
             position: relative;
             z-index: 9999;
-            box-shadow: 0 15px 35px rgba(17, 24, 39, 0.22);
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.22);
             border-color: var(--primary);
         }
         .focus-backdrop {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(17, 24, 39, 0.4); backdrop-filter: blur(2px);
+            background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(2px);
             z-index: 9998; display: none; opacity: 0; transition: opacity 0.25s ease;
         }
         body.forum-focus-mode .focus-backdrop { display: block; opacity: 1; }
 
         .post-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.55rem; gap: 0.4rem; }
         .post-author { display: flex; align-items: center; gap: 0.55rem; min-width: 0; flex: 1; }
-        .post-author-img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-subtle); flex-shrink: 0; }
+        .post-author-img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--border-subtle); flex-shrink: 0; }
         .author-info { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
         .author-name-row { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
         .author-name-link { text-decoration: none; color: inherit; display: inline-flex; align-items: center; min-width: 0; }
         .author-name-link:hover .author-name { color: var(--primary); text-decoration: underline; }
-        .author-name { font-weight: 600; font-size: 0.84rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+        .author-name { font-weight: 800; font-size: 0.84rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
         .member-verification-icon { width: 13px; height: 13px; object-fit: contain; flex-shrink: 0; }
-        .author-time-wrapper { display: flex; align-items: center; gap: 0.4rem; font-size: 0.68rem; color: var(--text-soft); font-weight: 400; margin-top: 0.05rem; }
+        .author-time-wrapper { display: flex; align-items: center; gap: 0.4rem; font-size: 0.68rem; color: var(--text-soft); font-weight: 500; margin-top: 0.05rem; }
 
-        .post-title { font-size: 0.92rem; font-weight: 700; margin-bottom: 0.25rem; line-height: 1.35; color: var(--text-main); word-break: break-word; }
-        .post-content { font-size: 0.8rem; font-weight: 400; color: var(--text-main); margin-bottom: 0.65rem; line-height: 1.48; white-space: pre-wrap; word-break: break-word; }
+        .post-title { font-size: 0.92rem; font-weight: 800; margin-bottom: 0.25rem; line-height: 1.35; color: var(--text-main); word-break: break-word; }
+        .post-content { font-size: 0.8rem; font-weight: 400; color: #1e293b; margin-bottom: 0.65rem; line-height: 1.48; white-space: pre-wrap; word-break: break-word; }
         .post-image { width: 100%; max-height: 340px; object-fit: cover; border-radius: var(--radius-md); margin-bottom: 0.65rem; border: 1px solid var(--border-subtle); }
 
         .post-actions {
             display: flex; align-items: center; justify-content: space-between;
             border-top: 1px solid var(--border-subtle); padding: 0.28rem 0.5rem; gap: 0.25rem;
-            background: #f9fafb;
+            background: #f8fafc;
         }
         .action-btn {
             flex: 1 1 0px; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
-            color: var(--text-muted); font-size: 0.74rem; font-weight: 500; cursor: pointer;
-            background: transparent; padding: 0.4rem 0.2rem; border-radius: var(--radius-sm); white-space: nowrap;
+            color: var(--text-muted); font-size: 0.76rem; font-weight: 700; cursor: pointer;
+            background: transparent; padding: 0.42rem 0.2rem; border-radius: var(--radius-sm); white-space: nowrap;
             transition: color 0.15s ease, background-color 0.15s ease;
         }
-        .action-btn:hover { background: #f3f4f6; color: var(--text-main); }
+        .action-btn:hover { background: var(--bg-alt); color: var(--text-main); }
         .action-btn.liked { color: #dc2626; }
         .action-btn:disabled { opacity: 0.6; cursor: wait; }
 
-        .comments-section { background: #f9fafb; border-top: 1px solid var(--border-subtle); padding: 0.85rem 1rem; display: none; }
+        .comments-section { background: #f8fafc; border-top: 1px solid var(--border-subtle); padding: 0.85rem 1rem; display: none; }
         .comments-section.active { display: block; }
         .comment-list { display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 0.85rem; max-height: 250px; overflow-y: auto; }
         .comment-item { display: flex; gap: 0.5rem; align-items: flex-start; }
         .comment-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-subtle); flex-shrink: 0; }
         .comment-content-wrapper { flex: 1; min-width: 0; }
-        .comment-bubble { background: #fff; padding: 0.42rem 0.65rem; border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md); border: 1px solid var(--border-subtle); }
+        .comment-bubble { background: #fff; padding: 0.42rem 0.65rem; border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-sm); }
         .comment-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.15rem; }
         .comment-author-left { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
         .comment-author-link { text-decoration: none; color: inherit; display: inline-flex; align-items: center; min-width: 0; }
         .comment-author-link:hover .comment-author { color: var(--primary); text-decoration: underline; }
-        .comment-author { font-weight: 600; font-size: 0.74rem; color: var(--text-main); }
-        .comment-text { font-size: 0.74rem; font-weight: 400; color: var(--text-main); word-break: break-word; line-height: 1.38; }
-        .comment-text .mention-link { color: var(--primary); font-weight: 600; }
+        .comment-author { font-weight: 800; font-size: 0.74rem; color: var(--text-main); }
+        .comment-text { font-size: 0.74rem; font-weight: 400; color: #1e293b; word-break: break-word; line-height: 1.38; }
+        .comment-text .mention-link { color: var(--primary); font-weight: 700; }
         .comment-footer-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.2rem; margin-left: 0.3rem; }
         .comment-time { font-size: 0.62rem; color: var(--text-soft); }
-        .reply-trigger-btn { background: none; color: var(--primary); font-size: 0.65rem; font-weight: 600; cursor: pointer; }
+        .reply-trigger-btn { background: none; color: var(--primary); font-size: 0.65rem; font-weight: 700; cursor: pointer; }
 
         .mention-dropdown {
             position: absolute; bottom: 100%; left: 0; background: #fff;
@@ -494,9 +499,9 @@
         .comment-submit-btn { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
         #toastContainer { position: fixed; bottom: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 0.5rem; max-width: 320px; width: 100%; pointer-events: none; }
-        .toast { background: #111827; color: #fff; padding: 0.68rem 0.95rem; border-radius: var(--radius-md); font-size: 0.78rem; font-weight: 500; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 0.55rem; pointer-events: auto; }
-        .toast.success { background: #065f46; border-left: 3px solid #10b981; }
-        .toast.error { background: #991b1b; border-left: 3px solid #ef4444; }
+        .toast { background: #0f172a; color: #fff; padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.8rem; font-weight: 600; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 0.6rem; pointer-events: auto; }
+        .toast.success { background: #065f46; border-left: 4px solid #10b981; }
+        .toast.error { background: #7f1d1d; border-left: 4px solid #ef4444; }
     </style>
 </head>
 <body data-package="basic">
@@ -623,12 +628,16 @@
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
         import { getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
-        import { getFirestore, doc, getDoc, updateDoc, arrayUnion, arrayRemove, collection, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
+        import { getFirestore, doc, getDoc, updateDoc, arrayUnion, arrayRemove, collection, query, where, getDocs, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
+        import { isNavbarNotificationMuted } from 'https://sitenexs.com/assets/js/sitenexs-navbar.js';
+        import { registerPushServiceWorker, syncFcmToken, triggerLocalSystemNotification } from 'https://sitenexs.com/assets/js/sitenexs-push-client.js';
+        import { fetchUserProfile as fetchNormalizedUserProfile, getUserAvatarUrl } from 'https://sitenexs.com/assets/js/sitenexs-user-data.js';
 
         const BLOG_API_BASE = 'https://blog-sitenexs.sitenexs.workers.dev/api';
         const BLOG_ORIGIN = 'https://blog.sitenexs.com';
         const SESSION_CHECK_ENDPOINT = 'https://account.sitenexs.com/__session';
         const SIGN_IN_URL = 'https://account.sitenexs.com/sign-in/';
+        const CHAT_BASE_URL = 'https://sitenexs.com/community/messages/chat/';
         const ALLOWED_MESSAGE_ORIGINS = [
             'https://account.sitenexs.com',
             'https://sitenexs.com',
@@ -674,6 +683,11 @@
         let isLikingInFlight = false;
         let articleFetchInFlight = false;
 
+        let subscribedNotifyUid = '';
+        let unsubscribeChatsNotify = null;
+        let isInitialChatsLoad = true;
+        const notifiedMessageKeys = new Set();
+
         const profileHeaderCard = document.getElementById('profileHeaderCard');
         const avatarImg = document.getElementById('profileAvatarImg');
         const avatarInitials = document.getElementById('avatarInitials');
@@ -698,6 +712,63 @@
         const myPostsContainer = document.getElementById('myPostsContainer');
         const messageBtnContainer = document.getElementById('messageBtnContainer');
         const sendMessageBtn = document.getElementById('sendMessageBtn');
+
+        function listenNewMessagesForViewer(uid) {
+            const cleanUid = String(uid || '').trim();
+            if (!cleanUid) return;
+            if (subscribedNotifyUid === cleanUid && unsubscribeChatsNotify) return;
+
+            if (unsubscribeChatsNotify) {
+                unsubscribeChatsNotify();
+                unsubscribeChatsNotify = null;
+            }
+            subscribedNotifyUid = cleanUid;
+            isInitialChatsLoad = true;
+
+            registerPushServiceWorker().then(() => {
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    syncFcmToken({ app: undefined, db, uid: cleanUid, onError: () => {} }).catch(() => {});
+                }
+            }).catch(() => {});
+
+            const qChats = query(collection(db, 'chats'), where('participants', 'array-contains', cleanUid));
+            unsubscribeChatsNotify = onSnapshot(qChats, async (snapshot) => {
+                if (isInitialChatsLoad) {
+                    isInitialChatsLoad = false;
+                    return;
+                }
+                if (isNavbarNotificationMuted(cleanUid)) return;
+
+                for (const change of snapshot.docChanges()) {
+                    if (change.type === 'modified' || change.type === 'added') {
+                        const chatData = change.doc.data();
+                        const isUnread = chatData[`unread_${cleanUid}`] === true;
+                        const lastTs = chatData.lastTimestamp?.toMillis ? chatData.lastTimestamp.toMillis() : 0;
+                        const notifyKey = `${change.doc.id}_${lastTs}`;
+
+                        if (isUnread && lastTs > 0 && !notifiedMessageKeys.has(notifyKey)) {
+                            notifiedMessageKeys.add(notifyKey);
+                            const otherUid = (chatData.participants || []).find(p => String(p).trim() !== cleanUid);
+                            const senderProfile = otherUid
+                                ? await fetchNormalizedUserProfile(db, otherUid)
+                                : { displayName: 'Mitra Sitenexs', avatarUrl: defaultOgImage };
+
+                            const msgPreview = String(chatData.lastMessage || 'Pesan baru');
+                            window.showToast(`Pesan baru dari ${senderProfile.displayName}: ${msgPreview}`);
+                            triggerLocalSystemNotification(
+                                `Pesan baru dari ${senderProfile.displayName}`,
+                                msgPreview,
+                                {
+                                    tag: `msg-${change.doc.id}`,
+                                    icon: senderProfile.avatarUrl || getUserAvatarUrl(otherUid || ''),
+                                    url: `${CHAT_BASE_URL}?to=${encodeURIComponent(otherUid || '')}`
+                                }
+                            );
+                        }
+                    }
+                }
+            });
+        }
 
         function syncBelowBioDivider() {
             const hasVisibleMeta =
@@ -769,7 +840,7 @@
             const activeUid = viewerUid || localStorage.getItem('sitenexs_uid') || '';
             if (profileUid && activeUid && activeUid !== profileUid) {
                 messageBtnContainer.style.display = 'flex';
-                sendMessageBtn.href = `https://sitenexs.com/community/messages/chat/?to=${encodeURIComponent(profileUid)}`;
+                sendMessageBtn.href = `${CHAT_BASE_URL}?to=${encodeURIComponent(profileUid)}`;
             } else {
                 messageBtnContainer.style.display = 'none';
             }
@@ -807,6 +878,7 @@
                     avatar: buildSupabaseAvatarUrl(viewerUid),
                     fallbackAvatar: gmailPhoto || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=2563eb&color=fff`
                 };
+                listenNewMessagesForViewer(viewerUid);
             } else if (!firebaseUser) {
                 viewerUid = '';
                 viewerUserData = null;
@@ -1141,7 +1213,7 @@
                     <article class="article-item-card">
                         <div class="article-tags-row">${tagsHtml}</div>
                         <h3 class="article-item-title">
-                            <a href="${getArticleUrl(art)}" target="_blank" rel="noopener noreferrer" class="article-title-link">
+                            <a href="${escapeHtml(getArticleUrl(art))}" target="_blank" rel="noopener noreferrer" class="article-title-link">
                                 ${escapeHtml(art.title || 'Tanpa Judul')}
                             </a>
                         </h3>
@@ -1151,7 +1223,7 @@
                                 <span><i class="far fa-heart" style="color:#dc2626;"></i> ${likesNum} Suka</span>
                                 <span><i class="far fa-comment"></i> ${commentsNum} Komentar</span>
                             </div>
-                            <a href="${getArticleUrl(art)}" target="_blank" rel="noopener noreferrer" class="text-primary" style="font-weight:600;">
+                            <a href="${escapeHtml(getArticleUrl(art))}" target="_blank" rel="noopener noreferrer" class="text-primary" style="font-weight:700;">
                                 Baca Artikel <i class="fas fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i>
                             </a>
                         </div>
@@ -1236,7 +1308,7 @@
 
         window.copyPermalink = function(postId, event) {
             event.stopPropagation();
-            const link = `https://sitenexs.com/community/?post=${postId}`;
+            const link = `https://sitenexs.com/community/?post=${encodeURIComponent(postId)}`;
             navigator.clipboard.writeText(link).then(() => {
                 showToast('Tautan postingan berhasil disalin!');
             }).catch(() => {
@@ -1328,8 +1400,8 @@
                     dropdown.innerHTML = filtered.map(u => {
                         const fallbackAv = u.googleAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.nama)}&background=2563eb&color=fff`;
                         return `
-                            <div class="mention-item" onclick="selectMention('${postId}', '${u.nama.replace(/'/g, "\\'")}')">
-                                <img src="${u.avatar}" onerror="this.onerror=null; this.src='${fallbackAv}'">
+                            <div class="mention-item" onclick="selectMention('${escapeHtml(postId)}', '${escapeHtml(u.nama).replace(/'/g, "\\'")}')">
+                                <img src="${escapeHtml(u.avatar)}" onerror="this.onerror=null; this.src='${escapeHtml(fallbackAv)}'">
                                 <span>${escapeHtml(u.nama)}</span>
                             </div>
                         `;
@@ -1741,7 +1813,7 @@
                     commentsHtml += `
                         <div class="comment-item">
                             <a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(cAuthorUid)}" style="flex-shrink: 0;">
-                                <img src="${cAvatar}" alt="${escapeHtml(c.penulis || 'Pengguna')}" class="comment-avatar" onerror="this.onerror=null; this.src='${cFallback}';">
+                                <img src="${escapeHtml(cAvatar)}" alt="${escapeHtml(c.penulis || 'Pengguna')}" class="comment-avatar" onerror="this.onerror=null; this.src='${escapeHtml(cFallback)}';">
                             </a>
                             <div class="comment-content-wrapper">
                                 <div class="comment-bubble">
@@ -1756,8 +1828,8 @@
                                     <div class="comment-text">${formatCommentText(c.isi || '')}</div>
                                 </div>
                                 <div class="comment-footer-row">
-                                    <span class="comment-time">${cDate}</span>
-                                    <button type="button" class="reply-trigger-btn" onclick="replyComment('${postId}', '${(c.penulis || 'Pengguna').replace(/'/g, "\\'")}')">Balas</button>
+                                    <span class="comment-time">${escapeHtml(cDate)}</span>
+                                    <button type="button" class="reply-trigger-btn" onclick="replyComment('${escapeHtml(postId)}', '${escapeHtml(c.penulis || 'Pengguna').replace(/'/g, "\\'")}')">Balas</button>
                                 </div>
                             </div>
                         </div>
@@ -1772,11 +1844,11 @@
             const activeFallbackUrl = viewerUserData ? viewerUserData.fallbackAvatar : authorFallback;
 
             return `
-                <article class="post-card" data-post-id="${postId}" data-hide-stats="${hideStats ? '1' : '0'}" id="post-${postId}">
+                <article class="post-card" data-post-id="${escapeHtml(postId)}" data-hide-stats="${hideStats ? '1' : '0'}" id="post-${escapeHtml(postId)}">
                     <div class="post-card-inner">
                         <div class="post-header">
                             <div class="post-author">
-                                <img src="${authorPhoto}" alt="${escapeHtml(penulis)}" class="post-author-img" loading="lazy" onerror="this.onerror=null; this.src='${authorFallback}';">
+                                <img src="${escapeHtml(authorPhoto)}" alt="${escapeHtml(penulis)}" class="post-author-img" loading="lazy" onerror="this.onerror=null; this.src='${escapeHtml(authorFallback)}';">
                                 <div class="author-info">
                                     <div class="author-name-row">
                                         <a href="https://sitenexs.com/community/profile?uid=${encodeURIComponent(authorUid)}" class="author-name-link">
@@ -1785,7 +1857,7 @@
                                         <span class="async-verif-badge" data-uid="${escapeHtml(authorUid)}"></span>
                                     </div>
                                     <div class="author-time-wrapper">
-                                        <span>${timeAgo(dateObj)}</span>
+                                        <span>${escapeHtml(timeAgo(dateObj))}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1795,27 +1867,27 @@
                         ${data.imageUrl ? `<img src="${escapeHtml(data.imageUrl)}" alt="Foto Diskusi" class="post-image" loading="lazy">` : ''}
                     </div>
                     <div class="post-actions">
-                        <button type="button" class="action-btn like-btn ${isLiked ? 'liked' : ''}" data-like-count="${likeCount}" onclick="toggleLike('${postId}', this)">
+                        <button type="button" class="action-btn like-btn ${isLiked ? 'liked' : ''}" data-like-count="${likeCount}" onclick="toggleLike('${escapeHtml(postId)}', this)">
                             <i class="${isLiked ? 'fas' : 'far'} fa-thumbs-up"></i>
-                            <span>${likeDisplay}</span>
+                            <span>${escapeHtml(likeDisplay)}</span>
                         </button>
                         ${!commentsDisabled ? `
-                        <button type="button" class="action-btn" onclick="toggleComments('${postId}')">
+                        <button type="button" class="action-btn" onclick="toggleComments('${escapeHtml(postId)}')">
                             <i class="far fa-comment-alt"></i>
-                            <span>${commentDisplay}</span>
+                            <span>${escapeHtml(commentDisplay)}</span>
                         </button>` : ''}
-                        <button type="button" class="action-btn" onclick="copyPermalink('${postId}', event)" title="Salin Tautan Postingan">
+                        <button type="button" class="action-btn" onclick="copyPermalink('${escapeHtml(postId)}', event)" title="Salin Tautan Postingan">
                             <i class="fas fa-share-alt"></i> <span>Bagikan</span>
                         </button>
                     </div>
                     ${!commentsDisabled ? `
-                    <div class="comments-section" id="comments-${postId}">
+                    <div class="comments-section" id="comments-${escapeHtml(postId)}">
                         <div class="comment-list">${commentsHtml}</div>
-                        <form class="comment-form" onsubmit="submitComment(event, '${postId}')">
-                            <img src="${activeAvatarUrl}" class="comment-form-avatar" loading="lazy" onerror="this.onerror=null; this.src='${activeFallbackUrl}';">
+                        <form class="comment-form" onsubmit="submitComment(event, '${escapeHtml(postId)}')">
+                            <img src="${escapeHtml(activeAvatarUrl)}" class="comment-form-avatar" loading="lazy" onerror="this.onerror=null; this.src='${escapeHtml(activeFallbackUrl)}';">
                             <div class="comment-input-wrapper">
-                                <input type="text" id="comment-input-${postId}" class="comment-input" placeholder="Tulis komentar atau ketik @..." oninput="handleCommentInput(event, '${postId}')" required>
-                                <div class="mention-dropdown" id="mention-dropdown-${postId}"></div>
+                                <input type="text" id="comment-input-${escapeHtml(postId)}" class="comment-input" placeholder="Tulis komentar atau ketik @..." oninput="handleCommentInput(event, '${escapeHtml(postId)}')" required>
+                                <div class="mention-dropdown" id="mention-dropdown-${escapeHtml(postId)}"></div>
                                 <button type="submit" class="comment-submit-btn"><i class="fas fa-paper-plane" style="font-size: 0.7rem;"></i></button>
                             </div>
                         </form>
