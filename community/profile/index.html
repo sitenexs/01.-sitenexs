@@ -669,9 +669,21 @@
         setPersistence(auth, browserLocalPersistence).catch(() => {});
 
         const urlParams = new URLSearchParams(window.location.search);
-        const profileUid = urlParams.get('uid');
+        const fallbackStoredUid = (() => {
+            try {
+                const directUid = String(localStorage.getItem('sitenexs_uid') || '').trim();
+                if (directUid) return directUid;
+                const cfRaw = localStorage.getItem('sitenexs_cf_session');
+                if (cfRaw) {
+                    const parsed = JSON.parse(cfRaw);
+                    if (parsed?.uid) return String(parsed.uid).trim();
+                }
+            } catch (_) {}
+            return '';
+        })();
+        const profileUid = String(urlParams.get('uid') || fallbackStoredUid || '').trim();
 
-        let viewerUid = localStorage.getItem('sitenexs_uid') || '';
+        let viewerUid = fallbackStoredUid;
         let viewerUserData = null;
         let profileUserData = null;
         let rawProfileBio = '';
@@ -767,7 +779,7 @@
                         }
                     }
                 }
-            });
+            }, () => {});
         }
 
         function syncBelowBioDivider() {
@@ -819,11 +831,14 @@
         }
 
         async function readCloudflareSession() {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 4500);
             try {
                 const res = await fetch(SESSION_CHECK_ENDPOINT, {
                     method: 'GET',
                     credentials: 'include',
-                    cache: 'no-store'
+                    cache: 'no-store',
+                    signal: controller.signal
                 });
                 if (!res.ok) return null;
                 const data = await res.json();
@@ -833,6 +848,8 @@
                 return null;
             } catch (_) {
                 return null;
+            } finally {
+                clearTimeout(timeoutId);
             }
         }
 
@@ -879,12 +896,9 @@
                     fallbackAvatar: gmailPhoto || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=2563eb&color=fff`
                 };
                 listenNewMessagesForViewer(viewerUid);
-            } else if (!firebaseUser) {
+            } else if (!firebaseUser && !fallbackStoredUid) {
                 viewerUid = '';
                 viewerUserData = null;
-                try {
-                    localStorage.removeItem('sitenexs_cf_session');
-                } catch (_) {}
             }
 
             updateMessageButtonVisibility();
@@ -1507,16 +1521,18 @@
         async function loadPublicProfile() {
             if (!profileUid) {
                 myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size:0.8rem;">UID Profil tidak ditemukan pada tautan.</div>';
-                myArticlesContainer.innerHTML = '<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size:0.8rem;">-</div>';
+                myArticlesContainer.innerHTML = '<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size:0.8rem;">UID profil tidak tersedia. Silakan masuk kembali atau buka profil dari menu utama.</div>';
                 headerName.innerText = 'Profil Tidak Ditemukan';
+                avatarInitials.textContent = '?';
                 rawProfileBio = '';
                 renderBioWithMentions();
                 syncBelowBioDivider();
                 return;
             }
 
+            avatarInitials.textContent = getInitials(viewerUserData?.nama || 'Mitra Sitenexs');
+
             const sessionPromise = syncViewerSession(auth.currentUser);
-            const usersPromise = fetchAllUsersForMention();
             const postsPromise = loadPublicUserPosts(profileUid);
             const articlesPromise = loadPublicUserArticles(profileUid);
 
@@ -1603,7 +1619,7 @@
                 else if (isVerified) profileHeaderCard.setAttribute('data-tier', 'verified');
                 else profileHeaderCard.removeAttribute('data-tier');
 
-                const cleanDisplayName = namaLengkap || 'Mitra Sitenexs';
+                const cleanDisplayName = namaLengkap || viewerUserData?.nama || 'Mitra Sitenexs';
                 headerName.innerText = cleanDisplayName;
 
                 if (emailUser) {
@@ -1720,12 +1736,17 @@
                     filterAndRenderArticles(cachedAllPosts, profileUid, cleanDisplayName, emailUser);
                 }
 
-                await Promise.allSettled([sessionPromise, usersPromise, postsPromise, articlesPromise]);
+                fetchAllUsersForMention();
+                await Promise.allSettled([sessionPromise, postsPromise, articlesPromise]);
                 if (Array.isArray(cachedAllPosts)) {
                     filterAndRenderArticles(cachedAllPosts, profileUid, cleanDisplayName, emailUser);
                 }
             } catch (err) {
                 console.error('Gagal memuat profil publik:', err);
+                if (headerName.innerText === 'Memuat...') {
+                    headerName.innerText = viewerUserData?.nama || 'Mitra Sitenexs';
+                    avatarInitials.textContent = getInitials(headerName.innerText);
+                }
                 rawProfileBio = '';
                 renderBioWithMentions();
                 syncBelowBioDivider();
@@ -1783,6 +1804,9 @@
                 renderPostsDocs(docsList);
             } catch (_) {
                 if (Array.isArray(cachedPosts)) return;
+                statPostCount.innerText = '0';
+                postLikesTotal = 0;
+                updateTotalLikesUI();
                 myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size: 0.8rem;">Gagal memuat postingan.</div>';
             }
         }
@@ -1960,17 +1984,22 @@
             const text = inputEl.value.trim();
             if (!text) return;
 
-            await updateDoc(doc(db, 'forum_posts', postId), {
-                comments: arrayUnion({
-                    authorUid: savedUid,
-                    penulis: viewerUserData?.nama || 'Mitra Sitenexs',
-                    isVerified: Boolean(viewerUserData?.isVerified),
-                    isi: text,
-                    createdAt: new Date().toISOString()
-                })
-            });
-            inputEl.value = '';
-            loadPublicUserPosts(profileUid);
+            try {
+                await updateDoc(doc(db, 'forum_posts', postId), {
+                    comments: arrayUnion({
+                        authorUid: savedUid,
+                        penulis: viewerUserData?.nama || 'Mitra Sitenexs',
+                        isVerified: Boolean(viewerUserData?.isVerified),
+                        isi: text,
+                        createdAt: new Date().toISOString()
+                    })
+                });
+                inputEl.value = '';
+                await loadPublicUserPosts(profileUid);
+                showToast('Komentar berhasil dikirim.');
+            } catch (_) {
+                showToast('Gagal mengirim komentar.', 'error');
+            }
         };
 
         async function runAsyncVerifBadges() {
