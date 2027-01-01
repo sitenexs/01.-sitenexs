@@ -151,6 +151,16 @@
             font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;
             margin-bottom: 0.65rem; white-space: pre-line; word-break: break-word;
         }
+        .bio-mention {
+            color: var(--primary);
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .bio-mention:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
 
         .profile-section-divider {
             border: none;
@@ -359,6 +369,7 @@
 
         const BLOG_API_BASE = 'https://blog-sitenexs.sitenexs.workers.dev/api';
         const BLOG_ORIGIN = 'https://blog.sitenexs.com';
+        const PROFILE_BASE_URL = 'https://sitenexs.com/community/profile';
         const CHAT_BASE_URL = 'https://sitenexs.com/community/messages/chat/';
         const logoBucket = 'business-logos';
 
@@ -398,6 +409,23 @@
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;');
+        }
+
+        function getMentionHref(rawHandle) {
+            const handle = String(rawHandle || '').replace(/^@+/, '').trim();
+            if (!handle) return PROFILE_BASE_URL;
+            if (handle.toLowerCase() === 'sitenexs') {
+                return `${PROFILE_BASE_URL}?handle=Sitenexs`;
+            }
+            return `${PROFILE_BASE_URL}?handle=${encodeURIComponent(handle)}`;
+        }
+
+        function formatBioHtml(rawBio) {
+            const safe = escapeHtml(rawBio);
+            return safe.replace(/(^|[\s([{"'“‘])@([A-Za-z0-9_.-]{2,30})/g, (match, prefix, handle) => {
+                const href = getMentionHref(handle);
+                return `${prefix}<a href="${escapeHtml(href)}" class="bio-mention" title="Buka profil @${escapeHtml(handle)}">@${escapeHtml(handle)}</a>`;
+            });
         }
 
         function getInitials(name) {
@@ -501,9 +529,10 @@
 
             const bio = String(data.bio || data.deskripsi || data.tentang || data.keterangan || '').trim();
             if (bio) {
-                bioEl.textContent = bio;
+                bioEl.innerHTML = formatBioHtml(bio);
                 bioEl.hidden = false;
             } else {
+                bioEl.innerHTML = '';
                 bioEl.hidden = true;
             }
 
