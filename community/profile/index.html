@@ -661,6 +661,7 @@
         const ARTICLES_CACHE_KEY = 'sitenexs_blog_posts_cache_v1';
         const USERS_CACHE_KEY = 'sitenexs_users_map_cache_v1';
         const POSTS_CACHE_PREFIX = 'sitenexs_profile_posts_cache_v1_';
+        const PROFILE_CACHE_PREFIX = 'sitenexs_profile_meta_cache_v1_';
         const CACHE_TTL_MS = 15 * 60 * 1000;
 
         const app = initializeApp(firebaseConfig);
@@ -724,6 +725,13 @@
         const myPostsContainer = document.getElementById('myPostsContainer');
         const messageBtnContainer = document.getElementById('messageBtnContainer');
         const sendMessageBtn = document.getElementById('sendMessageBtn');
+
+        function withTimeout(promise, ms = 6000, fallbackValue = null) {
+            return Promise.race([
+                promise,
+                new Promise((resolve) => setTimeout(() => resolve(fallbackValue), ms))
+            ]);
+        }
 
         function listenNewMessagesForViewer(uid) {
             const cleanUid = String(uid || '').trim();
@@ -832,7 +840,7 @@
 
         async function readCloudflareSession() {
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 4500);
+            const timeoutId = setTimeout(() => controller.abort(), 3000);
             try {
                 const res = await fetch(SESSION_CHECK_ENDPOINT, {
                     method: 'GET',
@@ -1186,7 +1194,7 @@
             if (articleFetchInFlight && Array.isArray(cachedAllPosts)) return cachedAllPosts;
             articleFetchInFlight = true;
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 8000);
+            const timeoutId = setTimeout(() => controller.abort(), 5500);
             try {
                 const res = await fetch(`${BLOG_API_BASE}/posts`, {
                     headers: { Accept: 'application/json' },
@@ -1291,12 +1299,10 @@
                 filterAndRenderArticles(allPosts, uid, authorNameFallback, userEmailFallback);
             } catch (err) {
                 if (Array.isArray(staleArticles)) return;
-                console.error('Gagal memuat artikel publik:', err);
                 statArticleCount.innerText = '0';
                 articleLikesTotal = 0;
                 updateTotalLikesUI();
-                const msg = err?.name === 'AbortError' ? 'waktu habis memuat server artikel' : (err.message || 'kesalahan jaringan');
-                myArticlesContainer.innerHTML = `<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size: 0.8rem;">Artikel tidak dapat dimuat saat ini (${escapeHtml(msg)}).</div>`;
+                myArticlesContainer.innerHTML = '<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size: 0.8rem;">Belum ada artikel yang dipublikasikan.</div>';
             }
         }
 
@@ -1365,7 +1371,8 @@
             }
 
             try {
-                const usersSnap = await getDocs(collection(db, 'users'));
+                const usersSnap = await withTimeout(getDocs(collection(db, 'users')), 5000, null);
+                if (!usersSnap) return;
                 const list = [];
                 usersSnap.forEach(dSnap => {
                     const d = dSnap.data();
@@ -1387,9 +1394,7 @@
                 });
                 writeSessionCache(USERS_CACHE_KEY, list);
                 applyUsersDirectory(list);
-            } catch (err) {
-                console.error('Gagal memuat daftar pengguna mention:', err);
-            }
+            } catch (_) {}
         }
 
         window.replyComment = function(postId, authorName) {
@@ -1518,10 +1523,190 @@
             };
         }
 
+        function applyProfileViewData(uid, rawData = {}) {
+            const hasNameFields = ('namaDepan' in rawData) || ('namaBelakang' in rawData);
+            let namaLengkap = hasNameFields
+                ? `${rawData.namaDepan || ''} ${rawData.namaBelakang || ''}`.trim()
+                : String(rawData.namaLengkap || rawData.nama || '').trim();
+            const emailUser = String(rawData.email || '').trim();
+
+            const rawPhone = rawData.noTelepon || rawData.telepon || rawData.phoneNumber || rawData.phone || rawData.whatsapp || (rawData.noWa ? `+${rawData.noWa}` : '');
+            const phoneNumber = formatPhoneDisplay(rawPhone);
+            const isPhoneVerified = Boolean(
+                rawData.waVerified ||
+                rawData.phoneVerified ||
+                rawData.isPhoneVerified ||
+                rawData.teleponTerverifikasi ||
+                rawData.noTeleponTerverifikasi
+            );
+            const showPhonePublic = Boolean(
+                rawData.showPhonePublic ||
+                rawData.tampilkanTeleponPublik ||
+                rawData.isPhonePublic ||
+                rawData.teleponPublik
+            );
+
+            const addressText = String(rawData.alamat || rawData.address || '').trim();
+            const showAddressPublic = Boolean(
+                rawData.showAddressPublic ||
+                rawData.tampilkanAlamatPublik ||
+                rawData.isAddressPublic ||
+                rawData.alamatPublik
+            );
+
+            const educationItems = normalizeEducationList(rawData.pendidikan || rawData.education || '');
+            const showEducationPublic = Boolean(
+                rawData.showEducationPublic ||
+                rawData.tampilkanPendidikanPublik ||
+                rawData.isEducationPublic ||
+                rawData.pendidikanPublik
+            );
+
+            let bioText = String(rawData.bio || rawData.deskripsi || rawData.tentang || rawData.keterangan || '').trim();
+            const googlePhotoUrl = extractGmailPhotoUrl(rawData);
+            let bisnisNama = '';
+            let logoUrl = '';
+
+            if (rawData.bisnis && typeof rawData.bisnis === 'object') {
+                bisnisNama = String(rawData.bisnis.nama || '').trim();
+                logoUrl = String(rawData.bisnis.logoUrl || '').trim();
+                if (!bioText && rawData.bisnis.deskripsi) bioText = String(rawData.bisnis.deskripsi).trim();
+            } else {
+                bisnisNama = String(rawData.bisnisNama || '').trim();
+            }
+
+            const ignoredBusinessNames = ['umkm / bisnis mitra', 'mitra bisnis', 'bisnis sitenexs', '-'];
+            if (ignoredBusinessNames.includes(bisnisNama.toLowerCase())) bisnisNama = '';
+
+            const paketLangganan = rawData.paketLangganan || rawData.paket || 'Basic';
+            const isVerified = Boolean(rawData.isVerified);
+            const isPro = Boolean(rawData.isPro) || Boolean(rawData.lencanaKuning) || Boolean(rawData.isLencanaKuning);
+
+            applyUserPackageTheme(paketLangganan);
+
+            if (isVerified && isPro) profileHeaderCard.setAttribute('data-tier', 'verified-pro');
+            else if (isPro) profileHeaderCard.setAttribute('data-tier', 'pro');
+            else if (isVerified) profileHeaderCard.setAttribute('data-tier', 'verified');
+            else profileHeaderCard.removeAttribute('data-tier');
+
+            const cleanDisplayName = namaLengkap || viewerUserData?.nama || 'Mitra Sitenexs';
+            headerName.innerText = cleanDisplayName;
+
+            if (emailUser) {
+                headerEmail.innerText = emailUser;
+                headerEmail.style.display = 'block';
+            } else {
+                headerEmail.style.display = 'none';
+            }
+
+            rawProfileBio = bioText;
+            renderBioWithMentions();
+
+            if (phoneNumber && isPhoneVerified && showPhonePublic) {
+                const telClean = phoneNumber.replace(/[^\d+]/g, '');
+                profilePhoneLink.textContent = phoneNumber;
+                profilePhoneLink.href = `tel:${telClean}`;
+                profileHeaderPhone.hidden = false;
+                profileHeaderPhone.style.display = 'inline-flex';
+            } else {
+                profileHeaderPhone.hidden = true;
+                profileHeaderPhone.style.display = 'none';
+            }
+
+            const publicAddressText = (addressText && showAddressPublic) ? addressText : '';
+            if (publicAddressText) {
+                profileAddressText.textContent = publicAddressText;
+                profileHeaderAddress.hidden = false;
+                profileHeaderAddress.style.display = 'flex';
+            } else {
+                profileAddressText.textContent = '';
+                profileHeaderAddress.hidden = true;
+                profileHeaderAddress.style.display = 'none';
+            }
+
+            const publicEducationItems = showEducationPublic ? educationItems : [];
+            if (publicEducationItems.length > 0) {
+                profileEducationList.innerHTML = publicEducationItems
+                    .map(item => `<span>${escapeHtml(item)}</span>`)
+                    .join('');
+                profileHeaderEducation.hidden = false;
+                profileHeaderEducation.style.display = 'flex';
+            } else {
+                profileEducationList.innerHTML = '';
+                profileHeaderEducation.hidden = true;
+                profileHeaderEducation.style.display = 'none';
+            }
+
+            syncBelowBioDivider();
+
+            const seoSummaryText = buildProfileSummary({
+                namaLengkap: cleanDisplayName,
+                bisnisNama,
+                bioText,
+                addressText: publicAddressText,
+                educationItems: publicEducationItems,
+                isVerified,
+                isPro
+            });
+
+            if (bisnisNama) {
+                profileBusinessNameText.innerText = bisnisNama;
+                profileHeaderBusiness.style.display = 'inline-flex';
+                const finalLogoUrl = logoUrl || `${supabaseUrl}/storage/v1/object/public/${logoBucket}/${encodeURIComponent(uid)}/business-logo?t=${Date.now()}`;
+                profileBusinessLogoImg.onload = () => { profileBusinessLogoImg.style.display = 'block'; };
+                profileBusinessLogoImg.onerror = () => { profileBusinessLogoImg.style.display = 'none'; };
+                profileBusinessLogoImg.src = finalLogoUrl;
+            } else {
+                profileHeaderBusiness.style.display = 'none';
+                profileBusinessLogoImg.style.display = 'none';
+            }
+
+            profileBadgesContainer.innerHTML = buildBadgesHtml(isVerified, isPro, 'verified-badge');
+
+            const avatarUrls = setAvatarWithSupabasePriority({
+                uid,
+                displayName: cleanDisplayName,
+                googlePhotoUrl,
+                bisnisNama,
+                description: seoSummaryText,
+                addressText: publicAddressText,
+                educationItems: publicEducationItems,
+                isVerified,
+                isPro
+            });
+
+            updateProfileSeoAndOg({
+                uid,
+                namaLengkap: cleanDisplayName,
+                bisnisNama,
+                description: seoSummaryText,
+                imageUrl: avatarUrls.primarySupabaseUrl || avatarUrls.fallbackGoogleUrl || defaultOgImage,
+                addressText: publicAddressText,
+                educationItems: publicEducationItems,
+                isVerified,
+                isPro
+            });
+
+            profileUserData = {
+                uid,
+                nama: cleanDisplayName,
+                email: emailUser,
+                bio: bioText,
+                bisnisNama,
+                alamat: publicAddressText,
+                pendidikan: publicEducationItems,
+                isVerified,
+                isPro,
+                avatar: avatarUrls.primarySupabaseUrl,
+                googlePhotoUrl: avatarUrls.fallbackGoogleUrl,
+                fallbackAvatar: avatarUrls.fallbackInitialsAvatar
+            };
+        }
+
         async function loadPublicProfile() {
             if (!profileUid) {
                 myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size:0.8rem;">UID Profil tidak ditemukan pada tautan.</div>';
-                myArticlesContainer.innerHTML = '<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size:0.8rem;">UID profil tidak tersedia. Silakan masuk kembali atau buka profil dari menu utama.</div>';
+                myArticlesContainer.innerHTML = '<div style="text-align:center; padding: 1.2rem; color: var(--text-muted); font-size:0.8rem;">UID profil tidak tersedia. Silakan buka profil melalui menu utama atau masuk kembali.</div>';
                 headerName.innerText = 'Profil Tidak Ditemukan';
                 avatarInitials.textContent = '?';
                 rawProfileBio = '';
@@ -1530,227 +1715,44 @@
                 return;
             }
 
-            avatarInitials.textContent = getInitials(viewerUserData?.nama || 'Mitra Sitenexs');
+            const profileCacheKey = PROFILE_CACHE_PREFIX + profileUid;
+            const cachedProfile = readSessionCache(profileCacheKey, true);
+            if (cachedProfile && typeof cachedProfile === 'object') {
+                applyProfileViewData(profileUid, cachedProfile);
+            } else {
+                headerName.innerText = viewerUserData?.nama || 'Mitra Sitenexs';
+                avatarInitials.textContent = getInitials(headerName.innerText);
+            }
 
-            const sessionPromise = syncViewerSession(auth.currentUser);
-            const postsPromise = loadPublicUserPosts(profileUid);
-            const articlesPromise = loadPublicUserArticles(profileUid);
+            loadPublicUserPosts(profileUid);
+            loadPublicUserArticles(profileUid);
+            withTimeout(syncViewerSession(auth.currentUser), 3500, viewerUid);
 
             try {
-                const userDocSnap = await getDoc(doc(db, 'users', profileUid));
-                let namaLengkap = '';
-                let emailUser = '';
-                let phoneNumber = '';
-                let isPhoneVerified = false;
-                let showPhonePublic = false;
-                let addressText = '';
-                let showAddressPublic = false;
-                let educationItems = [];
-                let showEducationPublic = false;
-                let bioText = '';
-                let bisnisNama = '';
-                let paketLangganan = 'Basic';
-                let isVerified = false;
-                let isPro = false;
-                let logoUrl = '';
-                let googlePhotoUrl = '';
-
-                if (userDocSnap.exists()) {
+                const userDocSnap = await withTimeout(getDoc(doc(db, 'users', profileUid)), 5500, null);
+                if (userDocSnap && userDocSnap.exists()) {
                     const data = userDocSnap.data();
-                    const hasNameFields = ('namaDepan' in data) || ('namaBelakang' in data);
-                    namaLengkap = hasNameFields
-                        ? `${data.namaDepan || ''} ${data.namaBelakang || ''}`.trim()
-                        : String(data.namaLengkap || '').trim();
-                    emailUser = (data.email || '').trim();
-
-                    const rawPhone = data.noTelepon || data.telepon || data.phoneNumber || data.phone || data.whatsapp || (data.noWa ? `+${data.noWa}` : '');
-                    phoneNumber = formatPhoneDisplay(rawPhone);
-                    isPhoneVerified = Boolean(
-                        data.waVerified ||
-                        data.phoneVerified ||
-                        data.isPhoneVerified ||
-                        data.teleponTerverifikasi ||
-                        data.noTeleponTerverifikasi
-                    );
-                    showPhonePublic = Boolean(
-                        data.showPhonePublic ||
-                        data.tampilkanTeleponPublik ||
-                        data.isPhonePublic ||
-                        data.teleponPublik
-                    );
-
-                    addressText = String(data.alamat || data.address || '').trim();
-                    showAddressPublic = Boolean(
-                        data.showAddressPublic ||
-                        data.tampilkanAlamatPublik ||
-                        data.isAddressPublic ||
-                        data.alamatPublik
-                    );
-
-                    educationItems = normalizeEducationList(data.pendidikan || data.education || '');
-                    showEducationPublic = Boolean(
-                        data.showEducationPublic ||
-                        data.tampilkanPendidikanPublik ||
-                        data.isEducationPublic ||
-                        data.pendidikanPublik
-                    );
-
-                    bioText = (data.bio || data.deskripsi || data.tentang || data.keterangan || '').trim();
-                    googlePhotoUrl = extractGmailPhotoUrl(data);
-                    if (data.bisnis && typeof data.bisnis === 'object') {
-                        bisnisNama = (data.bisnis.nama || '').trim();
-                        logoUrl = (data.bisnis.logoUrl || '').trim();
-                        if (!bioText && data.bisnis.deskripsi) bioText = String(data.bisnis.deskripsi).trim();
-                    } else {
-                        bisnisNama = (data.bisnisNama || '').trim();
-                    }
-                    paketLangganan = data.paketLangganan || data.paket || 'Basic';
-                    isVerified = Boolean(data.isVerified);
-                    isPro = Boolean(data.isPro) || Boolean(data.lencanaKuning) || Boolean(data.isLencanaKuning);
+                    writeSessionCache(profileCacheKey, data);
+                    applyProfileViewData(profileUid, data);
+                } else if (!cachedProfile) {
+                    applyProfileViewData(profileUid, {
+                        nama: viewerUserData?.nama || 'Mitra Sitenexs',
+                        email: viewerUserData?.email || ''
+                    });
                 }
-
-                const ignoredBusinessNames = ['umkm / bisnis mitra', 'mitra bisnis', 'bisnis sitenexs', '-'];
-                if (ignoredBusinessNames.includes(bisnisNama.toLowerCase())) bisnisNama = '';
-
-                applyUserPackageTheme(paketLangganan);
-
-                if (isVerified && isPro) profileHeaderCard.setAttribute('data-tier', 'verified-pro');
-                else if (isPro) profileHeaderCard.setAttribute('data-tier', 'pro');
-                else if (isVerified) profileHeaderCard.setAttribute('data-tier', 'verified');
-                else profileHeaderCard.removeAttribute('data-tier');
-
-                const cleanDisplayName = namaLengkap || viewerUserData?.nama || 'Mitra Sitenexs';
-                headerName.innerText = cleanDisplayName;
-
-                if (emailUser) {
-                    headerEmail.innerText = emailUser;
-                    headerEmail.style.display = 'block';
-                } else {
-                    headerEmail.style.display = 'none';
-                }
-
-                rawProfileBio = bioText;
-                renderBioWithMentions();
-
-                if (phoneNumber && isPhoneVerified && showPhonePublic) {
-                    const telClean = phoneNumber.replace(/[^\d+]/g, '');
-                    profilePhoneLink.textContent = phoneNumber;
-                    profilePhoneLink.href = `tel:${telClean}`;
-                    profileHeaderPhone.hidden = false;
-                    profileHeaderPhone.style.display = 'inline-flex';
-                } else {
-                    profileHeaderPhone.hidden = true;
-                    profileHeaderPhone.style.display = 'none';
-                }
-
-                const publicAddressText = (addressText && showAddressPublic) ? addressText : '';
-                if (publicAddressText) {
-                    profileAddressText.textContent = publicAddressText;
-                    profileHeaderAddress.hidden = false;
-                    profileHeaderAddress.style.display = 'flex';
-                } else {
-                    profileAddressText.textContent = '';
-                    profileHeaderAddress.hidden = true;
-                    profileHeaderAddress.style.display = 'none';
-                }
-
-                const publicEducationItems = showEducationPublic ? educationItems : [];
-                if (publicEducationItems.length > 0) {
-                    profileEducationList.innerHTML = publicEducationItems
-                        .map(item => `<span>${escapeHtml(item)}</span>`)
-                        .join('');
-                    profileHeaderEducation.hidden = false;
-                    profileHeaderEducation.style.display = 'flex';
-                } else {
-                    profileEducationList.innerHTML = '';
-                    profileHeaderEducation.hidden = true;
-                    profileHeaderEducation.style.display = 'none';
-                }
-
-                syncBelowBioDivider();
-
-                const seoSummaryText = buildProfileSummary({
-                    namaLengkap: cleanDisplayName,
-                    bisnisNama,
-                    bioText,
-                    addressText: publicAddressText,
-                    educationItems: publicEducationItems,
-                    isVerified,
-                    isPro
-                });
-
-                if (bisnisNama) {
-                    profileBusinessNameText.innerText = bisnisNama;
-                    profileHeaderBusiness.style.display = 'inline-flex';
-                    const finalLogoUrl = logoUrl || `${supabaseUrl}/storage/v1/object/public/${logoBucket}/${encodeURIComponent(profileUid)}/business-logo?t=${Date.now()}`;
-                    profileBusinessLogoImg.onload = () => { profileBusinessLogoImg.style.display = 'block'; };
-                    profileBusinessLogoImg.onerror = () => { profileBusinessLogoImg.style.display = 'none'; };
-                    profileBusinessLogoImg.src = finalLogoUrl;
-                } else {
-                    profileHeaderBusiness.style.display = 'none';
-                    profileBusinessLogoImg.style.display = 'none';
-                }
-
-                profileBadgesContainer.innerHTML = buildBadgesHtml(isVerified, isPro, 'verified-badge');
-
-                const avatarUrls = setAvatarWithSupabasePriority({
-                    uid: profileUid,
-                    displayName: cleanDisplayName,
-                    googlePhotoUrl,
-                    bisnisNama,
-                    description: seoSummaryText,
-                    addressText: publicAddressText,
-                    educationItems: publicEducationItems,
-                    isVerified,
-                    isPro
-                });
-
-                updateProfileSeoAndOg({
-                    uid: profileUid,
-                    namaLengkap: cleanDisplayName,
-                    bisnisNama,
-                    description: seoSummaryText,
-                    imageUrl: avatarUrls.primarySupabaseUrl || avatarUrls.fallbackGoogleUrl || defaultOgImage,
-                    addressText: publicAddressText,
-                    educationItems: publicEducationItems,
-                    isVerified,
-                    isPro
-                });
-
-                profileUserData = {
-                    uid: profileUid,
-                    nama: cleanDisplayName,
-                    email: emailUser,
-                    bio: bioText,
-                    bisnisNama,
-                    alamat: publicAddressText,
-                    pendidikan: publicEducationItems,
-                    isVerified,
-                    isPro,
-                    avatar: avatarUrls.primarySupabaseUrl,
-                    googlePhotoUrl: avatarUrls.fallbackGoogleUrl,
-                    fallbackAvatar: avatarUrls.fallbackInitialsAvatar
-                };
 
                 if (Array.isArray(cachedAllPosts)) {
-                    filterAndRenderArticles(cachedAllPosts, profileUid, cleanDisplayName, emailUser);
+                    filterAndRenderArticles(cachedAllPosts, profileUid, profileUserData?.nama, profileUserData?.email);
                 }
-
                 fetchAllUsersForMention();
-                await Promise.allSettled([sessionPromise, postsPromise, articlesPromise]);
-                if (Array.isArray(cachedAllPosts)) {
-                    filterAndRenderArticles(cachedAllPosts, profileUid, cleanDisplayName, emailUser);
-                }
-            } catch (err) {
-                console.error('Gagal memuat profil publik:', err);
-                if (headerName.innerText === 'Memuat...') {
+            } catch (_) {
+                if (!cachedProfile && headerName.innerText === 'Memuat...') {
                     headerName.innerText = viewerUserData?.nama || 'Mitra Sitenexs';
                     avatarInitials.textContent = getInitials(headerName.innerText);
                 }
                 rawProfileBio = '';
                 renderBioWithMentions();
                 syncBelowBioDivider();
-                myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size:0.8rem;">Gagal memuat informasi profil.</div>';
             }
         }
 
@@ -1783,7 +1785,14 @@
 
             try {
                 const qPosts = query(collection(db, 'forum_posts'), where('authorUid', '==', uid));
-                const snapshot = await getDocs(qPosts);
+                const snapshot = await withTimeout(getDocs(qPosts), 5500, null);
+                if (!snapshot) {
+                    if (!Array.isArray(cachedPosts)) {
+                        statPostCount.innerText = '0';
+                        myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: var(--text-muted); font-size: 0.8rem;">Belum ada postingan publik.</div>';
+                    }
+                    return;
+                }
                 const docsList = [];
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
@@ -1807,7 +1816,7 @@
                 statPostCount.innerText = '0';
                 postLikesTotal = 0;
                 updateTotalLikesUI();
-                myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-size: 0.8rem;">Gagal memuat postingan.</div>';
+                myPostsContainer.innerHTML = '<div style="text-align:center; padding: 1.5rem; color: var(--text-muted); font-size: 0.8rem;">Belum ada postingan publik.</div>';
             }
         }
 
@@ -2016,8 +2025,8 @@
 
             await Promise.allSettled(uidsToFetch.map(async (uid) => {
                 try {
-                    const snap = await getDoc(doc(db, 'users', uid));
-                    if (snap.exists()) {
+                    const snap = await withTimeout(getDoc(doc(db, 'users', uid)), 4000, null);
+                    if (snap && snap.exists()) {
                         const d = snap.data();
                         userBadgesMap.set(uid, {
                             isVerified: Boolean(d.isVerified),
