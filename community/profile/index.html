@@ -1131,7 +1131,7 @@
 
         function cleanArticleExcerpt(art) {
             const title = String(art.title || '').trim();
-            let raw = String(art.excerpt || art.content || '')
+            let raw = String(art.excerpt || art.summary || art.content || '')
                 .replace(/\[\[FOTO:\d+\]\]/gi, ' ')
                 .replace(/<[^>]*>/g, ' ')
                 .replace(/\s+/g, ' ')
@@ -1172,7 +1172,7 @@
             if (articleFetchInFlight && Array.isArray(cachedAllPosts)) return cachedAllPosts;
             articleFetchInFlight = true;
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 5000);
+            const timeoutId = setTimeout(() => controller.abort(), 8000);
             try {
                 const res = await fetch(`${BLOG_API_BASE}/posts`, {
                     headers: { Accept: 'application/json' },
@@ -1206,7 +1206,9 @@
                     .map(tag => `<span class="article-item-cat">${escapeHtml(tag)}</span>`)
                     .join('');
                 const likesNum = Number(art.likes) || 0;
-                const commentsNum = Array.isArray(art.comments) ? art.comments.length : 0;
+                const commentsNum = typeof art.commentsCount === 'number'
+                    ? art.commentsCount
+                    : (Array.isArray(art.comments) ? art.comments.length : 0);
                 const excerptText = cleanArticleExcerpt(art);
 
                 return `
@@ -1245,7 +1247,7 @@
                     }
 
                     const pUid = String(p.authorUid || p.author_uid || p.uid || p.userId || p.user_id || '').trim();
-                    if (pUid && pUid === uid) return true;
+                    if (pUid && pUid === String(uid || '').trim()) return true;
 
                     const pAuthor = String(p.author || p.authorName || p.author_name || p.penulis || '').trim().toLowerCase();
                     if (normalizedName && pAuthor === normalizedName) return true;
@@ -1719,6 +1721,9 @@
                 }
 
                 await Promise.allSettled([sessionPromise, usersPromise, postsPromise, articlesPromise]);
+                if (Array.isArray(cachedAllPosts)) {
+                    filterAndRenderArticles(cachedAllPosts, profileUid, cleanDisplayName, emailUser);
+                }
             } catch (err) {
                 console.error('Gagal memuat profil publik:', err);
                 rawProfileBio = '';
