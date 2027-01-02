@@ -33,7 +33,6 @@
             --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* TEMA & WARNA GRADASI BERDASARKAN PAKET */
         body[data-theme="pro"] {
             --primary: #0284c7;
             --primary-dark: #0369a1;
@@ -123,8 +122,32 @@
 
         .checkout-title { font-size: 1.2rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.01em; margin-bottom: 0.15rem; }
         .checkout-desc { color: var(--text-muted); font-size: 0.85rem; }
+
+        .session-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.75rem 0.95rem;
+            border-radius: var(--radius-lg);
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            font-size: 0.8rem;
+            margin-bottom: 1.15rem;
+        }
+        .session-banner.authenticated {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+        .session-banner-link {
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-decoration: underline;
+            white-space: nowrap;
+        }
         
-        /* Kotak Ringkasan Paket */
         .package-summary { 
             background: linear-gradient(270deg, var(--primary-light), #ffffff, var(--primary-light)); 
             background-size: 200% 200%; 
@@ -145,7 +168,6 @@
         .package-info p { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
         .package-price { font-size: 1.2rem; font-weight: 800; color: var(--text-main); white-space: nowrap; }
 
-        /* Kotak Fasilitas */
         .package-features-box { 
             background: var(--bg-body); 
             border: 1px solid var(--border-subtle); 
@@ -158,7 +180,6 @@
         .package-features-list li { display: flex; align-items: flex-start; gap: 0.4rem; }
         .package-features-list li img { width: 16px; height: 16px; object-fit: contain; vertical-align: middle; display: inline-block; margin-top: 2px; }
 
-        /* Form Group */
         .form-group { margin-bottom: 0.85rem; }
         .form-group label { display: block; font-size: 0.81rem; font-weight: 700; margin-bottom: 0.3rem; color: var(--text-main); }
         
@@ -196,7 +217,6 @@
             background-color: #fff;
         }
 
-        /* Tombol Utama & Sekunder */
         .btn { 
             display: inline-flex; 
             align-items: center; 
@@ -267,11 +287,11 @@
 
     <header>
         <div class="container nav-container">
-            <a href="index.html" class="logo">
+            <a href="/" class="logo">
                 <img src="https://sitenexs.com/assets/logo/logo.png" alt="Sitenexs Logo" class="logo-img" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Sitenexs&background=2563eb&color=fff&size=64&rounded=true';">
                 <span class="logo-text">SiteNexs</span>
             </a>
-            <a href="index.html" class="btn btn-secondary" style="width: auto; margin-top: 0; padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+            <a href="/" class="btn btn-secondary" style="width: auto; margin-top: 0; padding: 0.4rem 0.8rem; font-size: 0.8rem;">
                 <i class="fas fa-arrow-left"></i> Kembali
             </a>
         </div>
@@ -288,6 +308,11 @@
                         <h1 class="checkout-title">Konfirmasi Pesanan</h1>
                         <p class="checkout-desc">Periksa ringkasan paket dan informasi akun Anda sebelum melanjutkan.</p>
                     </div>
+                </div>
+
+                <div id="sessionBanner" class="session-banner">
+                    <span id="sessionBannerText"><i class="fas fa-spinner fa-spin"></i> Memeriksa sesi akun Sitenexs...</span>
+                    <a href="https://account.sitenexs.com/sign-in/" id="sessionBannerAction" class="session-banner-link" style="display: none;">Masuk</a>
                 </div>
 
                 <div class="package-summary">
@@ -334,8 +359,8 @@
                         <i class="fas fa-qrcode text-lg"></i> Lanjutkan Pembayaran via QRIS
                     </button>
                     
-                    <a href="index.html" class="btn btn-secondary" style="width: 100%;">
-                        Batalkan & Kembali ke Beranda
+                    <a href="/" class="btn btn-secondary" style="width: 100%;">
+                        Batalkan &amp; Kembali ke Beranda
                     </a>
                 </form>
 
@@ -349,7 +374,10 @@
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
         import { getFirestore, doc, getDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
-        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
+        import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
+
+        const SESSION_CHECK_ENDPOINT = 'https://account.sitenexs.com/__session';
+        const SESSION_LOGOUT_ENDPOINT = 'https://account.sitenexs.com/api/session/logout';
 
         const firebaseConfig = {
             apiKey: 'AIzaSyDuN4zlRaSnmcUSuXE_E84IE7d3Mz8E-N4',
@@ -370,10 +398,10 @@
         const hargaQuery = urlParams.get('harga') || '0';
 
         document.getElementById('packageNameDisplay').innerText = paketQuery;
-        document.getElementById('packagePriceDisplay').innerText = formatRupiah(parseInt(hargaQuery) || 0);
+        document.getElementById('packagePriceDisplay').innerText = formatRupiah(parseInt(hargaQuery, 10) || 0);
 
         function applyDynamicTheme(packageName) {
-            const p = packageName.toLowerCase();
+            const p = (packageName || '').toLowerCase();
             if (p.includes('pro') || p.includes('business')) {
                 document.body.setAttribute('data-theme', 'pro');
             } else if (p.includes('vip') || p.includes('ultimate') || p.includes('premium')) {
@@ -385,7 +413,7 @@
         applyDynamicTheme(paketQuery);
 
         function formatRupiah(angka) {
-            if(angka === 0) return 'Gratis';
+            if (angka === 0) return 'Gratis';
             return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
 
@@ -408,9 +436,9 @@
                 
                 querySnapshot.forEach((docSnap) => {
                     const data = docSnap.data();
-                    if(data.namaPaket && data.namaPaket.toLowerCase() === paketQuery.toLowerCase()) {
-                        if(data.fitur) matchedFitur = data.fitur;
-                        if(data.namaBadgeUrl) matchedBadgeUrl = data.namaBadgeUrl;
+                    if (data.namaPaket && data.namaPaket.toLowerCase() === paketQuery.toLowerCase()) {
+                        if (data.fitur) matchedFitur = data.fitur;
+                        if (data.namaBadgeUrl) matchedBadgeUrl = data.namaBadgeUrl;
                     }
                 });
 
@@ -424,56 +452,170 @@
                 listEl.innerHTML = '';
                 lines.forEach(line => {
                     const trimmed = line.trim();
-                    if(trimmed === '') return;
+                    if (trimmed === '') return;
                     const type = trimmed.charAt(0);
                     const rawContent = trimmed.substring(1).trim();
                     const parsedContent = parseFeatureText(rawContent);
 
-                    if(type === '+') {
+                    if (type === '+') {
                         listEl.insertAdjacentHTML('beforeend', `<li><i class="fas fa-check" style="color: var(--accent); margin-top: 0.15rem; font-size: 0.7rem;"></i> <span>${parsedContent}</span></li>`);
-                    } else if(type === '-') {
+                    } else if (type === '-') {
                         listEl.insertAdjacentHTML('beforeend', `<li style="opacity: 0.5;"><i class="fas fa-times" style="color: #ef4444; margin-top: 0.15rem; font-size: 0.7rem;"></i> <del>${parsedContent}</del></li>`);
                     } else {
                         listEl.insertAdjacentHTML('beforeend', `<li><span>${parseFeatureText(trimmed)}</span></li>`);
                     }
                 });
-            } catch (err) {
+            } catch (_) {
                 nameDisplayEl.innerText = paketQuery;
                 listEl.innerHTML = `<li><i class="fas fa-check" style="color: var(--accent);"></i> <span>Akses sistem Sitenexs</span></li>`;
             }
         }
         loadPackageFeatures();
 
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                fetchUserData(user.uid, user.email);
-            } else {
-                const savedUid = localStorage.getItem('sitenexs_uid');
-                if (savedUid) {
-                    fetchUserData(savedUid, null);
-                } else {
-                    document.getElementById('buyerName').value = "Tamu (Belum masuk akun)";
-                    document.getElementById('buyerBusiness').value = "-";
-                    document.getElementById('buyerEmail').value = "-";
+        // LOGIKA SESI LOGIN SAMA SEPERTI index.html
+        let activeSessionUid = null;
+        let lastSessionUser = null;
+
+        async function readCloudflareSession() {
+            try {
+                const res = await fetch(SESSION_CHECK_ENDPOINT, {
+                    method: 'GET',
+                    credentials: 'include',
+                    cache: 'no-store'
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && data.authenticated && data.user && data.user.uid) {
+                    return data.user;
                 }
+                return null;
+            } catch (_) {
+                return null;
             }
-        });
+        }
+
+        async function deleteCloudflareSession() {
+            try {
+                await fetch(SESSION_LOGOUT_ENDPOINT, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+            } catch (_) {}
+        }
+
+        function clearLocalSessionCache() {
+            localStorage.removeItem('sitenexs_logged_in');
+            localStorage.removeItem('sitenexs_uid');
+            localStorage.removeItem('sitenexs_show_welcome');
+            sessionStorage.clear();
+        }
+
+        function updateSessionBanner(isAuthenticated, labelText) {
+            const banner = document.getElementById('sessionBanner');
+            const textEl = document.getElementById('sessionBannerText');
+            const actionEl = document.getElementById('sessionBannerAction');
+            if (!banner || !textEl || !actionEl) return;
+
+            if (isAuthenticated) {
+                banner.classList.add('authenticated');
+                textEl.innerHTML = `<i class="fas fa-circle-check"></i> ${labelText}`;
+                actionEl.href = 'https://account.sitenexs.com/profile/';
+                actionEl.textContent = 'Profil';
+                actionEl.style.display = 'inline';
+            } else {
+                banner.classList.remove('authenticated');
+                textEl.innerHTML = `<i class="fas fa-triangle-exclamation"></i> Anda belum masuk akun Sitenexs.`;
+                const returnUrl = encodeURIComponent(window.location.href);
+                actionEl.href = `https://account.sitenexs.com/sign-in/?redirect=${returnUrl}`;
+                actionEl.textContent = 'Masuk Sekarang';
+                actionEl.style.display = 'inline';
+            }
+        }
+
+        function resetBuyerFormToGuest() {
+            document.getElementById('buyerName').value = "Tamu (Belum masuk akun)";
+            document.getElementById('buyerBusiness').value = "-";
+            document.getElementById('buyerEmail').value = "-";
+            updateSessionBanner(false);
+        }
 
         async function fetchUserData(uid, authEmail) {
             try {
                 const userDocRef = doc(db, "users", uid);
                 const userSnap = await getDoc(userDocRef);
-                
+
                 if (userSnap.exists()) {
                     const data = userSnap.data();
-                    document.getElementById('buyerName').value = data.namaLengkap || data.namaDepan || 'Mitra Sitenexs';
-                    document.getElementById('buyerBusiness').value = data.bisnis?.nama || 'Belum diatur';
-                    document.getElementById('buyerEmail').value = data.email || authEmail || data.noWa || '-';
+                    const nama = data.namaLengkap || data.namaDepan || 'Mitra Sitenexs';
+                    const bisnis = data.bisnis?.nama || 'Belum diatur';
+                    const email = data.email || authEmail || data.noWa || '-';
+
+                    document.getElementById('buyerName').value = nama;
+                    document.getElementById('buyerBusiness').value = bisnis;
+                    document.getElementById('buyerEmail').value = email;
+                    updateSessionBanner(true, `Masuk sebagai <strong>${nama}</strong>`);
+                } else {
+                    document.getElementById('buyerName').value = 'Mitra Sitenexs';
+                    document.getElementById('buyerBusiness').value = 'Belum diatur';
+                    document.getElementById('buyerEmail').value = authEmail || '-';
+                    updateSessionBanner(true, `Masuk sebagai <strong>${authEmail || uid}</strong>`);
                 }
             } catch (err) {
                 console.error("Gagal mengambil data user:", err);
+                document.getElementById('buyerEmail').value = authEmail || '-';
+                updateSessionBanner(true, 'Sesi akun aktif');
             }
         }
+
+        async function hydrateSignedInUser(uid, sessionUser) {
+            if (activeSessionUid === uid && lastSessionUser) return;
+            activeSessionUid = uid;
+            lastSessionUser = sessionUser;
+            await fetchUserData(uid, sessionUser?.email || '');
+        }
+
+        async function syncSessionFromCloudflare() {
+            if (urlParams.get('logout') === 'true') {
+                await deleteCloudflareSession();
+                clearLocalSessionCache();
+                await signOut(auth).catch(() => {});
+                window.location.replace("https://account.sitenexs.com/sign-in/?logout=true");
+                return;
+            }
+
+            const cfUser = await readCloudflareSession();
+            if (cfUser && cfUser.uid) {
+                await hydrateSignedInUser(String(cfUser.uid), cfUser);
+            } else {
+                activeSessionUid = null;
+                lastSessionUser = null;
+                resetBuyerFormToGuest();
+            }
+        }
+
+        window.addEventListener('message', async (event) => {
+            if (event.origin !== 'https://account.sitenexs.com' && event.origin !== window.location.origin) return;
+            if (event.data && event.data.type === 'sitenexs-auth-state') {
+                activeSessionUid = null;
+                lastSessionUser = null;
+                await syncSessionFromCloudflare();
+            }
+        });
+
+        onAuthStateChanged(auth, async (fbUser) => {
+            const cfUser = await readCloudflareSession();
+            if (cfUser && cfUser.uid) {
+                await hydrateSignedInUser(String(cfUser.uid), cfUser);
+            } else if (fbUser) {
+                await hydrateSignedInUser(fbUser.uid, fbUser);
+            } else {
+                activeSessionUid = null;
+                lastSessionUser = null;
+                resetBuyerFormToGuest();
+            }
+        });
+
+        syncSessionFromCloudflare();
 
         document.getElementById('checkoutForm').addEventListener('submit', function(e) {
             e.preventDefault();
