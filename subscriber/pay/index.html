@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran QRIS — SiteNexs</title>
+    <title>Pembayaran — SiteNexs</title>
 
     <link rel="icon" type="image/png" href="https://sitenexs.com/assets/logo/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,9 +27,9 @@
             --text-muted: #64748b;
             --border-subtle: #e2e8f0;
             --border-strong: #cbd5e1;
-            --radius-sm: 0.45rem;
-            --radius-md: 0.7rem;
-            --radius-lg: 1rem;
+            --radius-sm: 0.5rem;
+            --radius-md: 0.8rem;
+            --radius-lg: 1.05rem;
             --radius-full: 9999px;
             --shadow-card: 0 12px 28px -8px rgba(15, 23, 42, 0.1), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
             --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
@@ -49,14 +49,14 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            font-size: 13px;
+            font-size: 13.5px;
             line-height: 1.45;
             -webkit-font-smoothing: antialiased;
         }
 
         .container {
             width: 100%;
-            max-width: 430px;
+            max-width: 440px;
             margin: 0 auto;
             padding: 0 0.85rem;
         }
@@ -140,12 +140,12 @@
         .invoice-topbar {
             background: var(--warning-bg);
             border-bottom: 1px solid #fde68a;
-            padding: 0.55rem 1rem;
+            padding: 0.58rem 1rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.5rem;
-            font-size: 0.74rem;
+            font-size: 0.75rem;
             font-weight: 700;
             color: #92400e;
             transition: var(--transition);
@@ -188,7 +188,7 @@
         }
 
         .invoice-head h1 {
-            font-size: 1.12rem;
+            font-size: 1.15rem;
             font-weight: 800;
             color: var(--text-main);
             margin-bottom: 0.2rem;
@@ -203,11 +203,11 @@
             background: var(--primary-light);
             border: 1px solid #bfdbfe;
             border-radius: var(--radius-md);
-            padding: 0.7rem 0.85rem;
+            padding: 0.75rem 0.9rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 0.8rem;
+            margin-bottom: 0.9rem;
         }
 
         .amount-banner .label {
@@ -227,18 +227,18 @@
         .amount-right {
             display: flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.45rem;
         }
 
         .amount-value {
-            font-size: 1.15rem;
+            font-size: 1.18rem;
             font-weight: 800;
             color: var(--primary-dark);
         }
 
         .btn-copy {
-            width: 28px;
-            height: 28px;
+            width: 30px;
+            height: 30px;
             border-radius: var(--radius-sm);
             border: 1px solid #93c5fd;
             background: #fff;
@@ -247,7 +247,7 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 0.75rem;
+            font-size: 0.76rem;
             transition: var(--transition);
         }
 
@@ -257,31 +257,164 @@
             border-color: var(--primary);
         }
 
-        .qr-panel {
+        /* TAHAP 1: PILIHAN METODE PEMBAYARAN (UKURAN AGAK BESAR) */
+        .method-selector-card {
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
             padding: 0.85rem;
-            text-align: center;
-            background: #fafcff;
-            margin-bottom: 0.8rem;
+            background: #fff;
+            margin-bottom: 0.85rem;
         }
 
-        .qr-label {
+        .selector-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .payment-choice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .payment-choice-btn {
+            width: 100%;
+            min-height: 68px;
+            padding: 0.75rem 0.9rem;
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            background: #f8fafc;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+        }
+
+        .payment-choice-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .choice-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-logo-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.6rem;
+            background: #fff;
+            border: 1px solid var(--border-subtle);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .brand-logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .brand-fallback-badge {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .choice-name {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: block;
+        }
+
+        .choice-desc {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 0.1rem;
+        }
+
+        /* TAHAP 2: HALAMAN PEMBAYARAN YANG DIPILIH */
+        .selected-view-card {
+            display: none;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.85rem;
+            background: #fafcff;
+            margin-bottom: 0.85rem;
+        }
+
+        .selected-view-card.active {
+            display: block;
+        }
+
+        .selected-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding-bottom: 0.65rem;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .selected-brand-info {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .btn-change-method {
+            padding: 0.38rem 0.68rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background: #fff;
+            color: var(--text-main);
+            font-size: 0.73rem;
+            font-weight: 700;
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 0.3rem;
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            margin-bottom: 0.55rem;
+            transition: var(--transition);
+        }
+
+        .btn-change-method:hover {
+            border-color: var(--primary);
+            color: var(--primary-dark);
+            background: var(--primary-light);
+        }
+
+        .qr-panel {
+            text-align: center;
         }
 
         .qr-frame {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 168px;
-            min-height: 168px;
+            min-width: 176px;
+            min-height: 176px;
             padding: 0.55rem;
             background: #fff;
             border: 1px solid var(--border-subtle);
@@ -290,8 +423,8 @@
         }
 
         .qr-frame img {
-            width: 156px;
-            height: 156px;
+            width: 164px;
+            height: 164px;
             object-fit: contain;
             display: none;
         }
@@ -301,14 +434,14 @@
         }
 
         .qr-placeholder {
-            font-size: 0.74rem;
+            font-size: 0.75rem;
             color: var(--text-muted);
-            max-width: 175px;
+            max-width: 185px;
             line-height: 1.4;
         }
 
         .qr-actions {
-            margin-top: 0.6rem;
+            margin-top: 0.65rem;
             display: flex;
             justify-content: center;
             gap: 0.45rem;
@@ -319,8 +452,8 @@
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
-            padding: 0.38rem 0.75rem;
-            font-size: 0.74rem;
+            padding: 0.42rem 0.8rem;
+            font-size: 0.75rem;
             font-weight: 700;
             color: var(--primary-dark);
             background: var(--primary-light);
@@ -341,129 +474,45 @@
             cursor: not-allowed;
         }
 
-        .other-methods-card {
+        .channel-action-box {
+            background: #fff;
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
-            padding: 0.75rem 0.8rem;
-            background: #fff;
-            margin-bottom: 0.8rem;
+            padding: 0.8rem;
+            text-align: center;
         }
 
-        .other-methods-title {
-            font-size: 0.74rem;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 0.55rem;
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
-
-        .group-label {
-            font-size: 0.7rem;
-            font-weight: 700;
+        .channel-note {
+            font-size: 0.77rem;
             color: var(--text-muted);
-            margin: 0.45rem 0 0.35rem;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
+            margin-bottom: 0.7rem;
+            line-height: 1.45;
         }
 
-        .method-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-        }
-
-        .method-btn {
+        .btn-primary-action {
             width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-            padding: 0.55rem 0.7rem;
-            border: 1px solid var(--border-subtle);
+            padding: 0.65rem 0.9rem;
+            border: none;
             border-radius: var(--radius-sm);
-            background: #f8fafc;
-            color: var(--text-main);
-            font-size: 0.76rem;
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
             transition: var(--transition);
-            text-align: left;
         }
 
-        .method-btn:hover:not(:disabled) {
-            border-color: #93c5fd;
-            background: var(--primary-light);
-            color: var(--primary-dark);
+        .btn-primary-action:hover:not(:disabled) {
+            background: var(--primary-dark);
         }
 
-        .method-btn:disabled {
-            opacity: 0.6;
+        .btn-primary-action:disabled {
+            background: var(--border-strong);
             cursor: not-allowed;
-        }
-
-        .method-left {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .method-sub {
-            font-size: 0.68rem;
-            font-weight: 500;
-            color: var(--text-muted);
-            display: block;
-        }
-
-        .va-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.35rem;
-        }
-
-        .va-bank-btn {
-            padding: 0.42rem 0.35rem;
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-sm);
-            background: #f8fafc;
-            color: var(--text-main);
-            font-size: 0.72rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .va-bank-btn:hover:not(:disabled) {
-            border-color: #93c5fd;
-            background: var(--primary-light);
-            color: var(--primary-dark);
-        }
-
-        .va-result-box {
-            display: none;
-            margin-top: 0.5rem;
-            padding: 0.6rem 0.7rem;
-            border-radius: var(--radius-sm);
-            background: var(--primary-light);
-            border: 1px solid #bfdbfe;
-            font-size: 0.74rem;
-        }
-
-        .va-result-box.active {
-            display: block;
-        }
-
-        .va-number-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-            margin-top: 0.25rem;
-            font-weight: 800;
-            color: var(--primary-dark);
-            font-size: 0.85rem;
-            word-break: break-all;
         }
 
         .details-card {
@@ -748,8 +797,8 @@
 
                 <div class="invoice-body">
                     <div class="invoice-head">
-                        <h1 id="mainHeading">Pembayaran QRIS</h1>
-                        <p id="mainSubtitle">Scan QRIS di atas atau pilih E-Wallet / Virtual Account di bawah.</p>
+                        <h1 id="mainHeading">Pilih Metode Pembayaran</h1>
+                        <p id="mainSubtitle">Pilih metode pembayaran terlebih dahulu sebelum melanjutkan.</p>
                     </div>
 
                     <div class="amount-banner">
@@ -775,77 +824,53 @@
                         </div>
                     </div>
 
-                    <!-- 1. QRIS DI ATAS -->
-                    <div class="qr-panel" id="qrisImageContainer">
-                        <div class="qr-label">
-                            <i class="fas fa-qrcode"></i> QRIS Midtrans Sandbox • Pembayaran Instan
+                    <!-- TAHAP 1: PILIH METODE PEMBAYARAN -->
+                    <div class="method-selector-card" id="methodSelectorCard">
+                        <div class="selector-title">
+                            <i class="fas fa-list-check" style="color: var(--primary);"></i> Pilih Metode Pembayaran
                         </div>
-                        <div>
+                        <div class="payment-choice-list" id="paymentChoiceList"></div>
+                    </div>
+
+                    <!-- TAHAP 2: HALAMAN PEMBAYARAN SESUAI METODE YANG DIPILIH -->
+                    <div class="selected-view-card" id="selectedViewCard">
+                        <div class="selected-header">
+                            <div class="selected-brand-info">
+                                <div class="brand-logo-box" id="selectedLogoBox"></div>
+                                <div>
+                                    <div id="selectedMethodTitle" style="font-weight: 800; font-size: 0.88rem;">-</div>
+                                    <div id="selectedMethodSub" style="font-size: 0.71rem; color: var(--text-muted);">-</div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-change-method" id="changeMethodBtn">
+                                <i class="fas fa-exchange-alt"></i> Ganti
+                            </button>
+                        </div>
+
+                        <!-- Konten khusus QRIS -->
+                        <div class="qr-panel" id="qrisViewPanel" style="display: none;">
                             <div class="qr-frame">
                                 <div class="qr-placeholder" id="qrPlaceholder">
                                     Memuat kode QRIS...
                                 </div>
                                 <img alt="QRIS SiteNexs" id="qrisImg">
                             </div>
-                        </div>
-                        <div class="qr-actions">
-                            <button type="button" class="btn-download" id="downloadQrBtn" disabled>
-                                <i class="fas fa-download"></i> Simpan Gambar QR
-                            </button>
-                            <button type="button" class="btn-download" id="retryQrBtn" style="display: none;">
-                                <i class="fas fa-redo"></i> Muat Ulang QR
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 2. METODE PEMBAYARAN LAIN (E-WALLET LANGSUNG & VIRTUAL ACCOUNT) -->
-                    <div class="other-methods-card" id="otherMethodsCard">
-                        <div class="other-methods-title">
-                            <i class="fas fa-wallet" style="color: var(--primary);"></i> Metode Pembayaran Lain
-                        </div>
-
-                        <div class="group-label">E-Wallet (Buka Aplikasi Langsung)</div>
-                        <div class="method-list">
-                            <button type="button" class="method-btn ewallet-btn" data-method="dana">
-                                <span class="method-left">
-                                    <i class="fas fa-bolt" style="color: var(--primary);"></i>
-                                    <span>
-                                        DANA
-                                        <span class="method-sub">Buka DANA langsung tanpa layar Snap</span>
-                                    </span>
-                                </span>
-                                <i class="fas fa-external-link-alt" style="font-size: 0.72rem; color: var(--text-muted);"></i>
-                            </button>
-
-                            <button type="button" class="method-btn ewallet-btn" data-method="gopay">
-                                <span class="method-left">
-                                    <i class="fas fa-mobile-alt" style="color: var(--primary);"></i>
-                                    <span>
-                                        GoPay
-                                        <span class="method-sub">Buka aplikasi / link pembayaran GoPay</span>
-                                    </span>
-                                </span>
-                                <i class="fas fa-external-link-alt" style="font-size: 0.72rem; color: var(--text-muted);"></i>
-                            </button>
-                        </div>
-
-                        <div class="group-label">Virtual Account (Transfer Bank)</div>
-                        <div class="va-grid">
-                            <button type="button" class="va-bank-btn" data-method="bca">BCA VA</button>
-                            <button type="button" class="va-bank-btn" data-method="mandiri">Mandiri</button>
-                            <button type="button" class="va-bank-btn" data-method="bni">BNI VA</button>
-                            <button type="button" class="va-bank-btn" data-method="bri">BRI VA</button>
-                            <button type="button" class="va-bank-btn" data-method="permata">Permata</button>
-                        </div>
-
-                        <div class="va-result-box" id="vaResultBox">
-                            <div id="vaBankLabel" style="font-weight: 700; color: var(--text-main);">Nomor Virtual Account</div>
-                            <div class="va-number-row">
-                                <span id="vaNumberValue">-</span>
-                                <button type="button" class="btn-copy" id="copyVaBtn" title="Salin Nomor VA">
-                                    <i class="fas fa-copy"></i>
+                            <div class="qr-actions">
+                                <button type="button" class="btn-download" id="downloadQrBtn" disabled>
+                                    <i class="fas fa-download"></i> Simpan Gambar QR
+                                </button>
+                                <button type="button" class="btn-download" id="retryQrBtn" style="display: none;">
+                                    <i class="fas fa-redo"></i> Muat Ulang QR
                                 </button>
                             </div>
+                        </div>
+
+                        <!-- Konten khusus E-Wallet / Bank -->
+                        <div class="channel-action-box" id="channelViewPanel" style="display: none;">
+                            <p class="channel-note" id="channelNoteText">-</p>
+                            <button type="button" class="btn-primary-action" id="executeChannelBtn">
+                                <i class="fas fa-external-link-alt"></i> Lanjutkan Pembayaran
+                            </button>
                         </div>
                     </div>
 
@@ -899,12 +924,12 @@
             <div class="modal-body">
                 <p><strong>1. Ketentuan Umum:</strong> Dengan mengakses, mendaftar, dan melakukan pembayaran pada platform SiteNexs, Anda menyatakan telah membaca, memahami, serta setuju untuk mematuhi seluruh aturan dan kebijakan layanan yang berlaku.</p>
                 <p><strong>2. Masa Berlaku Langganan:</strong> Setiap paket langganan sistem SiteNexs memiliki durasi aktif selama 1 (satu) bulan (30 hari) terhitung sejak akun dikonfirmasi dan diaktifkan secara resmi oleh tim administrator SiteNexs.</p>
-                <p><strong>3. Validasi Pembayaran QRIS:</strong> Pengguna wajib melakukan transfer pembayaran sesuai dengan nominal persis hingga digit terakhir yang tertera pada tagihan. Pembayaran yang tidak sesuai dapat memperlambat proses verifikasi otomatis.</p>
-                <p><strong>4. Kebijakan Pengembalian Dana:</strong> Seluruh biaya langganan paket sistem yang telah dibayarkan bersifat final dan tidak dapat dikembalikan (non-refundable) dengan alasan apapun setelah sistem berhasil diaktifkan.</p>
-                <p><strong>5. Keamanan & Kerahasiaan Akun:</strong> Pengguna bertanggung jawab penuh atas keamanan kredensial login akun, kerahasiaan data toko/UMKM, serta seluruh aktivitas transaksi yang terjadi di dalam sistem masing-masing.</p>
-                <p><strong>6. Pembatasan Tanggung Jawab:</strong> SiteNexs tidak bertanggung jawab atas segala bentuk kerugian yang timbul akibat kelalaian pengguna dalam menjaga kerahasiaan akses akun atau gangguan pada jaringan telekomunikasi pihak ketiga.</p>
-                <p><strong>7. Pemeliharaan & Pembaruan Sistem:</strong> SiteNexs berhak sewaktu-waktu melakukan pemeliharaan (maintenance), perbaikan, atau pembaruan sistem guna meningkatkan performa, fitur, dan keamanan layanan.</p>
-                <p><strong>8. Bantuan & Dukungan Pelanggan:</strong> Segala kendala teknis maupun pertanyaan setelah transfer dapat diajukan melalui kanal bantuan resmi SiteNexs.</p>
+                <p><strong>3. Validasi Pembayaran:</strong> Pengguna wajib melakukan pembayaran sesuai dengan nominal persis yang tertera pada tagihan agar verifikasi berjalan lancar.</p>
+                <p><strong>4. Kebijakan Pengembalian Dana:</strong> Seluruh biaya langganan paket sistem yang telah dibayarkan bersifat final dan tidak dapat dikembalikan (non-refundable) setelah sistem diaktifkan.</p>
+                <p><strong>5. Keamanan & Kerahasiaan Akun:</strong> Pengguna bertanggung jawab penuh atas keamanan kredensial login akun, kerahasiaan data toko/UMKM, serta seluruh aktivitas transaksi yang terjadi.</p>
+                <p><strong>6. Pembatasan Tanggung Jawab:</strong> SiteNexs tidak bertanggung jawab atas kerugian akibat kelalaian pengguna menjaga akses akun atau gangguan jaringan pihak ketiga.</p>
+                <p><strong>7. Pemeliharaan & Pembaruan Sistem:</strong> SiteNexs berhak sewaktu-waktu melakukan pemeliharaan, perbaikan, atau pembaruan sistem.</p>
+                <p><strong>8. Bantuan & Dukungan Pelanggan:</strong> Kendala teknis dapat diajukan melalui kanal bantuan resmi SiteNexs.</p>
             </div>
             <label class="terms-check-row">
                 <input type="checkbox" id="modalTermsCheck">
@@ -923,6 +948,49 @@
         const CREATE_SNAP_ENDPOINT = `${WORKER_BASE_URL}/api/create-snap`;
         const CHARGE_METHOD_ENDPOINT = `${WORKER_BASE_URL}/api/charge-method`;
         const ORDER_STATUS_ENDPOINT = (id) => `${WORKER_BASE_URL}/api/order-status/${encodeURIComponent(id)}`;
+
+        const PAYMENT_METHODS = [
+            {
+                id: 'qris',
+                label: 'QRIS',
+                badge: 'QRIS',
+                desc: 'Scan QR pakai aplikasi m-banking / e-wallet',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Logo_QRIS.svg/512px-Logo_QRIS.svg.png',
+                directOpen: false
+            },
+            {
+                id: 'dana',
+                label: 'DANA',
+                badge: 'DANA',
+                desc: 'Buka aplikasi DANA langsung tanpa layar Snap',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Logo_dana_blue.svg/512px-Logo_dana_blue.svg.png',
+                directOpen: true
+            },
+            {
+                id: 'gopay',
+                label: 'GoPay',
+                badge: 'GoPay',
+                desc: 'Bayar langsung lewat GoPay',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Gopay_logo.svg/512px-Gopay_logo.svg.png',
+                directOpen: true
+            },
+            {
+                id: 'ovo',
+                label: 'OVO',
+                badge: 'OVO',
+                desc: 'Bayar menggunakan akun OVO',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Logo_ovo_purple.svg/512px-Logo_ovo_purple.svg.png',
+                directOpen: false
+            },
+            {
+                id: 'seabank',
+                label: 'SeaBank',
+                badge: 'SeaBank',
+                desc: 'Transfer / pembayaran melalui SeaBank',
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/SeaBank_logo.svg/512px-SeaBank_logo.svg.png',
+                directOpen: false
+            }
+        ];
 
         const urlParams = new URLSearchParams(window.location.search);
         const orderId = (urlParams.get('order_id') || '').trim();
@@ -945,12 +1013,79 @@
         document.getElementById('displayBusiness').innerText = business;
         document.getElementById('displayHarga').innerText = formatRupiah(numericHarga);
 
+        const methodSelectorCard = document.getElementById('methodSelectorCard');
+        const paymentChoiceList = document.getElementById('paymentChoiceList');
+        const selectedViewCard = document.getElementById('selectedViewCard');
+        const selectedLogoBox = document.getElementById('selectedLogoBox');
+        const selectedMethodTitle = document.getElementById('selectedMethodTitle');
+        const selectedMethodSub = document.getElementById('selectedMethodSub');
+        const changeMethodBtn = document.getElementById('changeMethodBtn');
+
+        const qrisViewPanel = document.getElementById('qrisViewPanel');
+        const channelViewPanel = document.getElementById('channelViewPanel');
+        const channelNoteText = document.getElementById('channelNoteText');
+        const executeChannelBtn = document.getElementById('executeChannelBtn');
+
         const qrisImgEl = document.getElementById('qrisImg');
         const qrPlaceholderEl = document.getElementById('qrPlaceholder');
         const downloadQrBtn = document.getElementById('downloadQrBtn');
         const retryQrBtn = document.getElementById('retryQrBtn');
 
+        let activeMethod = null;
         let isPaid = false;
+
+        function buildBrandLogoElement(methodObj) {
+            const box = document.createElement('div');
+            box.className = 'brand-logo-box';
+
+            const fallback = document.createElement('span');
+            fallback.className = 'brand-fallback-badge';
+            fallback.innerText = methodObj.badge;
+            fallback.style.display = 'none';
+
+            const img = document.createElement('img');
+            img.src = methodObj.logo;
+            img.alt = methodObj.label;
+            img.onload = () => {
+                fallback.style.display = 'none';
+                img.style.display = 'block';
+            };
+            img.onerror = () => {
+                img.style.display = 'none';
+                fallback.style.display = 'block';
+            };
+
+            box.appendChild(img);
+            box.appendChild(fallback);
+            return box;
+        }
+
+        function renderMethodChoices() {
+            paymentChoiceList.innerHTML = '';
+            PAYMENT_METHODS.forEach((m) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'payment-choice-btn';
+
+                const left = document.createElement('div');
+                left.className = 'choice-left';
+
+                const textWrap = document.createElement('div');
+                textWrap.innerHTML = `<span class="choice-name">${m.label}</span><span class="choice-desc">${m.desc}</span>`;
+
+                left.appendChild(buildBrandLogoElement(m));
+                left.appendChild(textWrap);
+
+                const arrow = document.createElement('i');
+                arrow.className = 'fas fa-chevron-right';
+                arrow.style.color = 'var(--text-muted)';
+
+                btn.appendChild(left);
+                btn.appendChild(arrow);
+                btn.addEventListener('click', () => selectPaymentMethod(m));
+                paymentChoiceList.appendChild(btn);
+            });
+        }
 
         function setQrError(message) {
             qrisImgEl.classList.remove('ready');
@@ -995,7 +1130,7 @@
             const cleanString = String(qrString || '').trim();
 
             if (!cleanUrl && !cleanString) {
-                setQrError(fallbackMsg || 'QRIS belum tersedia. Pilih E-Wallet atau Virtual Account di bawah.');
+                setQrError(fallbackMsg || 'Kode QRIS belum tersedia.');
                 return;
             }
 
@@ -1015,22 +1150,15 @@
             qrPlaceholderEl.style.display = 'block';
             qrPlaceholderEl.innerText = 'Menyiapkan kode QRIS...';
             tryLoadImageSources(candidates, 0, () => {
-                setQrError('Gagal memuat gambar QRIS. Gunakan metode di bawah.');
+                setQrError('Gagal memuat gambar QRIS.');
             });
         }
 
-        async function loadGatewayQr() {
+        async function loadQrisForSelected() {
             retryQrBtn.style.display = 'none';
             qrisImgEl.classList.remove('ready');
             qrPlaceholderEl.style.display = 'block';
             qrPlaceholderEl.innerText = 'Memuat kode QRIS...';
-
-            const directQrUrl = urlParams.get('qr_url') || '';
-            const directQrString = urlParams.get('qr_string') || '';
-            if (directQrUrl || directQrString) {
-                renderGatewayQr(directQrUrl, directQrString);
-                return;
-            }
 
             if (!orderId || !Number.isInteger(numericHarga) || numericHarga <= 0) {
                 setQrError('Parameter order_id atau harga tidak valid.');
@@ -1051,14 +1179,7 @@
                     })
                 });
 
-                const rawText = await res.text();
-                let data = {};
-                try {
-                    data = rawText ? JSON.parse(rawText) : {};
-                } catch {
-                    data = {};
-                }
-
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok || data.ok === false) {
                     setQrError(data.message || `Gagal memuat QRIS (${res.status}).`);
                     return;
@@ -1066,100 +1187,108 @@
 
                 renderGatewayQr(data.qr_url || '', data.qr_string || '', data.qris_error || '');
             } catch (err) {
-                console.error('Gagal memuat QRIS:', err);
+                console.error(err);
                 setQrError('Gangguan jaringan saat memuat QRIS.');
             }
         }
 
-        retryQrBtn.addEventListener('click', loadGatewayQr);
-
-        async function chargeDirectMethod(method) {
+        async function openDirectChannel(methodId) {
             if (!orderId || !Number.isInteger(numericHarga) || numericHarga <= 0) {
                 showToast('Parameter order_id atau harga tidak valid.');
-                return null;
+                return;
             }
 
-            const res = await fetch(CHARGE_METHOD_ENDPOINT, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    order_id: orderId,
-                    amount: numericHarga,
-                    method,
-                    customer_name: name,
-                    business_name: business,
-                    customer_email: email || undefined,
-                    finish_redirect_url: window.location.href
-                })
-            });
+            executeChannelBtn.disabled = true;
+            const prevHtml = executeChannelBtn.innerHTML;
+            executeChannelBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Memproses ${methodId.toUpperCase()}...`;
 
-            const data = await res.json();
-            if (!res.ok || data.ok === false) {
-                throw new Error(data.message || 'Gagal memproses metode pembayaran.');
+            try {
+                const res = await fetch(CHARGE_METHOD_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        order_id: orderId,
+                        amount: numericHarga,
+                        method: methodId,
+                        customer_name: name,
+                        business_name: business,
+                        customer_email: email || undefined,
+                        finish_redirect_url: window.location.href
+                    })
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || data.ok === false) {
+                    throw new Error(data.message || `Gagal memproses ${methodId.toUpperCase()}.`);
+                }
+
+                if (data.redirect_url) {
+                    window.location.href = data.redirect_url;
+                } else {
+                    showToast(`Permintaan ${methodId.toUpperCase()} dibuat. Selesaikan pembayaran di aplikasi Anda.`);
+                    executeChannelBtn.disabled = false;
+                    executeChannelBtn.innerHTML = prevHtml;
+                }
+            } catch (err) {
+                showToast(err.message || 'Gagal membuka metode pembayaran.');
+                executeChannelBtn.disabled = false;
+                executeChannelBtn.innerHTML = prevHtml;
             }
-            return data;
         }
 
-        // E-Wallet langsung buka tujuan tanpa melewati layar Snap
-        document.querySelectorAll('.ewallet-btn').forEach((btn) => {
-            btn.addEventListener('click', async () => {
-                if (isPaid) return;
-                const method = btn.dataset.method;
-                const allActionBtns = document.querySelectorAll('.ewallet-btn, .va-bank-btn');
-                allActionBtns.forEach((b) => (b.disabled = true));
-                const originalHtml = btn.innerHTML;
-                btn.innerHTML = `<span><i class="fas fa-spinner fa-spin"></i> Membuka ${method.toUpperCase()}...</span>`;
+        function selectPaymentMethod(methodObj) {
+            if (isPaid) return;
+            activeMethod = methodObj;
 
-                try {
-                    const result = await chargeDirectMethod(method);
-                    if (result && result.redirect_url) {
-                        window.location.href = result.redirect_url;
-                    } else {
-                        showToast('URL aplikasi e-wallet belum tersedia di sandbox.');
-                        allActionBtns.forEach((b) => (b.disabled = false));
-                        btn.innerHTML = originalHtml;
-                    }
-                } catch (err) {
-                    showToast(err.message || 'Gagal membuka e-wallet.');
-                    allActionBtns.forEach((b) => (b.disabled = false));
-                    btn.innerHTML = originalHtml;
+            methodSelectorCard.style.display = 'none';
+            selectedViewCard.classList.add('active');
+
+            document.getElementById('mainHeading').innerText = `Pembayaran ${methodObj.label}`;
+            document.getElementById('mainSubtitle').innerText = methodObj.desc;
+
+            selectedLogoBox.innerHTML = '';
+            selectedLogoBox.appendChild(buildBrandLogoElement(methodObj));
+            selectedMethodTitle.innerText = methodObj.label;
+            selectedMethodSub.innerText = methodObj.desc;
+
+            if (methodObj.id === 'qris') {
+                qrisViewPanel.style.display = 'block';
+                channelViewPanel.style.display = 'none';
+                loadQrisForSelected();
+            } else {
+                qrisViewPanel.style.display = 'none';
+                channelViewPanel.style.display = 'block';
+                executeChannelBtn.disabled = false;
+                executeChannelBtn.innerHTML = `<i class="fas fa-external-link-alt"></i> Buka ${methodObj.label}`;
+
+                if (methodObj.id === 'dana') {
+                    channelNoteText.innerText = 'Klik tombol di bawah untuk langsung membuka DANA tanpa halaman perantara.';
+                    openDirectChannel('dana');
+                } else if (methodObj.id === 'gopay') {
+                    channelNoteText.innerText = 'Klik tombol di bawah untuk membuka tautan pembayaran GoPay.';
+                } else if (methodObj.id === 'ovo') {
+                    channelNoteText.innerText = 'Pastikan nomor/akun OVO Anda aktif untuk menyelesaikan pembayaran sebesar ' + formatRupiah(numericHarga) + '.';
+                } else if (methodObj.id === 'seabank') {
+                    channelNoteText.innerText = 'Siapkan aplikasi SeaBank Anda dan pastikan nominal pembayaran sesuai ' + formatRupiah(numericHarga) + '.';
                 }
-            });
+            }
+        }
+
+        executeChannelBtn.addEventListener('click', () => {
+            if (!activeMethod || activeMethod.id === 'qris') return;
+            openDirectChannel(activeMethod.id);
         });
 
-        // Virtual Account per bank
-        const vaResultBox = document.getElementById('vaResultBox');
-        const vaBankLabel = document.getElementById('vaBankLabel');
-        const vaNumberValue = document.getElementById('vaNumberValue');
-
-        document.querySelectorAll('.va-bank-btn').forEach((btn) => {
-            btn.addEventListener('click', async () => {
-                if (isPaid) return;
-                const method = btn.dataset.method;
-                const allActionBtns = document.querySelectorAll('.ewallet-btn, .va-bank-btn');
-                allActionBtns.forEach((b) => (b.disabled = true));
-
-                try {
-                    const result = await chargeDirectMethod(method);
-                    vaBankLabel.innerText = `Nomor Virtual Account (${method.toUpperCase()})`;
-                    vaNumberValue.innerText = result.va_number || 'Menunggu nomor VA...';
-                    vaResultBox.classList.add('active');
-                    showToast(`VA ${method.toUpperCase()} berhasil dibuat.`);
-                } catch (err) {
-                    showToast(err.message || 'Gagal membuat Virtual Account.');
-                } finally {
-                    allActionBtns.forEach((b) => (b.disabled = false));
-                }
-            });
+        changeMethodBtn.addEventListener('click', () => {
+            if (isPaid) return;
+            activeMethod = null;
+            selectedViewCard.classList.remove('active');
+            methodSelectorCard.style.display = 'block';
+            document.getElementById('mainHeading').innerText = 'Pilih Metode Pembayaran';
+            document.getElementById('mainSubtitle').innerText = 'Pilih metode pembayaran terlebih dahulu sebelum melanjutkan.';
         });
 
-        document.getElementById('copyVaBtn').addEventListener('click', () => {
-            const val = vaNumberValue.innerText.trim();
-            if (!val || val === '-') return;
-            navigator.clipboard.writeText(val).then(() => {
-                showToast('Nomor VA berhasil disalin!');
-            });
-        });
+        retryQrBtn.addEventListener('click', loadQrisForSelected);
 
         let timeLeft = 15 * 60;
         const countdownEl = document.getElementById('countdown');
@@ -1236,7 +1365,7 @@
             toast.classList.add('show');
             setTimeout(() => {
                 toast.classList.remove('show');
-            }, 2000);
+            }, 2200);
         }
 
         let pollInterval = null;
@@ -1248,8 +1377,8 @@
             clearInterval(timerInterval);
 
             termsModal.classList.remove('active');
-            document.getElementById('qrisImageContainer').style.display = 'none';
-            document.getElementById('otherMethodsCard').style.display = 'none';
+            methodSelectorCard.style.display = 'none';
+            selectedViewCard.classList.remove('active');
             openModalBtn.style.display = 'none';
 
             const topbar = document.getElementById('statusTopbar');
@@ -1281,7 +1410,7 @@
             }
         }
 
-        loadGatewayQr();
+        renderMethodChoices();
         if (orderId) {
             pollPaymentStatus();
             pollInterval = setInterval(pollPaymentStatus, 4000);
