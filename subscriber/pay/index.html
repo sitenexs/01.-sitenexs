@@ -11,7 +11,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Midtrans Snap Sandbox (ganti ke https://app.midtrans.com/snap/snap.js saat produksi) -->
     <script
         src="https://app.sandbox.midtrans.com/snap/snap.js"
         data-client-key="Mid-client-_70oU_OlA-HsPnLG"
@@ -347,31 +346,70 @@
             cursor: not-allowed;
         }
 
-        .btn-snap {
-            display: inline-flex;
+        .other-methods-card {
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 0.8rem;
+            background: #fff;
+            margin-bottom: 0.8rem;
+        }
+
+        .other-methods-title {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
+            gap: 0.35rem;
+        }
+
+        .method-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .method-btn {
             width: 100%;
-            padding: 0.55rem 0.85rem;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #fff;
-            background: var(--primary);
-            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.55rem 0.7rem;
+            border: 1px solid var(--border-subtle);
             border-radius: var(--radius-sm);
+            background: #f8fafc;
+            color: var(--text-main);
+            font-size: 0.76rem;
+            font-weight: 700;
             cursor: pointer;
             transition: var(--transition);
-            margin-bottom: 0.65rem;
+            text-align: left;
         }
 
-        .btn-snap:hover:not(:disabled) {
-            background: var(--primary-dark);
+        .method-btn:hover:not(:disabled) {
+            border-color: #93c5fd;
+            background: var(--primary-light);
+            color: var(--primary-dark);
         }
 
-        .btn-snap:disabled {
-            background: var(--border-strong);
+        .method-btn:disabled {
+            opacity: 0.6;
             cursor: not-allowed;
+        }
+
+        .method-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .method-sub {
+            font-size: 0.68rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            display: block;
         }
 
         .details-card {
@@ -657,7 +695,7 @@
                 <div class="invoice-body">
                     <div class="invoice-head">
                         <h1 id="mainHeading">Pembayaran QRIS</h1>
-                        <p id="mainSubtitle">Scan kode QR atau buka checkout Midtrans Sandbox untuk menyelesaikan pembayaran.</p>
+                        <p id="mainSubtitle">Scan kode QR di atas atau pilih metode pembayaran lain di bawah.</p>
                     </div>
 
                     <div class="amount-banner">
@@ -683,6 +721,7 @@
                         </div>
                     </div>
 
+                    <!-- 1. QRIS DI ATAS -->
                     <div class="qr-panel" id="qrisImageContainer">
                         <div class="qr-label">
                             <i class="fas fa-qrcode"></i> QRIS Midtrans Sandbox • Pembayaran Instan
@@ -690,7 +729,7 @@
                         <div>
                             <div class="qr-frame">
                                 <div class="qr-placeholder" id="qrPlaceholder">
-                                    Menyiapkan transaksi Midtrans...
+                                    Memuat kode QR...
                                 </div>
                                 <img alt="QRIS SiteNexs" id="qrisImg">
                             </div>
@@ -705,9 +744,46 @@
                         </div>
                     </div>
 
-                    <button type="button" class="btn-snap" id="openSnapBtn">
-                        <i class="fas fa-wallet"></i> Bayar via Midtrans Snap
-                    </button>
+                    <!-- 2. METODE PEMBAYARAN LAIN DI BAWAH QRIS -->
+                    <div class="other-methods-card" id="otherMethodsCard">
+                        <div class="other-methods-title">
+                            <i class="fas fa-credit-card" style="color: var(--primary);"></i> Metode Pembayaran Lain
+                        </div>
+                        <div class="method-list">
+                            <button type="button" class="method-btn" data-method="bank_transfer">
+                                <span class="method-left">
+                                    <i class="fas fa-university" style="color: var(--primary);"></i>
+                                    <span>
+                                        Transfer Bank / Virtual Account
+                                        <span class="method-sub">BCA, Mandiri, BNI, BRI, Permata</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-chevron-right" style="font-size: 0.7rem; color: var(--text-muted);"></i>
+                            </button>
+
+                            <button type="button" class="method-btn" data-method="gopay">
+                                <span class="method-left">
+                                    <i class="fas fa-wallet" style="color: var(--primary);"></i>
+                                    <span>
+                                        E-Wallet (GoPay / ShopeePay / dll.)
+                                        <span class="method-sub">Bayar lewat aplikasi e-wallet</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-chevron-right" style="font-size: 0.7rem; color: var(--text-muted);"></i>
+                            </button>
+
+                            <button type="button" class="method-btn" data-method="all">
+                                <span class="method-left">
+                                    <i class="fas fa-th-large" style="color: var(--primary);"></i>
+                                    <span>
+                                        Semua Metode Midtrans Snap
+                                        <span class="method-sub">Pilih metode pembayaran lainnya di Snap</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-chevron-right" style="font-size: 0.7rem; color: var(--text-muted);"></i>
+                            </button>
+                        </div>
+                    </div>
 
                     <div class="details-card">
                         <div class="detail-row">
@@ -808,7 +884,7 @@
         const qrPlaceholderEl = document.getElementById('qrPlaceholder');
         const downloadQrBtn = document.getElementById('downloadQrBtn');
         const retryQrBtn = document.getElementById('retryQrBtn');
-        const openSnapBtn = document.getElementById('openSnapBtn');
+        const methodButtons = document.querySelectorAll('.method-btn');
 
         let latestSnapToken = '';
         let isPaid = false;
@@ -856,7 +932,7 @@
             const cleanString = String(qrString || '').trim();
 
             if (!cleanUrl && !cleanString) {
-                setQrError('Gunakan tombol "Bayar via Midtrans Snap" di bawah untuk menyelesaikan pembayaran.');
+                setQrError('QRIS belum tersedia. Anda tetap bisa bayar lewat metode di bawah.');
                 return;
             }
 
@@ -869,14 +945,14 @@
             }
 
             if (candidates.length === 0) {
-                setQrError('Format data QR dari gateway tidak dikenali.');
+                setQrError('Format QRIS tidak dikenali.');
                 return;
             }
 
             qrPlaceholderEl.style.display = 'block';
-            qrPlaceholderEl.innerText = 'Menyiapkan kode QR...';
+            qrPlaceholderEl.innerText = 'Menyiapkan kode QRIS...';
             tryLoadImageSources(candidates, 0, () => {
-                setQrError('Gagal memuat gambar QR. Klik "Bayar via Midtrans Snap" di bawah.');
+                setQrError('Gagal memuat gambar QRIS. Gunakan metode pembayaran di bawah.');
             });
         }
 
@@ -928,7 +1004,7 @@
             retryQrBtn.style.display = 'none';
             qrisImgEl.classList.remove('ready');
             qrPlaceholderEl.style.display = 'block';
-            qrPlaceholderEl.innerText = 'Menyiapkan transaksi Midtrans...';
+            qrPlaceholderEl.innerText = 'Memuat kode QRIS...';
 
             const directQrUrl = urlParams.get('qr_url') || '';
             const directQrString = urlParams.get('qr_string') || '';
@@ -950,67 +1026,68 @@
                 }
                 renderGatewayQr(result.qrUrl, result.qrString);
             } catch (err) {
-                console.error('Gagal mengambil transaksi dari Worker:', err);
-                setQrError('Gangguan jaringan saat menghubungi server pembayaran.');
+                console.error('Gagal memuat QRIS:', err);
+                setQrError('Gangguan jaringan saat memuat QRIS.');
             }
         }
 
         retryQrBtn.addEventListener('click', loadGatewayQr);
 
-        openSnapBtn.addEventListener('click', async () => {
-            if (isPaid) return;
+        methodButtons.forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                if (isPaid) return;
 
-            if (!orderId || !Number.isInteger(numericHarga) || numericHarga <= 0) {
-                showToast('Parameter order_id atau harga tidak valid.');
-                return;
-            }
-
-            if (typeof window.snap === 'undefined') {
-                showToast('Midtrans Snap belum termuat.');
-                return;
-            }
-
-            openSnapBtn.disabled = true;
-            const originalHtml = openSnapBtn.innerHTML;
-            openSnapBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Membuka Snap...`;
-
-            try {
-                let token = latestSnapToken;
-                if (!token) {
-                    const created = await requestSnapTransaction();
-                    if (!created.ok) {
-                        throw new Error(created.message);
-                    }
-                    token = created.token;
-                    renderGatewayQr(created.qrUrl, created.qrString);
+                if (!orderId || !Number.isInteger(numericHarga) || numericHarga <= 0) {
+                    showToast('Parameter order_id atau harga tidak valid.');
+                    return;
                 }
 
-                window.snap.pay(token, {
-                    onSuccess: function () {
-                        applyPaidUI();
-                    },
-                    onPending: function () {
-                        openSnapBtn.disabled = false;
-                        openSnapBtn.innerHTML = originalHtml;
-                        showToast('Menunggu penyelesaian pembayaran.');
-                    },
-                    onError: function () {
-                        openSnapBtn.disabled = false;
-                        openSnapBtn.innerHTML = originalHtml;
-                        showToast('Pembayaran gagal atau dibatalkan.');
-                    },
-                    onClose: function () {
-                        openSnapBtn.disabled = false;
-                        openSnapBtn.innerHTML = originalHtml;
-                        showToast('Popup pembayaran ditutup.');
+                if (typeof window.snap === 'undefined') {
+                    showToast('Midtrans Snap belum termuat.');
+                    return;
+                }
+
+                methodButtons.forEach((b) => (b.disabled = true));
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = `<span><i class="fas fa-spinner fa-spin"></i> Membuka metode pembayaran...</span>`;
+
+                try {
+                    let token = latestSnapToken;
+                    if (!token) {
+                        const created = await requestSnapTransaction();
+                        if (!created.ok) {
+                            throw new Error(created.message);
+                        }
+                        token = created.token;
                     }
-                });
-            } catch (err) {
-                console.error(err);
-                openSnapBtn.disabled = false;
-                openSnapBtn.innerHTML = originalHtml;
-                showToast(err.message || 'Gagal membuka Midtrans Snap.');
-            }
+
+                    window.snap.pay(token, {
+                        onSuccess: function () {
+                            applyPaidUI();
+                        },
+                        onPending: function () {
+                            methodButtons.forEach((b) => (b.disabled = false));
+                            btn.innerHTML = originalHtml;
+                            showToast('Menunggu penyelesaian pembayaran.');
+                        },
+                        onError: function () {
+                            methodButtons.forEach((b) => (b.disabled = false));
+                            btn.innerHTML = originalHtml;
+                            showToast('Pembayaran gagal atau dibatalkan.');
+                        },
+                        onClose: function () {
+                            methodButtons.forEach((b) => (b.disabled = false));
+                            btn.innerHTML = originalHtml;
+                            showToast('Popup pembayaran ditutup.');
+                        }
+                    });
+                } catch (err) {
+                    console.error(err);
+                    methodButtons.forEach((b) => (b.disabled = false));
+                    btn.innerHTML = originalHtml;
+                    showToast(err.message || 'Gagal membuka metode pembayaran.');
+                }
+            });
         });
 
         let timeLeft = 15 * 60;
@@ -1101,7 +1178,7 @@
 
             termsModal.classList.remove('active');
             document.getElementById('qrisImageContainer').style.display = 'none';
-            openSnapBtn.style.display = 'none';
+            document.getElementById('otherMethodsCard').style.display = 'none';
             openModalBtn.style.display = 'none';
 
             const topbar = document.getElementById('statusTopbar');
