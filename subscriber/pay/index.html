@@ -949,13 +949,15 @@
         const CHARGE_METHOD_ENDPOINT = `${WORKER_BASE_URL}/api/charge-method`;
         const ORDER_STATUS_ENDPOINT = (id) => `${WORKER_BASE_URL}/api/order-status/${encodeURIComponent(id)}`;
 
+        const LOGO_BASE_URL = 'https://sitenexs.com/assets/logo';
+
         const PAYMENT_METHODS = [
             {
                 id: 'qris',
                 label: 'QRIS',
                 badge: 'QRIS',
                 desc: 'Scan QR pakai aplikasi m-banking / e-wallet',
-                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Logo_QRIS.svg/512px-Logo_QRIS.svg.png',
+                logo: `${LOGO_BASE_URL}/qris.png`,
                 directOpen: false
             },
             {
@@ -963,7 +965,7 @@
                 label: 'DANA',
                 badge: 'DANA',
                 desc: 'Buka aplikasi DANA langsung tanpa layar Snap',
-                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Logo_dana_blue.svg/512px-Logo_dana_blue.svg.png',
+                logo: `${LOGO_BASE_URL}/dana.png`,
                 directOpen: true
             },
             {
@@ -971,7 +973,7 @@
                 label: 'GoPay',
                 badge: 'GoPay',
                 desc: 'Bayar langsung lewat GoPay',
-                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Gopay_logo.svg/512px-Gopay_logo.svg.png',
+                logo: `${LOGO_BASE_URL}/gopay.png`,
                 directOpen: true
             },
             {
@@ -979,7 +981,7 @@
                 label: 'OVO',
                 badge: 'OVO',
                 desc: 'Bayar menggunakan akun OVO',
-                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Logo_ovo_purple.svg/512px-Logo_ovo_purple.svg.png',
+                logo: `${LOGO_BASE_URL}/ovo.png`,
                 directOpen: false
             },
             {
@@ -987,7 +989,7 @@
                 label: 'SeaBank',
                 badge: 'SeaBank',
                 desc: 'Transfer / pembayaran melalui SeaBank',
-                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/SeaBank_logo.svg/512px-SeaBank_logo.svg.png',
+                logo: `${LOGO_BASE_URL}/seabank.png`,
                 directOpen: false
             }
         ];
@@ -1210,6 +1212,7 @@
                         order_id: orderId,
                         amount: numericHarga,
                         method: methodId,
+                        paket,
                         customer_name: name,
                         business_name: business,
                         customer_email: email || undefined,
