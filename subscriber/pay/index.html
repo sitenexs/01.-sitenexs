@@ -28,18 +28,40 @@
             --border-subtle: #e2e8f0;
             --border-strong: #cbd5e1;
             --radius-sm: 0.5rem;
-            --radius-md: 0.8rem;
-            --radius-lg: 1.05rem;
+            --radius-md: 0.85rem;
+            --radius-lg: 1.1rem;
             --radius-full: 9999px;
             --shadow-card: 0 12px 28px -8px rgba(15, 23, 42, 0.1), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
-            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-            --transition: all 0.2s ease;
+            --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+            --transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes panelReveal {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         body {
@@ -135,6 +157,7 @@
             box-shadow: var(--shadow-card);
             overflow: hidden;
             width: 100%;
+            animation: fadeSlideUp 0.32s ease both;
         }
 
         .invoice-topbar {
@@ -255,22 +278,24 @@
             background: var(--primary);
             color: #fff;
             border-color: var(--primary);
+            transform: scale(1.05);
         }
 
-        /* TAHAP 1: PILIHAN METODE PEMBAYARAN (UKURAN AGAK BESAR) */
+        /* TAHAP 1: PILIHAN METODE PEMBAYARAN */
         .method-selector-card {
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
             padding: 0.85rem;
             background: #fff;
             margin-bottom: 0.85rem;
+            animation: panelReveal 0.28s ease both;
         }
 
         .selector-title {
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             font-weight: 800;
             color: var(--text-main);
-            margin-bottom: 0.65rem;
+            margin-bottom: 0.7rem;
             display: flex;
             align-items: center;
             gap: 0.4rem;
@@ -279,16 +304,16 @@
         .payment-choice-list {
             display: flex;
             flex-direction: column;
-            gap: 0.6rem;
+            gap: 0.65rem;
         }
 
         .payment-choice-btn {
             width: 100%;
-            min-height: 68px;
-            padding: 0.75rem 0.9rem;
+            min-height: 76px;
+            padding: 0.78rem 0.9rem;
             border: 1.5px solid var(--border-subtle);
             border-radius: var(--radius-md);
-            background: #f8fafc;
+            background: #ffffff;
             color: var(--text-main);
             display: flex;
             align-items: center;
@@ -297,43 +322,67 @@
             cursor: pointer;
             transition: var(--transition);
             text-align: left;
+            animation: fadeSlideUp 0.28s ease both;
         }
+
+        .payment-choice-btn:nth-child(2) { animation-delay: 0.04s; }
+        .payment-choice-btn:nth-child(3) { animation-delay: 0.08s; }
+        .payment-choice-btn:nth-child(4) { animation-delay: 0.12s; }
+        .payment-choice-btn:nth-child(5) { animation-delay: 0.16s; }
 
         .payment-choice-btn:hover {
             border-color: var(--primary);
             background: var(--primary-light);
-            transform: translateY(-1px);
+            transform: translateY(-2px);
             box-shadow: var(--shadow-sm);
+        }
+
+        .payment-choice-btn:active {
+            transform: scale(0.985);
+        }
+
+        .payment-choice-btn:hover .choice-arrow {
+            transform: translateX(3px);
+            color: var(--primary);
         }
 
         .choice-left {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.8rem;
         }
 
         .brand-logo-box {
-            width: 44px;
-            height: 44px;
-            border-radius: 0.6rem;
-            background: #fff;
-            border: 1px solid var(--border-subtle);
+            width: 54px;
+            height: 54px;
+            border-radius: 0.7rem;
+            background: #ffffff;
+            border: 1.5px solid #dbeafe;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 5px;
+            padding: 6px;
             flex-shrink: 0;
             overflow: hidden;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+            transition: var(--transition);
+        }
+
+        .payment-choice-btn:hover .brand-logo-box {
+            border-color: #93c5fd;
+            transform: scale(1.04);
         }
 
         .brand-logo-box img {
             width: 100%;
             height: 100%;
             object-fit: contain;
+            image-rendering: -webkit-optimize-contrast;
+            filter: contrast(1.06) saturate(1.08);
         }
 
         .brand-fallback-badge {
-            font-size: 0.68rem;
+            font-size: 0.72rem;
             font-weight: 800;
             color: var(--primary-dark);
             text-align: center;
@@ -341,17 +390,23 @@
         }
 
         .choice-name {
-            font-size: 0.9rem;
+            font-size: 0.96rem;
             font-weight: 800;
             color: var(--text-main);
             display: block;
+            letter-spacing: -0.01em;
         }
 
         .choice-desc {
-            font-size: 0.73rem;
+            font-size: 0.74rem;
             color: var(--text-muted);
             display: block;
-            margin-top: 0.1rem;
+            margin-top: 0.14rem;
+        }
+
+        .choice-arrow {
+            color: var(--text-muted);
+            transition: var(--transition);
         }
 
         /* TAHAP 2: HALAMAN PEMBAYARAN YANG DIPILIH */
@@ -366,6 +421,7 @@
 
         .selected-view-card.active {
             display: block;
+            animation: panelReveal 0.26s ease both;
         }
 
         .selected-header {
@@ -381,11 +437,11 @@
         .selected-brand-info {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.65rem;
         }
 
         .btn-change-method {
-            padding: 0.38rem 0.68rem;
+            padding: 0.4rem 0.72rem;
             border-radius: var(--radius-sm);
             border: 1px solid var(--border-strong);
             background: #fff;
@@ -413,8 +469,8 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 176px;
-            min-height: 176px;
+            min-width: 180px;
+            min-height: 180px;
             padding: 0.55rem;
             background: #fff;
             border: 1px solid var(--border-subtle);
@@ -423,14 +479,15 @@
         }
 
         .qr-frame img {
-            width: 164px;
-            height: 164px;
+            width: 168px;
+            height: 168px;
             object-fit: contain;
             display: none;
         }
 
         .qr-frame img.ready {
             display: block;
+            animation: fadeSlideUp 0.25s ease both;
         }
 
         .qr-placeholder {
@@ -478,25 +535,25 @@
             background: #fff;
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
-            padding: 0.8rem;
+            padding: 0.85rem;
             text-align: center;
         }
 
         .channel-note {
-            font-size: 0.77rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
-            margin-bottom: 0.7rem;
+            margin-bottom: 0.75rem;
             line-height: 1.45;
         }
 
         .btn-primary-action {
             width: 100%;
-            padding: 0.65rem 0.9rem;
+            padding: 0.68rem 0.9rem;
             border: none;
             border-radius: var(--radius-sm);
             background: var(--primary);
             color: #fff;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
@@ -508,6 +565,11 @@
 
         .btn-primary-action:hover:not(:disabled) {
             background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary-action:active:not(:disabled) {
+            transform: scale(0.99);
         }
 
         .btn-primary-action:disabled {
@@ -598,6 +660,7 @@
 
         .paid-box.active {
             display: block;
+            animation: panelReveal 0.3s ease both;
         }
 
         .paid-icon {
@@ -686,6 +749,12 @@
             width: 100%;
             padding: 1.25rem;
             box-shadow: var(--shadow-card);
+            transform: scale(0.96);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
         }
 
         .modal-title {
@@ -838,8 +907,8 @@
                             <div class="selected-brand-info">
                                 <div class="brand-logo-box" id="selectedLogoBox"></div>
                                 <div>
-                                    <div id="selectedMethodTitle" style="font-weight: 800; font-size: 0.88rem;">-</div>
-                                    <div id="selectedMethodSub" style="font-size: 0.71rem; color: var(--text-muted);">-</div>
+                                    <div id="selectedMethodTitle" style="font-weight: 800; font-size: 0.92rem;">-</div>
+                                    <div id="selectedMethodSub" style="font-size: 0.72rem; color: var(--text-muted);">-</div>
                                 </div>
                             </div>
                             <button type="button" class="btn-change-method" id="changeMethodBtn">
@@ -956,41 +1025,36 @@
                 id: 'qris',
                 label: 'QRIS',
                 badge: 'QRIS',
-                desc: 'Scan QR pakai aplikasi m-banking / e-wallet',
-                logo: `${LOGO_BASE_URL}/qris.png`,
-                directOpen: false
+                desc: 'Scan QR pakai m-banking atau e-wallet',
+                logo: `${LOGO_BASE_URL}/qris.png`
             },
             {
                 id: 'dana',
                 label: 'DANA',
                 badge: 'DANA',
-                desc: 'Buka aplikasi DANA langsung tanpa layar Snap',
-                logo: `${LOGO_BASE_URL}/dana.png`,
-                directOpen: true
+                desc: 'Pembayaran instan lewat DANA',
+                logo: `${LOGO_BASE_URL}/dana.png`
             },
             {
                 id: 'gopay',
                 label: 'GoPay',
                 badge: 'GoPay',
-                desc: 'Bayar langsung lewat GoPay',
-                logo: `${LOGO_BASE_URL}/gopay.png`,
-                directOpen: true
+                desc: 'Pembayaran instan lewat GoPay',
+                logo: `${LOGO_BASE_URL}/gopay.png`
             },
             {
                 id: 'ovo',
                 label: 'OVO',
                 badge: 'OVO',
-                desc: 'Bayar menggunakan akun OVO',
-                logo: `${LOGO_BASE_URL}/ovo.png`,
-                directOpen: false
+                desc: 'Pembayaran lewat akun OVO',
+                logo: `${LOGO_BASE_URL}/ovo.png`
             },
             {
                 id: 'seabank',
                 label: 'SeaBank',
                 badge: 'SeaBank',
-                desc: 'Transfer / pembayaran melalui SeaBank',
-                logo: `${LOGO_BASE_URL}/seabank.png`,
-                directOpen: false
+                desc: 'Transfer / pembayaran lewat SeaBank',
+                logo: `${LOGO_BASE_URL}/seabank.png`
             }
         ];
 
@@ -1079,8 +1143,7 @@
                 left.appendChild(textWrap);
 
                 const arrow = document.createElement('i');
-                arrow.className = 'fas fa-chevron-right';
-                arrow.style.color = 'var(--text-muted)';
+                arrow.className = 'fas fa-chevron-right choice-arrow';
 
                 btn.appendChild(left);
                 btn.appendChild(arrow);
@@ -1228,7 +1291,7 @@
                 if (data.redirect_url) {
                     window.location.href = data.redirect_url;
                 } else {
-                    showToast(`Permintaan ${methodId.toUpperCase()} dibuat. Selesaikan pembayaran di aplikasi Anda.`);
+                    showToast(`Permintaan ${methodId.toUpperCase()} dibuat. Silakan selesaikan pembayaran.`);
                     executeChannelBtn.disabled = false;
                     executeChannelBtn.innerHTML = prevHtml;
                 }
@@ -1262,17 +1325,17 @@
                 qrisViewPanel.style.display = 'none';
                 channelViewPanel.style.display = 'block';
                 executeChannelBtn.disabled = false;
-                executeChannelBtn.innerHTML = `<i class="fas fa-external-link-alt"></i> Buka ${methodObj.label}`;
+                executeChannelBtn.innerHTML = `<i class="fas fa-external-link-alt"></i> Lanjutkan ke ${methodObj.label}`;
 
                 if (methodObj.id === 'dana') {
-                    channelNoteText.innerText = 'Klik tombol di bawah untuk langsung membuka DANA tanpa halaman perantara.';
+                    channelNoteText.innerText = 'Klik tombol di bawah untuk langsung melanjutkan pembayaran DANA.';
                     openDirectChannel('dana');
                 } else if (methodObj.id === 'gopay') {
-                    channelNoteText.innerText = 'Klik tombol di bawah untuk membuka tautan pembayaran GoPay.';
+                    channelNoteText.innerText = 'Klik tombol di bawah untuk melanjutkan pembayaran GoPay.';
                 } else if (methodObj.id === 'ovo') {
-                    channelNoteText.innerText = 'Pastikan nomor/akun OVO Anda aktif untuk menyelesaikan pembayaran sebesar ' + formatRupiah(numericHarga) + '.';
+                    channelNoteText.innerText = 'Pastikan akun OVO Anda aktif untuk pembayaran sebesar ' + formatRupiah(numericHarga) + '.';
                 } else if (methodObj.id === 'seabank') {
-                    channelNoteText.innerText = 'Siapkan aplikasi SeaBank Anda dan pastikan nominal pembayaran sesuai ' + formatRupiah(numericHarga) + '.';
+                    channelNoteText.innerText = 'Pastikan nominal pembayaran SeaBank sesuai ' + formatRupiah(numericHarga) + '.';
                 }
             }
         }
