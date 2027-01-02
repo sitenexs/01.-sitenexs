@@ -11,6 +11,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- Midtrans Snap Sandbox (ganti ke https://app.midtrans.com/snap/snap.js saat produksi) -->
+    <script
+        src="https://app.sandbox.midtrans.com/snap/snap.js"
+        data-client-key="Mid-client-_70oU_OlA-HsPnLG"
+    ></script>
+
     <style>
         :root {
             --primary: #2563eb;
@@ -341,6 +347,33 @@
             cursor: not-allowed;
         }
 
+        .btn-snap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            width: 100%;
+            padding: 0.55rem 0.85rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #fff;
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 0.65rem;
+        }
+
+        .btn-snap:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+
+        .btn-snap:disabled {
+            background: var(--border-strong);
+            cursor: not-allowed;
+        }
+
         .details-card {
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
@@ -624,7 +657,7 @@
                 <div class="invoice-body">
                     <div class="invoice-head">
                         <h1 id="mainHeading">Pembayaran QRIS</h1>
-                        <p id="mainSubtitle">Scan kode QR menggunakan aplikasi m-banking atau e-wallet pendukung QRIS.</p>
+                        <p id="mainSubtitle">Scan kode QR atau buka checkout Midtrans Sandbox untuk menyelesaikan pembayaran.</p>
                     </div>
 
                     <div class="amount-banner">
@@ -652,12 +685,12 @@
 
                     <div class="qr-panel" id="qrisImageContainer">
                         <div class="qr-label">
-                            <i class="fas fa-qrcode"></i> QRIS Gateway • Pembayaran Instan
+                            <i class="fas fa-qrcode"></i> QRIS Midtrans Sandbox • Pembayaran Instan
                         </div>
                         <div>
                             <div class="qr-frame">
                                 <div class="qr-placeholder" id="qrPlaceholder">
-                                    Memuat kode QR dari gateway...
+                                    Menyiapkan transaksi Midtrans...
                                 </div>
                                 <img alt="QRIS SiteNexs" id="qrisImg">
                             </div>
@@ -671,6 +704,10 @@
                             </button>
                         </div>
                     </div>
+
+                    <button type="button" class="btn-snap" id="openSnapBtn">
+                        <i class="fas fa-wallet"></i> Bayar via Midtrans Snap
+                    </button>
 
                     <div class="details-card">
                         <div class="detail-row">
@@ -742,6 +779,10 @@
     <div id="toast" class="toast">Nominal berhasil disalin!</div>
 
     <script>
+        const WORKER_BASE_URL = 'https://webhook.sitenexs.workers.dev';
+        const CREATE_SNAP_ENDPOINT = `${WORKER_BASE_URL}/api/create-snap`;
+        const ORDER_STATUS_ENDPOINT = (id) => `${WORKER_BASE_URL}/api/order-status/${encodeURIComponent(id)}`;
+
         const urlParams = new URLSearchParams(window.location.search);
         const orderId = (urlParams.get('order_id') || '').trim();
         const paket = urlParams.get('paket') || 'Paket Sitenexs';
@@ -750,14 +791,13 @@
         const business = urlParams.get('business') || '-';
         const email = urlParams.get('email') || '';
 
-        const CREATE_INVOICE_ENDPOINT = 'https://sitenexs.com/api/create-qris';
+        const numericHarga = parseInt(harga, 10) || 0;
 
         function formatRupiah(angka) {
             if (angka === 0) return 'Gratis';
             return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
         }
 
-        const numericHarga = parseInt(harga, 10) || 0;
         document.getElementById('displayOrderId').innerText = orderId || '-';
         document.getElementById('displayPaket').innerText = paket;
         document.getElementById('displayName').innerText = name;
@@ -768,6 +808,10 @@
         const qrPlaceholderEl = document.getElementById('qrPlaceholder');
         const downloadQrBtn = document.getElementById('downloadQrBtn');
         const retryQrBtn = document.getElementById('retryQrBtn');
+        const openSnapBtn = document.getElementById('openSnapBtn');
+
+        let latestSnapToken = '';
+        let isPaid = false;
 
         function setQrError(message) {
             qrisImgEl.classList.remove('ready');
@@ -812,7 +856,7 @@
             const cleanString = String(qrString || '').trim();
 
             if (!cleanUrl && !cleanString) {
-                setQrError('QR dari gateway belum tersedia untuk pesanan ini.');
+                setQrError('Gunakan tombol "Bayar via Midtrans Snap" di bawah untuk menyelesaikan pembayaran.');
                 return;
             }
 
@@ -832,15 +876,59 @@
             qrPlaceholderEl.style.display = 'block';
             qrPlaceholderEl.innerText = 'Menyiapkan kode QR...';
             tryLoadImageSources(candidates, 0, () => {
-                setQrError('Gagal memuat gambar QR dari gateway.');
+                setQrError('Gagal memuat gambar QR. Klik "Bayar via Midtrans Snap" di bawah.');
             });
+        }
+
+        async function requestSnapTransaction() {
+            if (!orderId || !Number.isInteger(numericHarga) || numericHarga <= 0) {
+                return { ok: false, message: 'Parameter order_id atau harga tidak valid.' };
+            }
+
+            const res = await fetch(CREATE_SNAP_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    order_id: orderId,
+                    amount: numericHarga,
+                    paket,
+                    customer_name: name,
+                    business_name: business,
+                    customer_email: email || undefined
+                })
+            });
+
+            const rawText = await res.text();
+            let data = {};
+            try {
+                data = rawText ? JSON.parse(rawText) : {};
+            } catch {
+                data = {};
+            }
+
+            const token = data?.token || data?.snap_token || data?.data?.token || '';
+            if (!res.ok || data.ok === false || !token) {
+                return {
+                    ok: false,
+                    message: data.message || `Gagal membuat transaksi (${res.status}).`
+                };
+            }
+
+            latestSnapToken = token;
+            const payload = data.data || data;
+            return {
+                ok: true,
+                token,
+                qrUrl: payload.qr_url || payload.qr_image_url || '',
+                qrString: payload.qr_string || payload.qr_content || payload.qris_string || ''
+            };
         }
 
         async function loadGatewayQr() {
             retryQrBtn.style.display = 'none';
             qrisImgEl.classList.remove('ready');
             qrPlaceholderEl.style.display = 'block';
-            qrPlaceholderEl.innerText = 'Memuat kode QR dari gateway...';
+            qrPlaceholderEl.innerText = 'Menyiapkan transaksi Midtrans...';
 
             const directQrUrl = urlParams.get('qr_url') || '';
             const directQrString = urlParams.get('qr_string') || '';
@@ -855,49 +943,78 @@
             }
 
             try {
-                const res = await fetch(CREATE_INVOICE_ENDPOINT, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        order_id: orderId,
-                        amount: numericHarga,
-                        paket,
-                        customer_name: name,
-                        business_name: business,
-                        customer_email: email || undefined
-                    })
-                });
-
-                const rawText = await res.text();
-                let data = {};
-                try {
-                    data = rawText ? JSON.parse(rawText) : {};
-                } catch {
-                    data = {};
-                }
-
-                if (!res.ok || data.ok === false) {
-                    const detailMsg = data.message || `Gagal membuat tagihan (${res.status}).`;
-                    setQrError(detailMsg);
+                const result = await requestSnapTransaction();
+                if (!result.ok) {
+                    setQrError(result.message);
                     return;
                 }
-
-                const payload = data.data || data;
-                const qrUrl = payload.qr_url || payload.qr_image_url || '';
-                const qrString = payload.qr_string || payload.qr_content || payload.qris_string || '';
-
-                renderGatewayQr(qrUrl, qrString);
+                renderGatewayQr(result.qrUrl, result.qrString);
             } catch (err) {
-                console.error('Gagal mengambil QR dari gateway:', err);
-                setQrError('Gangguan jaringan saat menghubungi server QRIS.');
+                console.error('Gagal mengambil transaksi dari Worker:', err);
+                setQrError('Gangguan jaringan saat menghubungi server pembayaran.');
             }
         }
 
         retryQrBtn.addEventListener('click', loadGatewayQr);
 
+        openSnapBtn.addEventListener('click', async () => {
+            if (isPaid) return;
+
+            if (!orderId || !Number.isInteger(numericHarga) || numericHarga <= 0) {
+                showToast('Parameter order_id atau harga tidak valid.');
+                return;
+            }
+
+            if (typeof window.snap === 'undefined') {
+                showToast('Midtrans Snap belum termuat.');
+                return;
+            }
+
+            openSnapBtn.disabled = true;
+            const originalHtml = openSnapBtn.innerHTML;
+            openSnapBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Membuka Snap...`;
+
+            try {
+                let token = latestSnapToken;
+                if (!token) {
+                    const created = await requestSnapTransaction();
+                    if (!created.ok) {
+                        throw new Error(created.message);
+                    }
+                    token = created.token;
+                    renderGatewayQr(created.qrUrl, created.qrString);
+                }
+
+                window.snap.pay(token, {
+                    onSuccess: function () {
+                        applyPaidUI();
+                    },
+                    onPending: function () {
+                        openSnapBtn.disabled = false;
+                        openSnapBtn.innerHTML = originalHtml;
+                        showToast('Menunggu penyelesaian pembayaran.');
+                    },
+                    onError: function () {
+                        openSnapBtn.disabled = false;
+                        openSnapBtn.innerHTML = originalHtml;
+                        showToast('Pembayaran gagal atau dibatalkan.');
+                    },
+                    onClose: function () {
+                        openSnapBtn.disabled = false;
+                        openSnapBtn.innerHTML = originalHtml;
+                        showToast('Popup pembayaran ditutup.');
+                    }
+                });
+            } catch (err) {
+                console.error(err);
+                openSnapBtn.disabled = false;
+                openSnapBtn.innerHTML = originalHtml;
+                showToast(err.message || 'Gagal membuka Midtrans Snap.');
+            }
+        });
+
         let timeLeft = 15 * 60;
         const countdownEl = document.getElementById('countdown');
-        let isPaid = false;
 
         const timerInterval = setInterval(() => {
             if (isPaid) {
@@ -984,6 +1101,7 @@
 
             termsModal.classList.remove('active');
             document.getElementById('qrisImageContainer').style.display = 'none';
+            openSnapBtn.style.display = 'none';
             openModalBtn.style.display = 'none';
 
             const topbar = document.getElementById('statusTopbar');
@@ -992,7 +1110,7 @@
             countdownEl.innerText = 'Selesai';
 
             document.getElementById('mainHeading').innerText = 'Pembayaran Diterima';
-            document.getElementById('mainSubtitle').innerText = 'Transaksi QRIS Anda telah terverifikasi.';
+            document.getElementById('mainSubtitle').innerText = 'Transaksi Anda telah terverifikasi.';
             document.getElementById('paidOrderIdText').innerText = orderId || '-';
             document.getElementById('paymentSuccessBox').classList.add('active');
             document.getElementById('secureBadgeText').innerHTML = `<i class="fas fa-check-circle" style="color: var(--success);"></i> Status terverifikasi otomatis.`;
@@ -1002,7 +1120,7 @@
         async function pollPaymentStatus() {
             if (!orderId || isPaid) return;
             try {
-                const response = await fetch(`https://sitenexs.com/api/order-status/${encodeURIComponent(orderId)}`, {
+                const response = await fetch(ORDER_STATUS_ENDPOINT(orderId), {
                     cache: 'no-store'
                 });
                 if (!response.ok) return;
